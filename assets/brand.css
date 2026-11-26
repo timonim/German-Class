@@ -205,3 +205,13 @@ body { line-height: 1.6; }
 }
 @media print { body { background: #fff; } }
 .chapter-link { font-size: 15px; }
+
+/* ---- iPhone and iPad */
+/* Safari on iOS zooms the page when a text field or select with text under 16px gets focus. */
+@supports (-webkit-touch-callout: none) {
+  input, select, textarea { font-size: max(16px, 1em) !important; }
+}
+/* Four tabs (e.g. the numbers trainer) sit 2 × 2 on phones instead of 3 + 1. */
+@media (max-width: 680px) {
+  .tabs:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, 1fr); }
+}

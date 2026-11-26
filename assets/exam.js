@@ -21,41 +21,12 @@ window.A1Exam = (() => {
   const sayBtn = text => canTTS ? `<button class="icon-btn" type="button" data-say="${esc(text)}" aria-label="Listen: ${esc(text)}">🔊</button>` : "";
 
   /* ================================================================ Audio */
-  const canTTS = "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
-  let voices = [];
-  const loadVoices = () => { voices = window.speechSynthesis.getVoices().filter(v => /^de/i.test(v.lang)); };
-  if (canTTS) { loadVoices(); window.speechSynthesis.addEventListener?.("voiceschanged", loadVoices); }
-  const VOICE = { F: { pitch: 1.18, n: 1 }, M: { pitch: 0.82, n: 0 }, D: { pitch: 1, n: 2 } };
-  let playToken = 0;
-  /* Plays dialogue lines (two voices where the browser has them) `times` times, with a pause in between. */
-  function playLines(lines, times, { onDone, onRound } = {}) {
-    if (!canTTS) { onDone?.(); return; }
-    const token = ++playToken;
-    window.speechSynthesis.cancel();
-    let round = 0;
-    const next = i => {
-      if (token !== playToken) return;
-      if (i >= lines.length) {
-        round += 1;
-        if (round < times) { onRound?.(round); setTimeout(() => next(0), 3000); }
-        else onDone?.();
-        return;
-      }
-      const [who, text] = lines[i];
-      const u = new SpeechSynthesisUtterance(text);
-      const v = VOICE[who] || VOICE.D;
-      u.lang = "de-DE";
-      u.rate = 0.9;
-      u.pitch = v.pitch;
-      if (voices.length) u.voice = voices[v.n % voices.length];
-      u.onend = () => setTimeout(() => next(i + 1), 400);
-      u.onerror = event => { if (event.error !== "interrupted" && event.error !== "canceled") next(i + 1); };
-      window.speechSynthesis.speak(u);
-    };
-    next(0);
-  }
+  const canTTS = Boolean(window.TTS?.supported);
+  /* Plays dialogue lines (two voices where the browser has them) `times` times, with a pause in between.
+     All speech goes through TTS (tts.js), which handles the iPhone and iPad quirks. */
+  const playLines = (lines, times, opts = {}) => window.TTS ? TTS.speak(lines, { times, ...opts }) : opts.onFail?.();
   const say = (text, opts) => playLines([["D", text]], 1, opts);
-  function stopAudio() { playToken += 1; if (canTTS) window.speechSynthesis.cancel(); }
+  function stopAudio() { window.TTS?.stop(); }
 
   /* ================================================================ Recorder (speak, then listen back) */
   const canRecord = Boolean(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
@@ -70,8 +41,9 @@ window.A1Exam = (() => {
   async function toggleRecord(key) {
     if (recorder) { recorder.stop(); return; }
     let stream;
+    window.TTS?.recordSession();
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-    catch { document.querySelectorAll(`[data-rec="${CSS.escape(key)}"]`).forEach(el => { el.insertAdjacentHTML("beforeend", `<span class="subtle">Microphone not available. Speak out loud anyway.</span>`); }); return; }
+    catch { window.TTS?.playbackSession(); document.querySelectorAll(`[data-rec="${CSS.escape(key)}"]`).forEach(el => { el.insertAdjacentHTML("beforeend", `<span class="subtle">Microphone not available. Speak out loud anyway.</span>`); }); return; }
     stopAudio();
     const chunks = [];
     recorder = new MediaRecorder(stream);
@@ -79,6 +51,7 @@ window.A1Exam = (() => {
     recorder.ondataavailable = event => chunks.push(event.data);
     recorder.onstop = () => {
       stream.getTracks().forEach(track => track.stop());
+      window.TTS?.playbackSession();
       if (clips[key]) URL.revokeObjectURL(clips[key]);
       clips[key] = URL.createObjectURL(new Blob(chunks, { type: recorder.mimeType }));
       recorder = null; recordingKey = null;
@@ -305,6 +278,7 @@ window.A1Exam = (() => {
 
   function renderRun() {
     if (!run) return renderExamHome();
+    Object.keys(run.plays).forEach(k => { if (run.plays[k] === "playing") delete run.plays[k]; });
     const key = STEPS[run.step];
     if (key === "l1" && !run.deadlines.lesen) { run.deadlines.lesen = Date.now() + 25 * 60e3; saveRun(); }
     if (key === "s1" && !run.deadlines.schreiben) { run.deadlines.schreiben = Date.now() + 20 * 60e3; saveRun(); }
@@ -583,6 +557,7 @@ window.A1Exam = (() => {
   }
   function renderTraining() {
     if (!train) return renderTrainingHome();
+    Object.keys(train.plays).forEach(k => { if (train.plays[k] === "playing") delete train.plays[k]; });
     const { teil } = train;
     const meta = TEILE[teil];
     const flat = teil === "s1" ? blankFields(train.items[0]) : flatItems(teil, train.items);
@@ -943,9 +918,13 @@ window.A1Exam = (() => {
       });
       refresh();
       if (inExam()) saveRun();
+      // If playback is stopped or never starts, the text has not really been heard: let the person play it again.
+      const notHeard = message => { delete state.plays[key]; if (note) note.textContent = message; if (inExam()) saveRun(); refresh(); };
       playLines(item.lines, Number(hit.dataset.times), {
         onRound: () => { if (note) note.textContent = "Noch einmal …"; },
-        onDone: () => { state.plays[key] = "done"; if (note) note.textContent = ""; if (inExam()) saveRun(); refresh(); }
+        onDone: () => { state.plays[key] = "done"; if (note) note.textContent = ""; if (inExam()) saveRun(); refresh(); },
+        onStop: () => notHeard("Stopped before the end. You can play it again."),
+        onFail: () => notHeard("The audio didn't start. Check that the sound is on, then tap again.")
       });
       return;
     }

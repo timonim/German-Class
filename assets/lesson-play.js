@@ -356,7 +356,7 @@ window.LessonPlay = (() => {
     let b;
     if ((b = hit("[data-lp-say]"))) { say(b.dataset.lpSay); return; }
     if (hit("[data-lp-start]")) { start(); return; }
-    if (hit("[data-lp-stop]")) { if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel(); mount(st.index); return; }
+    if (hit("[data-lp-stop]")) { window.TTS?.stop(); mount(st.index); return; }
     if (!st || st.phase !== "play") return;
     if ((b = hit("[data-lp-option]"))) { chooseOption(Number(b.dataset.lpOption)); return; }
     if ((b = hit("[data-lp-tile]"))) { moveTile(b); return; }

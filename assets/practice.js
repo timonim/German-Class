@@ -68,7 +68,7 @@
     });
     const title = byId("appbarTitle");
     if (title) title.textContent = TITLES[name];
-    if (audioOK && changed) window.speechSynthesis.cancel();
+    if (audioOK && changed) TTS.stop();
     ({ start: renderStart, karten: renderCards, ueben: () => renderPractice(sub, id), test: () => renderQuizHome(sub), grammatik: () => renderGrammar(sub) })[name]?.();
     if (lessonChanged) chooseLesson(requestedLesson);
     document.title = `${name === "stunden" ? course[lessonIndex].title : TITLES[name]} — Sprechen!`;
@@ -554,24 +554,22 @@
   function playQuizAudio(button) {
     if (!quiz || quiz.answered || button.disabled) return;
     const q = quiz.questions[quiz.i];
-    const audio = new SpeechSynthesisUtterance(q.script);
-    audio.lang = "de-DE";
-    audio.rate = 0.82;
     q.plays -= 1;
     button.disabled = true;
     const count = byId("view-quiz").querySelector("[data-play-count]");
     count.textContent = `${q.plays} ${q.plays === 1 ? "play" : "plays"} left`;
-    audio.onend = () => {
-      if (quiz?.questions[quiz.i] === q && !quiz.answered) button.disabled = q.plays === 0;
-    };
-    audio.onerror = () => {
+    const restore = message => {
       if (quiz?.questions[quiz.i] !== q || quiz.answered) return;
       q.plays += 1;
       button.disabled = false;
-      count.textContent = "Audio could not play. Try again.";
+      count.textContent = message;
     };
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(audio);
+    TTS.speak(q.script, {
+      rate: 0.82,
+      onDone: () => { if (quiz?.questions[quiz.i] === q && !quiz.answered) button.disabled = q.plays === 0; },
+      onStop: () => restore("Stopped. Tap play again."),
+      onFail: () => restore("Audio could not play. Check the sound and tap again.")
+    });
   }
 
   function answerOption(index) {
@@ -589,7 +587,7 @@
     if (q.type === "listen" && audioOK) {
       byId("view-quiz").querySelector("[data-play]").disabled = true;
       byId("view-quiz").querySelector("[data-play-count]").textContent = "Transcript shown below";
-      window.speechSynthesis.cancel();
+      TTS.stop();
     }
     if (q.say) speak(q.say);
     showQuizFeedback(ok, ok ? "Correct!" : `The correct answer is: <b>${esc(q.answer)}</b>`, q.explain);
@@ -812,7 +810,7 @@
     if (t.closest("[data-quiz-quit]")) {
       const wasListening = quiz?.questions[quiz.i]?.type === "listen";
       quiz = null;
-      if (wasListening && audioOK) window.speechSynthesis.cancel();
+      if (wasListening && audioOK) TTS.stop();
       go("#/test");
       return;
     }

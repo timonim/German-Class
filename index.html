@@ -482,6 +482,7 @@
     <div class="basics-tables" id="basicsTables"></div>
   </dialog>
 
+  <script src="assets/tts.js"></script>
   <script src="assets/lesson-plans.js"></script>
   <script>
     const course = [
@@ -1361,6 +1362,7 @@
 
     function speakGerman(lines) {
       if (!canSpeak) return;
+      if (window.TTS) { TTS.speak(lines.join(" … "), { rate: 0.85 }); return; }
       window.speechSynthesis.cancel();
       const speech = new SpeechSynthesisUtterance(lines.join(" … "));
       speech.lang = "de-DE";
@@ -1489,7 +1491,7 @@
     }
 
     function chooseLesson(index) {
-      if (canSpeak) window.speechSynthesis.cancel();
+      if (canSpeak) window.TTS ? TTS.stop() : window.speechSynthesis.cancel();
       document.querySelectorAll(".lesson-shell details[open]").forEach(detail => { detail.open = false; });
       lessonIndex = index;
       save();
