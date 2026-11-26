@@ -102,6 +102,26 @@ const lessonGaps = [
     ["Das Hemd ist günstig. Ich kaufe [es].", "The shirt is inexpensive. I'm buying it."]
   ],
   [
+    ["Der Termin ist nicht am Montag, [sondern] am Dienstag.", "The appointment isn't on Monday but on Tuesday."],
+    ["Bitte rufen Sie mich [zurück].", "Please call me back."],
+    ["Der Zug hat zehn Minuten [Verspätung].", "The train is ten minutes late."]
+  ],
+  [
+    ["Die Praxis ist [von] 8 bis 12 Uhr geöffnet.", "The practice is open from 8 to 12."],
+    ["Hier [darf] man nicht parken.", "You may not park here."],
+    ["Am Montag ist das Café [geschlossen].", "The café is closed on Monday."]
+  ],
+  [
+    ["[Liebe] Anna, vielen Dank für deine Einladung!", "Dear Anna, thanks a lot for your invitation!"],
+    ["Mit [freundlichen] Grüßen", "Kind regards"],
+    ["Ich kann nicht kommen, [denn] ich bin krank.", "I can't come because I'm ill."]
+  ],
+  [
+    ["[Wo] kaufst du dein Brot?", "Where do you buy your bread?"],
+    ["[Gib] mir bitte das Salz.", "Please pass me the salt."],
+    ["Können Sie mir bitte [helfen]?", "Could you please help me?"]
+  ],
+  [
     ["Heute fahre ich mit [dem] Bus.", "Today I'm going by bus."],
     ["Wie komme ich [zum] Bahnhof?", "How do I get to the train station?"],
     ["Gehen Sie [zur] nächsten Haltestelle.", "Walk to the next stop."]

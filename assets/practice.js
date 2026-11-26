@@ -20,6 +20,20 @@
 
   const progress = load("sprechen-practice-v1", { quiz: {}, mock: [], gaps: {}, tables: {}, artikel: 0 });
   const saveProgress = () => persist("sprechen-practice-v1", progress);
+  const A1_LESSONS = course.filter(lesson => lesson.level.startsWith("A1")).length;
+  // Four A1 exam-bridge lessons were inserted after lesson 20: move saved lesson-gap and unit-quiz scores along.
+  if (!progress.course36) {
+    progress.gaps = Object.fromEntries(Object.entries(progress.gaps).map(([key, value]) => {
+      const n = /^stunde-(\d+)$/.exec(key);
+      return [n && Number(n[1]) >= 20 ? `stunde-${Number(n[1]) + 4}` : key, value];
+    }));
+    progress.quiz = Object.fromEntries(Object.entries(progress.quiz).map(([key, value]) => {
+      const n = /^unit(\d+)(-applied)?$/.exec(key);
+      return [n && Number(n[1]) >= 5 ? `unit${Number(n[1]) + 1}${n[2] || ""}` : key, value];
+    }));
+    progress.course36 = true;
+    saveProgress();
+  }
 
   /* ================================================================ Answer checking */
   const norm = s => String(s).trim().replace(/\s+/g, " ").replace(/[.!?]$/, "");
@@ -43,6 +57,8 @@
     const [rawName, sub, id] = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
     const name = ROUTES.includes(rawName) ? rawName : "start";
     const changed = name !== currentView;
+    const requestedLesson = name === "stunden" && /^\d+$/.test(sub) ? Number(sub) - 1 : -1;
+    const lessonChanged = requestedLesson >= 0 && requestedLesson < course.length && requestedLesson !== lessonIndex;
     currentView = name;
     document.body.dataset.view = name;
     document.querySelectorAll("[data-route]").forEach(link => {
@@ -54,9 +70,10 @@
     if (title) title.textContent = TITLES[name];
     if (audioOK && changed) window.speechSynthesis.cancel();
     ({ start: renderStart, karten: renderCards, ueben: () => renderPractice(sub, id), test: () => renderQuizHome(sub), grammatik: () => renderGrammar(sub) })[name]?.();
-    document.title = `${TITLES[name]} — Sprechen!`;
-    if (changed) {
-      if (name !== "stunden") window.scrollTo({ top: 0 });
+    if (lessonChanged) chooseLesson(requestedLesson);
+    document.title = `${name === "stunden" ? course[lessonIndex].title : TITLES[name]} — Sprechen!`;
+    if (changed || lessonChanged) {
+      window.scrollTo({ top: 0, behavior: "instant" });
       if (firstRoute) firstRoute = false;
       else {
         const heading = document.querySelector(name === "stunden" ? "#lessonTitle" : `#view-${{ start: "start", karten: "cards", ueben: "practice", test: "quiz", grammatik: "grammar" }[name]} h1`);
@@ -89,7 +106,8 @@
       ...usefulWordGroups.map(([title, list], i) => ({ key: "wg" + i, group: "Vocabulary by topic", label: title, cards: list.map(([de, en]) => ({ id: "w:" + de, de, en })) })),
       { key: "phr-a11", group: "Phrases", label: "A1.1 · Lessons 1–14", cards: phraseCards(course.slice(0, 14)) },
       { key: "phr-a12", group: "Phrases", label: "A1.2 · Lessons 15–20", cards: phraseCards(course.slice(14, 20)) },
-      { key: "phr-a2", group: "Phrases", label: "A2 · Lessons 21–32", cards: phraseCards(course.slice(20)) },
+      { key: "phr-a1p", group: "Phrases", label: "A1 exam bridge · Lessons 21–24", cards: phraseCards(course.slice(20, 24)) },
+      { key: "phr-a2", group: "Phrases", label: "A2 · Lessons 25–36", cards: phraseCards(course.slice(24)) },
       { key: "pp", group: "Grammar", label: "Perfect tense: past participles", cards: perfekt },
       { key: "vf", group: "Grammar", label: "Verb forms: du · er · ihr", cards: verbForms },
       ...course.map((lesson, i) => ({ key: "l" + i, group: "Single lessons", label: `${i + 1}. ${lesson.title}`, cards: phraseCards([lesson]) }))
@@ -382,19 +400,30 @@
   }
 
   /* ================================================================ Quiz engine */
-  const UNITS = Array.from({ length: 8 }, (_, u) => ({ u, from: u * 4, to: u * 4 + 3, level: course[u * 4].level }));
+  const UNITS = Array.from({ length: course.length / 4 }, (_, u) => ({ u, from: u * 4, to: u * 4 + 3, level: course[u * 4].level }));
   const mcQ = (section, prompt, answer, distractors, explain = "", extra = {}) => ({ type: "mc", section, prompt, answer, options: shuffle([answer, ...distractors]), explain, ...extra });
   const distract = (pool, answer, n = 3) => sample(uniqBy(pool.filter(x => x !== answer), x => x), n);
 
+  const tileWords = text => text.toLocaleLowerCase("de").replace(/[.,!?;:]/g, "").split(" ");
+
   function unitQuestions(u) {
     const { from, to } = UNITS[u];
-    const lessons = unitQuizLessons.slice(from, to + 1);
-    return shuffle(lessons.flatMap(lesson => lesson.map(([prompt, answer, explain, distractors]) =>
-      distractors
-        ? mcQ("In context", esc(prompt), answer, distractors, esc(explain))
-        : { type: "written", section: "Write in German", prompt: esc(prompt), answer, explain: esc(explain) }
-    )));
+    const questions = unitQuizLessons.slice(from, to + 1).flat().map(([prompt, answer, explain, distractors, alternateOrders = []]) => {
+      if (distractors) return mcQ("In context", esc(prompt), answer, distractors, esc(explain));
+      const question = { type: "written", section: "Fill the gap", prompt: esc(prompt), answer, explain: esc(explain) };
+      const words = tileWords(answer);
+      if (words.length === 1) return question;
+      const acceptedOrders = new Map([answer, ...alternateOrders].map(text => [tileWords(text).join(" "), text]));
+      const tiles = shuffle(words);
+      // Short questions can shuffle into a correct order by chance.
+      for (let i = 0; i < tiles.length && acceptedOrders.has(tiles.join(" ")); i++) {
+        tiles.push(tiles.shift());
+      }
+      return { ...question, type: "tiles", section: "Build the sentence", tiles, acceptedOrders };
+    });
+    return ["mc", "tiles", "written"].flatMap(type => shuffle(questions.filter(q => q.type === type)));
   }
+
 
   const unitQuizKey = u => `unit${u}-applied`;
   function startUnitQuiz(u) {
@@ -411,14 +440,11 @@
         : mcQ("Vocabulary", `How do you say <span class="q-big">${esc(en)}</span> in German?`, de, distract(list.map(w => w[0]), de), "", { say: de });
     });
   }
-  function mockQuestions() {
-    const qs = [];
-    sample(D.hoeren, 5).forEach(h => qs.push({ type: "listen", section: "Listening (Hören)", script: h.s, prompt: esc(h.q), answer: h.o[0], options: shuffle(h.o) }));
-    sample(D.lesen, 2).forEach(text => text.q.forEach(([statement, truth]) => qs.push({ type: "mc", section: "Reading (Lesen)", context: `<div class="reading-text"><p class="reading-title">${esc(text.title)}</p>${esc(text.text).replace(/\n/g, "<br>")}</div>`, prompt: esc(statement), answer: truth ? "Richtig (true)" : "Falsch (false)", options: ["Richtig (true)", "Falsch (false)"] })));
-    sample(D.mc, 8).forEach(m => qs.push(mcQ("Grammar (Sprachbausteine)", esc(m.q).replace("___", "<span class=\"blank-line\">____</span>").replace("___", "<span class=\"blank-line\">____</span>"), m.o[0], m.o.slice(1), esc(m.x))));
-    qs.push({ type: "form", section: "Writing (Schreiben)", context: `<div class="reading-text">${esc(D.schreiben.intro)}</div>`, prompt: "Course registration form (Anmeldung): fill in the details for Maria.", fields: D.schreiben.fields, points: D.schreiben.fields.length });
-    return qs;
+  function grammarQuestions() {
+    return sample(D.mc, 8).map(m => mcQ("Grammar", esc(m.q), m.o[0], m.o.slice(1), esc(m.x)));
   }
+
+  const goetheSamples = "https://www.goethe.de/ins/us/en/spr/prf/ueb/pa1.html";
 
   let quiz = null;
   function startQuiz(key, title, questions, opts = {}) {
@@ -426,22 +452,26 @@
     renderQuizQuestion();
   }
   function renderQuizHome(sub) {
-    if (sub === "sprechen") return renderSpeaking();
-    if (sub === "schreiben") return renderWriting();
+    if (window.A1Exam?.render(sub)) { quiz = null; return; }
     if (quiz && sub === "laufend") return renderQuizQuestion();
     quiz = null;
     const best = k => progress.quiz[k];
-    const mockBest = Math.max(0, ...progress.mock.map(m => m.pct));
+    const examBest = window.A1Exam?.best() || 0;
     byId("view-quiz").innerHTML = `
-      <header class="view-head"><p class="eyebrow">Test · Review · Exam prep</p><h1>Test &amp; A1 exam</h1><p class="lead">Test yourself after each unit of four lessons, and take the practice exam regularly to track your progress. You pass the real A1 exam with 60% or more.</p></header>
+      <header class="view-head"><p class="eyebrow">Test · Review · Exam prep</p><h1>Test &amp; A1 exam</h1><p class="lead">Prepare for Goethe-Zertifikat A1: Start Deutsch 1 with full mock exams and targeted training, or review four lessons at a time.</p>
+        <div class="action-row"><button class="button" type="button" data-jump-to-units>Jump to unit quizzes ↓</button></div>
+      </header>
       <section class="feature-grid">
-        <button class="feature-card accent" type="button" data-start-mock><span class="feature-icon">🎓</span><b>A1 practice exam</b><span>Listening · reading · grammar · a form to fill in — about 30 points. Take it without help, like the real exam.</span>${mockBest ? `<span class="feature-score">Best score: ${mockBest}% ${mockBest >= 60 ? "✓ passed" : ""}</span>` : `<span class="feature-score">Not taken yet</span>`}</button>
-        <button class="feature-card" type="button" data-start-vocab><span class="feature-icon">⚡</span><b>Vocabulary sprint</b><span>20 quick multiple-choice questions on the 200 A1 words</span>${best("vocab") ? `<span class="feature-score">Best score: ${best("vocab")}%</span>` : ""}</button>
-        <a class="feature-card" href="#/test/sprechen"><span class="feature-icon">🗣️</span><b>Speaking practice</b><span>Exam parts 1–3 with topic cards and model answers. Speak out loud, then compare.</span></a>
-        <a class="feature-card" href="#/test/schreiben"><span class="feature-icon">✉️</span><b>Writing practice</b><span>Write a short email, tick off the checklist, then compare with a model answer</span></a>
+        <a class="feature-card accent" href="#/test/pruefung"><span class="feature-icon">🎓</span><b>A1 mock exam</b><span>All four modules, built and scored like Goethe Start Deutsch 1: 15 listening items, 15 reading items, a form, a message and speaking.</span>${examBest ? `<span class="feature-score">Best: ${examBest} / 100</span>` : `<span class="feature-score">Not taken yet</span>`}</a>
+        <a class="feature-card" href="#/test/training"><span class="feature-icon">🎯</span><b>Train single parts</b><span>One exam part at a time, such as Hören Teil 2 or Lesen Teil 3, with instant feedback and transcripts.</span></a>
+        <a class="feature-card" href="#/test/zahlen"><span class="feature-icon">🔢</span><b>Numbers &amp; spelling</b><span>Phone numbers, prices, times like <i lang="de">halb acht</i>, and the German alphabet. These are where most points get lost.</span></a>
+        <a class="feature-card" href="#/test/a1"><span class="feature-icon">📘</span><b>Exam guide</b><span>How the exam works, how it’s scored and where candidates lose points.</span></a>
+        <a class="feature-card" href="#/test/sprechen"><span class="feature-icon">🗣️</span><b>Speaking practice</b><span>Self-introduction, topic cards, picture cards and partner questions. Record yourself and compare.</span></a>
+        <a class="feature-card" href="#/test/schreiben"><span class="feature-icon">✉️</span><b>Writing practice</b><span>Six short-message tasks, formal and informal, scored with the official rubric.</span></a>
       </section>
-      <h2 class="section-title">Unit quizzes</h2>
-      <p class="subtle">Write missing forms, rebuild German sentences, and choose replies that fit the situation. Each quiz covers all four lessons. For the A1 exam, units 1–5 matter most.</p>
+      <div class="action-row"><button class="button" type="button" data-start-vocab>⚡ Vocabulary sprint${best("vocab") ? ` · ${best("vocab")}%` : ""}</button><button class="button" type="button" data-start-grammar>Grammar drill</button><a class="button" href="${goetheSamples}" target="_blank" rel="noopener">Official Goethe sample exams ↗</a></div>
+      <h2 class="section-title" id="unitQuizzes" tabindex="-1">Unit quizzes</h2>
+      <p class="subtle">Choose replies, tap words to build German sentences, and type short missing words. Each quiz covers all four lessons. For the A1 exam, units 1–6 matter most.</p>
       <div class="unit-grid">${UNITS.map(({ u, from, to, level }) => `<button class="unit-card ${level.startsWith("A2") ? "a2" : ""}" type="button" data-start-unit="${u}"><span class="unit-level">${level}</span><b>Unit ${u + 1}</b><span class="unit-range">Lessons ${from + 1}–${to + 1}</span><span class="unit-titles">${course.slice(from, to + 1).map(l => l.icon).join(" ")}</span>${scoreBadge(best(unitQuizKey(u)))}${best("unit" + u) != null ? `<span class="unit-range">Previous format: ${esc(best("unit" + u))}%</span>` : ""}</button>`).join("")}</div>`;
   }
   function renderQuizQuestion() {
@@ -453,7 +483,9 @@
     const progressBar = `<div class="quiz-top"><button class="button small ghost" type="button" data-quiz-quit>✕ Quit</button><span class="quiz-count">${quiz.i + 1} / ${quiz.questions.length}</span></div><div class="quiz-progress"><div style="width:${pct(quiz.i, quiz.questions.length)}%"></div></div>`;
     let body = "";
     if (q.type === "listen") {
-      body = `<div class="listen-box"><button class="listen-btn" type="button" data-play>▶</button><div><b>Listen, then answer</b><p class="subtle">${audioOK ? "Press play to hear the text. In the real exam you hear each text twice, so replay it once." : "Your browser cannot read text aloud — read the text below instead."}</p></div></div>${audioOK ? `<details class="transcript"><summary>Show the text (help)</summary><p>${esc(q.script)}</p></details>` : `<div class="reading-text">${esc(q.script)}</div>`}`;
+      body = audioOK
+        ? `<div class="listen-box"><button class="listen-btn" type="button" data-play aria-label="Play German audio">▶</button><div><b>Listen, then answer</b><p class="subtle" role="status" data-play-count>${q.plays} ${q.plays === 1 ? "play" : "plays"} left</p></div></div>`
+        : `<p class="subtle">Audio is unavailable in this browser. Read the transcript instead.</p><div class="reading-text" lang="de">${esc(q.script)}</div>`;
     }
     if (q.type === "form") {
       body = `${q.context}<div class="form-grid">${q.fields.map((f, i) => `<label class="form-field"><span>${esc(f.label)}</span><input type="text" data-field="${i}" autocomplete="off" autocorrect="off" spellcheck="false" ${quiz.answered ? "disabled" : ""}><small class="form-feedback"></small></label>`).join("")}</div>`;
@@ -467,14 +499,81 @@
           ${body}
           <div class="quiz-prompt">${q.prompt} ${q.sayPrompt ? speakBtn(q.sayPrompt) : ""}</div>
           ${options}
+          ${q.type === "tiles" ? sentenceTiles(q) : ""}
           ${q.type === "written" ? `<label class="form-field"><span>Your answer in German</span><input type="text" lang="de" data-field="0" autocomplete="off" autocorrect="off" spellcheck="false" required></label>` : ""}
           ${q.type === "form" || q.type === "written" ? `<div class="sticky-actions">${umlautBar()}<button class="button primary wide" type="button" data-form-check>Check</button></div>` : ""}
           <div class="quiz-feedback" aria-live="polite"></div>
         </div>
       </section>`;
-    if (q.type === "listen" && audioOK) setTimeout(() => speakScript(q.script), 250);
   }
-  const speakScript = text => { if (!audioOK) return; window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = "de-DE"; u.rate = 0.82; window.speechSynthesis.speak(u); };
+  function sentenceTiles(q) {
+    return `
+      <div class="quiz-tiles">
+        <p id="tile-answer-label">Your answer</p>
+        <div class="tile-row tile-answer" lang="de" role="group" aria-labelledby="tile-answer-label" data-tile-answer></div>
+        <p id="tile-bank-label">Tap words to put them in order</p>
+        <div class="tile-row" lang="de" role="group" aria-labelledby="tile-bank-label" data-tile-bank>
+          ${q.tiles.map(word => `<button class="word-tile" type="button" data-quiz-tile>${esc(word)}</button>`).join("")}
+        </div>
+        <p class="sr-only" role="status" data-tile-status></p>
+        <button class="button primary wide" type="button" data-tile-check disabled>Check</button>
+      </div>`;
+  }
+
+  function moveQuizTile(tile) {
+    if (!quiz || quiz.answered) return;
+    const group = tile.closest(".quiz-tiles");
+    const answer = group.querySelector("[data-tile-answer]");
+    const bank = group.querySelector("[data-tile-bank]");
+    const adding = tile.parentElement === bank;
+    const next = tile.nextElementSibling || tile.previousElementSibling;
+    (adding ? answer : bank).append(tile);
+    const check = group.querySelector("[data-tile-check]");
+    check.disabled = bank.childElementCount > 0;
+    group.querySelector("[data-tile-status]").textContent = [...answer.children].map(button => button.textContent).join(" ");
+    (next || (adding && !check.disabled ? check : tile)).focus({ preventScroll: true });
+  }
+
+  function checkQuizTiles(button) {
+    if (!quiz || quiz.answered || button.disabled) return;
+    const q = quiz.questions[quiz.i];
+    const group = button.closest(".quiz-tiles");
+    const words = [...group.querySelectorAll("[data-tile-answer] button")];
+    const chosen = words.map(tile => tile.textContent).join(" ");
+    const correctSentence = q.acceptedOrders.get(chosen);
+    const ok = Boolean(correctSentence);
+    quiz.answered = true;
+    if (ok) quiz.score += 1; else quiz.wrong.push({ q, chosen });
+    words.forEach(tile => { tile.disabled = true; });
+    button.hidden = true;
+    const example = correctSentence || q.answer;
+    const model = `<b lang="de">${esc(example)}</b> ${speakBtn(example)}`;
+    showQuizFeedback(ok, ok ? `Correct! ${model}` : `One correct order is: ${model}`, q.explain);
+  }
+
+  function playQuizAudio(button) {
+    if (!quiz || quiz.answered || button.disabled) return;
+    const q = quiz.questions[quiz.i];
+    const audio = new SpeechSynthesisUtterance(q.script);
+    audio.lang = "de-DE";
+    audio.rate = 0.82;
+    q.plays -= 1;
+    button.disabled = true;
+    const count = byId("view-quiz").querySelector("[data-play-count]");
+    count.textContent = `${q.plays} ${q.plays === 1 ? "play" : "plays"} left`;
+    audio.onend = () => {
+      if (quiz?.questions[quiz.i] === q && !quiz.answered) button.disabled = q.plays === 0;
+    };
+    audio.onerror = () => {
+      if (quiz?.questions[quiz.i] !== q || quiz.answered) return;
+      q.plays += 1;
+      button.disabled = false;
+      count.textContent = "Audio could not play. Try again.";
+    };
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(audio);
+  }
+
   function answerOption(index) {
     if (!quiz || quiz.answered) return;
     const q = quiz.questions[quiz.i];
@@ -487,6 +586,11 @@
       if (q.options[i] === q.answer) btn.classList.add("correct");
       else if (i === index) btn.classList.add("wrong");
     });
+    if (q.type === "listen" && audioOK) {
+      byId("view-quiz").querySelector("[data-play]").disabled = true;
+      byId("view-quiz").querySelector("[data-play-count]").textContent = "Transcript shown below";
+      window.speechSynthesis.cancel();
+    }
     if (q.say) speak(q.say);
     showQuizFeedback(ok, ok ? "Correct!" : `The correct answer is: <b>${esc(q.answer)}</b>`, q.explain);
   }
@@ -541,79 +645,20 @@
   }
   function renderQuizResult() {
     const score = pct(quiz.score, quiz.max);
-    const passMark = quiz.key === "mock" ? 60 : 70;
-    if (quiz.key === "mock") { progress.mock = [...progress.mock, { date: dayKey(), pct: score }].slice(-10); }
-    else progress.quiz[quiz.key] = Math.max(progress.quiz[quiz.key] || 0, score);
+    const passMark = 70;
+    progress.quiz[quiz.key] = Math.max(progress.quiz[quiz.key] || 0, score);
     saveProgress();
     const finished = quiz;
     byId("view-quiz").innerHTML = `
       <section class="quiz-shell">
         <div class="result-hero ${score >= passMark ? "pass" : "fail"}">
           <div class="ring" style="--p:${score}"><span>${score}%</span></div>
-          <div><p class="eyebrow">${esc(finished.title)}</p><h2>${score >= 90 ? "Excellent!" : score >= passMark ? (finished.key === "mock" ? "Passed! 🎉" : "Well done!") : "A bit more practice needed"}</h2><p>${finished.score} of ${finished.max} points${finished.key === "mock" ? ` · pass mark: 60%` : ""}</p></div>
+          <div><p class="eyebrow">${esc(finished.title)}</p><h2>${score >= 90 ? "Excellent!" : score >= passMark ? "Well done!" : "A bit more practice needed"}</h2><p>${finished.score} of ${finished.max} points</p></div>
         </div>
-        ${finished.wrong.length ? `<h3 class="section-title">Review these</h3><ul class="review-list">${finished.wrong.map(({ q, chosen }) => `<li><div class="review-q">${q.prompt}</div><div class="review-a"><span class="bad">✗ ${esc(chosen)}</span><span class="good">✔ ${esc(q.answer)}</span></div>${q.explain ? `<p class="subtle">${q.explain}</p>` : ""}</li>`).join("")}</ul>` : ""}
+        ${finished.wrong.length ? `<h3 class="section-title">Review these</h3><ul class="review-list">${finished.wrong.map(({ q, chosen }) => `<li><div class="review-q">${q.prompt}</div>${q.context ? `<details class="transcript"><summary>Show the reading text</summary>${q.context}</details>` : ""}<div class="review-a"><span class="bad">✗ ${esc(chosen)}</span><span class="good">✔ ${esc(q.answer)}</span></div>${q.explain ? `<p class="subtle">${q.explain}</p>` : ""}</li>`).join("")}</ul>` : ""}
         <div class="action-row"><button class="button primary" type="button" data-quiz-again>Try again</button><a class="button" href="#/test">Back to tests</a><a class="button" href="#/grammatik">Review grammar</a></div>
       </section>`;
     quiz = { ...finished, restart: true };
-  }
-
-  /* ---- Speaking & writing trainers */
-  let speakState = { teil: 1, i: 0, shown: false, order: [] };
-  function renderSpeaking() {
-    const S = D.sprechen;
-    const t = speakState.teil;
-    let body = "";
-    if (t === 1) {
-      body = `<div class="speak-card"><p class="speak-task"><b>Task:</b> introduce yourself in German, out loud. Use every keyword below:</p><div class="word-bank">${S.teil1.prompts.map(p => `<span class="bank-word static">${esc(p)}</span>`).join("")}</div><p class="speak-task">Afterwards the examiner may ask you to:</p><ul>${S.teil1.extra.map(e => `<li>${esc(e)}</li>`).join("")}</ul>${speakState.shown ? `<div class="model-answer"><b>Model answer</b><p>${esc(S.teil1.model)}</p>${speakBtn(S.teil1.model)}</div>` : ""}</div>
-        <div class="action-row"><button class="button primary" type="button" data-speak-show>${speakState.shown ? "Hide model answer" : "Show model answer"}</button><button class="button" type="button" data-speak-timer>⏱ 60-second timer</button></div>`;
-    } else {
-      const cards = t === 2 ? S.teil2.cards : S.teil3.cards;
-      if (speakState.order.length !== cards.length) speakState.order = shuffle(cards.map((_, i) => i));
-      const card = cards[speakState.order[speakState.i % cards.length]];
-      body = t === 2
-        ? `<div class="speak-card topic-card"><p class="topic-label">Topic: ${esc(card[0])}</p><div class="topic-word">${esc(card[1])}</div><p class="speak-task"><b>Task:</b> ask a question using this word. Your partner answers.</p>${speakState.shown ? `<div class="model-answer"><p><b>Question:</b> ${esc(card[2])} ${speakBtn(card[2])}</p><p><b>Answer:</b> ${esc(card[3])} ${speakBtn(card[3])}</p></div>` : ""}</div>`
-        : `<div class="speak-card topic-card"><div class="topic-emoji">${card[0]}</div><div class="topic-word">${esc(card[1])}</div><p class="speak-task"><b>Task:</b> make a polite request about this picture. Your partner reacts.</p>${speakState.shown ? `<div class="model-answer"><p><b>Request:</b> ${esc(card[2])} ${speakBtn(card[2])}</p><p><b>Reaction:</b> ${esc(card[3])} ${speakBtn(card[3])}</p></div>` : ""}</div>`;
-      body += `<div class="action-row"><button class="button primary" type="button" data-speak-show>${speakState.shown ? "Hide model answer" : "Show model answer"}</button><button class="button" type="button" data-speak-next>Next card →</button></div>`;
-    }
-    byId("view-quiz").innerHTML = `
-      <header class="view-head"><a class="back-link" href="#/test">← Test</a><p class="eyebrow">A1 exam · Speaking (Sprechen)</p><h1>Speaking practice</h1><p class="lead">The speaking exam has three parts. Practise out loud, ideally with a partner: first answer on your own, then reveal the model answer and compare. Tap 🔊 to hear it.</p></header>
-      <div class="tabs">${[1, 2, 3].map(n => `<button class="tab ${n === t ? "active" : ""}" type="button" data-speak-teil="${n}">Part ${n}</button>`).join("")}</div>
-      <h2 class="section-title">${esc([S.teil1, S.teil2, S.teil3][t - 1].title)}</h2>
-      ${body}
-      <p class="timer" id="speakTimer" aria-live="polite"></p>`;
-  }
-  let timerHandle = null;
-  function startTimer() {
-    clearInterval(timerHandle);
-    let left = 60;
-    const tick = () => { const el = byId("speakTimer"); if (!el) return clearInterval(timerHandle); el.textContent = left > 0 ? `⏱ ${left} s` : "⏰ Zeit ist um!"; if (left-- <= 0) clearInterval(timerHandle); };
-    tick();
-    timerHandle = setInterval(tick, 1000);
-  }
-  function renderWriting() {
-    const W = D.schreiben.letter;
-    let draft = "";
-    try { draft = localStorage.getItem("sprechen-writing-draft") || ""; } catch { /* ignore */ }
-    byId("view-quiz").innerHTML = `
-      <header class="view-head"><a class="back-link" href="#/test">← Test</a><p class="eyebrow">A1 exam · Writing (Schreiben), part 2</p><h1>Writing practice</h1><p class="lead">Write a short email of about 30 words in German that covers every point in the task. Use the checklist to see whether anything is missing, then compare with the model answer. Your draft is saved automatically.</p></header>
-      <section class="exercise">
-        <p class="speak-task">${esc(W.task)}</p>
-        <textarea id="writingArea" class="writing-area" rows="8" placeholder="Sehr geehrte Damen und Herren, … (write in German)" spellcheck="false">${esc(draft)}</textarea>
-        <p class="subtle" id="wordCount"></p>
-        ${umlautBar()}
-        <h3>Checklist</h3>
-        <div class="checklist-grid">${W.checks.map(c => `<label class="exam-check"><input type="checkbox"> ${esc(c)}</label>`).join("")}</div>
-        <details class="help-box"><summary>Show model answer</summary><p class="model-text">${esc(W.model).replace(/\n/g, "<br>")}</p></details>
-      </section>`;
-    updateWordCount();
-  }
-  function updateWordCount() {
-    const area = byId("writingArea");
-    if (!area) return;
-    const n = area.value.trim() ? area.value.trim().split(/\s+/).length : 0;
-    byId("wordCount").textContent = `${n} words ${n >= 25 && n <= 45 ? "✓ good length" : "· aim for about 30"}`;
-    try { localStorage.setItem("sprechen-writing-draft", area.value); } catch { /* ignore */ }
   }
 
   /* ================================================================ Grammar */
@@ -646,40 +691,47 @@
   let homeShown = false;
   function renderStart() {
     if (!decks.length) buildDecks();
-    const a1Done = state.complete.filter(i => i < 20).length;
+    const a1Done = state.complete.filter(i => i < A1_LESSONS).length;
     const words = decks[0].cards;
     const learned = words.filter(c => { const s = srs.cards[c.id]; return s && !s.learning; }).length;
     const dueAll = uniqBy(decks.flatMap(d => d.cards), c => c.id).filter(c => { const s = srs.cards[c.id]; return s && s.due <= Date.now(); }).length;
     const gapAvg = Math.round(D.gaps.reduce((sum, g) => sum + (progress.gaps[g.id] || 0), 0) / D.gaps.length);
     const tableAvg = Math.round(D.tables.reduce((sum, t) => sum + (progress.tables[t.id] || 0), 0) / D.tables.length);
-    const mockBest = Math.max(0, ...progress.mock.map(m => m.pct));
-    const parts = [pct(a1Done, 20), pct(learned, words.length), Math.round((gapAvg + tableAvg) / 2), mockBest];
+    // Older saves may hold scores from the previous short skills check.
+    const mockBest = Math.max(window.A1Exam?.best() || 0, ...progress.mock.filter(m => m.format === "skills").map(m => m.pct));
+    const parts = [pct(a1Done, A1_LESSONS), pct(learned, words.length), Math.round((gapAvg + tableAvg) / 2), mockBest];
     const readiness = Math.round(parts[0] * 0.25 + parts[1] * 0.25 + parts[2] * 0.25 + parts[3] * 0.25);
     const nextLesson = course.findIndex((_, i) => !state.complete.includes(i)) >= 0 ? course.findIndex((_, i) => !state.complete.includes(i)) : 0;
     const weakest = [...D.gaps].sort((a, b) => (progress.gaps[a.id] || 0) - (progress.gaps[b.id] || 0))[0];
     const tile = (icon, label, value, sub, p, href) => `<a class="stat-tile" href="${href}"><span class="stat-icon">${icon}</span><span class="stat-label">${label}</span><b class="stat-value">${value}</b><span class="stat-sub">${sub}</span><span class="meter"><span style="width:${p}%"></span></span></a>`;
     byId("view-start").innerHTML = `
-      <section class="start-hero">
-        <div class="start-copy"><p class="eyebrow">Goal: Goethe-Zertifikat A1 exam</p><h1>Hallo Motia! 👋</h1><p>Study a little every day: one speaking lesson, a few flashcards, one exercise. The “A1 readiness” score combines your lessons, vocabulary, exercises and best practice-exam result.</p>
-          <div class="action-row"><a class="button lime" href="#/karten">🃏 Review flashcards${dueAll ? ` · ${dueAll} due` : ""}</a><button class="button glass" type="button" data-go-lesson="${nextLesson}">▶ Continue with lesson ${nextLesson + 1}</button></div></div>
-        <div class="readiness"><div class="ring big" style="--p:${readiness}"><span>${readiness}%</span></div><p>A1 readiness</p></div>
+      <section class="start-hero" aria-labelledby="startTitle">
+        <div class="sign">
+          <div class="sign-copy"><h1 id="startTitle">Hallo, Motia!</h1><p class="sign-sub" lang="de">Ziel: Goethe-Zertifikat A1</p></div>
+          <div class="readiness" aria-label="A1 study progress ${readiness}%"><div class="ring big" style="--p:${readiness}"><span>${readiness}%</span></div><p>on the way to A1</p></div>
+        </div>
+        <div class="start-actions">
+          <p>A little every day: one speaking lesson, a few flashcards, one exercise.</p>
+          <div class="action-row"><a class="button primary" href="#/karten">Review flashcards${dueAll ? ` (${dueAll} due)` : ""}</a><button class="button" type="button" data-go-lesson="${nextLesson}">Continue with lesson ${nextLesson + 1}</button></div>
+        </div>
       </section>
       <section class="stat-grid">
-        ${tile("🗣️", "A1 lessons (1–20)", `${a1Done}/20`, "conversation lessons completed", parts[0], "#/stunden")}
+        ${tile("🗣️", `A1 lessons (1–${A1_LESSONS})`, `${a1Done}/${A1_LESSONS}`, "conversation lessons completed", parts[0], "#/stunden")}
         ${tile("🃏", "Words learned", `${learned}/${words.length}`, `${dueAll} cards due today`, parts[1], "#/karten")}
         ${tile("✏️", "Exercises", `${parts[2]}%`, "average of gap sentences &amp; tables", parts[2], "#/ueben")}
-        ${tile("🎓", "Practice exam", mockBest ? `${mockBest}%` : "–", mockBest >= 60 ? "passed ✓" : "goal: 60%", parts[3], "#/test")}
+        ${tile("🎓", "A1 mock exam", mockBest ? `${mockBest}` : "–", "best score of 100 · pass = 60", parts[3], "#/test/pruefung")}
       </section>
       <h2 class="section-title">Your plan for today</h2>
       <ol class="today-plan">
         <li><a href="#/karten"><span>1</span><div><b>10 minutes of flashcards</b><small>Due cards first, then new words.</small></div></a></li>
         <li><button type="button" data-go-lesson="${nextLesson}"><span>2</span><div><b>Lesson ${nextLesson + 1}: ${esc(course[nextLesson].title)}</b><small>Read the phrases out loud and act out the dialogue.</small></div></button></li>
         <li><a href="#/ueben/luecken/${weakest.id}"><span>3</span><div><b>Gap sentences: ${esc(weakest.title)}</b><small>Your weakest grammar topic so far.</small></div></a></li>
-        <li><a href="#/test"><span>4</span><div><b>Once a week: practice exam</b><small>Measure your progress.</small></div></a></li>
+        <li><a href="#/test/zahlen"><span>4</span><div><b>5 minutes: numbers, times &amp; spelling</b><small>The most common source of lost points in Hören.</small></div></a></li>
+        <li><a href="#/test/pruefung"><span>5</span><div><b>Once a week: A1 mock exam or one exam part</b><small>Measure your progress against the 60-point pass mark.</small></div></a></li>
       </ol>
       <h2 class="section-title">What the A1 exam looks like</h2>
       <section class="exam-grid">${D.examInfo.map(([icon, title, time, text]) => `<article class="exam-part"><span class="exam-icon">${icon}</span><div><b>${title}</b> <span class="subtle">${time}</span><p>${text}</p></div></article>`).join("")}</section>
-      <p class="subtle center">You pass with 60 out of 100 points. Your progress is saved only in this browser.</p>`;
+      <p class="subtle center">Each module counts 25 points. You pass with 60 of 100 points and must take all four modules. <a href="#/test/a1">Read the exam guide</a>. Your practice progress is saved in this browser.</p>`;
     byId("view-start").classList.toggle("start-anim", !homeShown);
     homeShown = true;
   }
@@ -702,8 +754,7 @@
       return;
     }
     const lessonBtn = t.closest("[data-go-lesson]");
-    if (lessonBtn) { chooseLesson(lessonBtn.dataset.goLesson); go("#/stunden"); return; }
-    if (t.closest("#lessonNav [data-lesson]") && currentView !== "stunden") { go("#/stunden"); return; }
+    if (lessonBtn) { go(lessonHref(Number(lessonBtn.dataset.goLesson))); return; }
     if (t.closest("[data-open-revision]")) { byId("revisionDialog").showModal(); return; }
 
     // flashcards
@@ -741,31 +792,43 @@
     if (t.closest("[data-artikel-next]")) { const s = practiceState.artikel; s.i += 1; s.answered = null; renderArtikel(); return; }
 
     // quiz
+    if (t.closest("[data-jump-to-units]")) {
+      const heading = byId("unitQuizzes");
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ block: "start" });
+      return;
+    }
     if (t.closest("[data-start-unit]")) { const u = Number(t.closest("[data-start-unit]").dataset.startUnit); startUnitQuiz(u); return; }
     if (t.closest("[data-start-vocab]")) { startQuiz("vocab", "Wortschatz-Sprint", vocabQuestions()); return; }
-    if (t.closest("[data-start-mock]")) { startQuiz("mock", "A1-Probeprüfung", mockQuestions()); return; }
+    if (t.closest("[data-start-grammar]")) { startQuiz("grammar", "Grammar drill", grammarQuestions()); return; }
+    const tile = t.closest("[data-quiz-tile]");
+    if (tile) { moveQuizTile(tile); return; }
+    const tileCheck = t.closest("[data-tile-check]");
+    if (tileCheck) { checkQuizTiles(tileCheck); return; }
     if (t.closest("[data-option]")) { answerOption(Number(t.closest("[data-option]").dataset.option)); return; }
     if (t.closest("[data-form-check]")) { checkForm(); return; }
-    if (t.closest("[data-play]")) { speakScript(quiz.questions[quiz.i].script); return; }
+    if (t.closest("[data-play]")) { playQuizAudio(t.closest("[data-play]")); return; }
     if (t.closest("[data-quiz-next]")) { quiz.i += 1; renderQuizQuestion(); window.scrollTo({ top: 0 }); return; }
-    if (t.closest("[data-quiz-quit]")) { quiz = null; go("#/test"); return; }
+    if (t.closest("[data-quiz-quit]")) {
+      const wasListening = quiz?.questions[quiz.i]?.type === "listen";
+      quiz = null;
+      if (wasListening && audioOK) window.speechSynthesis.cancel();
+      go("#/test");
+      return;
+    }
     if (t.closest("[data-quiz-again]")) {
       const k = quiz.key;
-      if (k === "mock") startQuiz("mock", "A1-Probeprüfung", mockQuestions());
+      if (k === "grammar") startQuiz("grammar", "Grammar drill", grammarQuestions());
       else if (k === "vocab") startQuiz("vocab", "Wortschatz-Sprint", vocabQuestions());
       else startUnitQuiz(quiz.unit);
       return;
     }
-    if (t.closest("[data-speak-teil]")) { speakState = { teil: Number(t.closest("[data-speak-teil]").dataset.speakTeil), i: 0, shown: false, order: [] }; renderSpeaking(); return; }
-    if (t.closest("[data-speak-show]")) { speakState.shown = !speakState.shown; renderSpeaking(); return; }
-    if (t.closest("[data-speak-next]")) { speakState.i += 1; speakState.shown = false; renderSpeaking(); return; }
-    if (t.closest("[data-speak-timer]")) { startTimer(); return; }
   });
 
   document.addEventListener("focusin", event => { if (event.target.matches?.("input[type=text], textarea")) lastGapInput = event.target; });
   // Keep the caret in the text field when tapping helper buttons.
   document.addEventListener("mousedown", event => { if (event.target.closest?.("[data-insert], [data-bank]")) event.preventDefault(); });
-  document.addEventListener("input", event => { if (event.target.id === "writingArea") updateWordCount(); if (event.target.matches?.("input.is-wrong, input.is-ok")) event.target.classList.remove("is-wrong", "is-ok"); });
+  document.addEventListener("input", event => { if (event.target.matches?.("input.is-wrong, input.is-ok")) event.target.classList.remove("is-wrong", "is-ok"); });
   document.addEventListener("change", event => {
     if (event.target.id === "deckSelect") { srs.deck = event.target.value; lastCardId = null; saveSrs(); renderCards(); }
     if (event.target.id === "newPerDay") { srs.newPerDay = Number(event.target.value); saveSrs(); renderCards(); }

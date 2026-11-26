@@ -1,24 +1,25 @@
 /* One entry per lesson, in course order.
-   Rows are [prompt, answer, explanation, distractors?]. Omit distractors for a written answer. */
+   Rows are [prompt, answer, explanation, distractors?, alternateOrders?].
+   Use null for distractors when adding alternate word orders to a sentence. */
 const unitQuizLessons = [
   [ // First meetings
     ["You introduce yourself at the start of class. Use sein: Ich ___ Motia H.", "bin", "With ich, sein becomes bin."],
-    ["Ask someone their name with heißen. Start with Wie and use du.", "Wie heißt du?", "In a W-question, heißt comes between Wie and du."],
+    ["Ask someone their name informally.", "Wie heißt du?", "In a W-question, heißt comes between Wie and du."],
     ["Introduce yourself as Lena using heißen, then check if your partner is Tim using du. Which pair works?", "Ich heiße Lena. Du bist Tim, oder?", "Heißt is the du form of heißen. Here you need heiße for ich and bist for du.", ["Ich heißt Lena. Du bist Tim, oder?", "Ich heiße Lena. Du bin Tim, oder?", "Ich heißt Lena. Du bin Tim, oder?"]]
   ],
   [ // Classroom German
     ["Say you have no question. Fill in the negative article: Ich habe ___ Frage.", "keine", "Frage is feminine: eine Frage becomes keine Frage."],
-    ["Negate this sentence. Add one word: Ich verstehe das.", "Ich verstehe das nicht.", "Nicht goes after das when you're saying you don't understand it."],
+    ["Say ‘I don't understand that.’", "Ich verstehe das nicht.", "Nicht goes after das when you're saying you don't understand it.", null, ["Das verstehe ich nicht."]],
     ["Your teacher says: ‘Heute sprechen wir über die Familie.’ You heard the sentence clearly but don't know what Familie means. What do you ask?", "Was bedeutet das Wort Familie?", "Bedeuten asks about meaning. The other replies ask for spelling, pronunciation, or repetition.", ["Wie schreibt man das Wort Familie?", "Wie spricht man das Wort Familie aus?", "Können Sie den Satz bitte wiederholen?"]]
   ],
   [ // Names and numbers
     ["A clerk needs to spell a surname for a form. Complete their question with schreiben: Wie ___ man den Nachnamen?", "schreibt", "Man uses the same form as er or sie."],
-    ["Ask how old your partner is. Use du and start with Wie alt.", "Wie alt bist du?", "The conjugated verb bist follows the question phrase Wie alt."],
+    ["Ask your partner how old they are. Use informal German.", "Wie alt bist du?", "The conjugated verb bist follows the question phrase Wie alt."],
     ["Motia dictates the first six digits of her phone number: ‘null fünf vier, drei zwei eins’. Which number should the receptionist write down?", "054 321", "Null fünf vier is 054. Drei zwei eins is 321.", ["045 321", "054 312", "054 231"]]
   ],
   [ // Home and languages
     ["Complete with a preposition: Ich komme ___ Israel, aber ich wohne in Berlin.", "aus", "Use aus for where someone comes from."],
-    ["Ask where someone lives using wo and wohnen. Use du.", "Wo wohnst du?", "Wo asks for location, and wohnen becomes wohnst with du."],
+    ["Ask someone where they live. Use informal German.", "Wo wohnst du?", "Wo asks for location, and wohnen becomes wohnst with du."],
     ["Lena says ‘Ich komme aus Wien, aber jetzt wohne ich in Berlin.’ Which reply keeps both places straight?", "Du kommst aus Wien und wohnst jetzt in Berlin.", "Aus Wien names her origin. In Berlin names where she lives now.", ["Du kommst aus Berlin und wohnst jetzt in Wien.", "Du kommst aus Wien und wohnst immer noch dort.", "Du wohnst jetzt in Wien und ziehst bald nach Berlin."]]
   ],
   [
@@ -28,17 +29,17 @@ const unitQuizLessons = [
   ],
   [
     ["You call your sister each evening. Complete with anrufen: Abends ___ ich meine Schwester an.", "rufe", "The verb form rufe is second. The prefix an goes to the end."],
-    ["Start with Um acht and use all the chunks: ich / auf / Um acht / stehe.", "Um acht stehe ich auf.", "The whole time phrase fills position one. Stehe stays second and auf goes last."],
+    ["Say ‘I get up at eight.’", "Um acht stehe ich auf.", "Stehe is the conjugated verb in position two, and the separable prefix auf goes last.", null, ["Ich stehe um acht auf."]],
     ["You want to say you get up at 7 and then have breakfast. Which works?", "Um sieben stehe ich auf. Dann frühstücke ich.", "Stehe and frühstücke are each in the second position.", ["Um sieben ich stehe auf. Dann frühstücke ich.", "Um sieben stehe ich auf. Dann ich frühstücke.", "Um sieben aufstehe ich. Dann frühstücke ich."]]
   ],
   [
     ["Use the comparative of gern: Ich esse gern Reis, aber ich esse ___ Nudeln.", "lieber", "Lieber means you prefer the second option."],
-    ["Build the sentence with these chunks. Start with Ich: Fisch / nicht gern / esse / Ich.", "Ich esse nicht gern Fisch.", "Nicht gern expresses dislike and follows esse here."],
+    ["Say ‘I don't like eating fish.’", "Ich esse nicht gern Fisch.", "Nicht gern stays together to express that you dislike doing something.", null, ["Ich esse Fisch nicht gern.", "Fisch esse ich nicht gern."]],
     ["You enjoy both tea and coffee, but prefer tea. Which reply says both?", "Ich trinke Kaffee gern, aber Tee lieber.", "Gern says you like coffee. Lieber says you prefer tea.", ["Ich trinke Tee gern, aber Kaffee lieber.", "Ich trinke Kaffee und Tee gleich gern.", "Ich trinke Tee gern, aber Kaffee nicht gern."]]
   ],
   [
     ["Complete with gehen: ___ Sie geradeaus bis zur Ampel.", "Gehen", "A formal instruction starts with the verb and then Sie."],
-    ["Use abbiegen to tell someone to turn left. Use Sie and start with Biegen.", "Biegen Sie links ab.", "Biegen comes first, followed by Sie. The prefix ab goes last."],
+    ["Give a formal command: ‘Turn left.’", "Biegen Sie links ab.", "Biegen comes first, followed by Sie. The prefix ab goes last."],
     ["The shop is on the second street to the left. Which instruction gets someone there?", "Biegen Sie in die zweite Straße links ab.", "Zweite is second, and links is left.", ["Biegen Sie in die erste Straße links ab.", "Biegen Sie in die zweite Straße rechts ab.", "Gehen Sie an der zweiten Straße links vorbei."]]
   ],
   [
@@ -48,7 +49,7 @@ const unitQuizLessons = [
   ],
   [
     ["You tell a friend it will get colder this evening. Use werden: Heute Abend ___ es kälter.", "wird", "Wird expresses change and agrees with es."],
-    ["Say ‘It's raining today’ using Heute first and the verb regnen.", "Heute regnet es.", "Heute comes first, regnet second, and weather expressions need es."],
+    ["Say ‘It's raining today.’", "Heute regnet es.", "Regnet stays in position two. The weather expression needs es.", null, ["Es regnet heute."]],
     ["It's cold now and the forecast says it will get warmer tomorrow. Which forecast matches?", "Heute ist es kalt, aber morgen wird es wärmer.", "Ist describes a state. Wird describes the change to warmer weather.", ["Heute wird es wärmer, aber morgen ist es kalt.", "Heute ist es warm, aber morgen wird es kälter.", "Heute ist es kalt, aber morgen wird es kälter."]]
   ],
   [
@@ -58,7 +59,7 @@ const unitQuizLessons = [
   ],
   [
     ["You are in Berlin and need a ticket to Hamburg. Fill in the preposition for your destination: Eine Fahrkarte ___ Hamburg, bitte.", "nach", "Nach names the destination city. Von would name the starting point."],
-    ["Ask formally when the other person would like to travel. Start with Wann and use möchten and fahren.", "Wann möchten Sie fahren?", "The question word comes first, möchten second, and fahren at the end."],
+    ["Ask a passenger when they would like to travel. Use formal German.", "Wann möchten Sie fahren?", "The question word comes first, möchten second, and fahren at the end."],
     ["You already have a return ticket and now need a one-way ticket to Berlin. What do you ask for?", "Eine einfache Fahrkarte nach Berlin, bitte.", "Eine einfache Fahrkarte is a one-way ticket.", ["Eine einfache Fahrkarte von Berlin, bitte.", "Eine Fahrkarte nach Berlin und zurück, bitte.", "Zwei einfache Fahrkarten nach Berlin, bitte."]]
   ],
   [
@@ -67,8 +68,8 @@ const unitQuizLessons = [
     ["A party moves from August 12 to August 20. Which wording gives the new date?", "am zwanzigsten August", "20 takes -sten, so use am zwanzigsten.", ["am zwölften August", "am zwanzigten August", "am zweiundzwanzigsten August"]]
   ],
   [
-    ["Use all the chunks. Start with Dann: nach Hause / fahre / Dann / ich.", "Dann fahre ich nach Hause.", "Dann fills the first position, so fahre comes before ich."],
-    ["Join the sentences with a comma and aber: Ich koche gern. Ich backe nicht gern.", "Ich koche gern, aber ich backe nicht gern.", "Aber connects the clauses and the second clause keeps subject + verb order."],
+    ["Say ‘Then I go home.’", "Dann fahre ich nach Hause.", "If dann comes first, fahre comes before ich. Either way, fahre stays in position two.", null, ["Ich fahre dann nach Hause."]],
+    ["Say ‘I like cooking, but I don't like baking.’", "Ich koche gern, aber ich backe nicht gern.", "Aber connects the clauses and the second clause keeps subject + verb order."],
     ["Which sentence keeps both verbs in position two within their clause?", "Ich wohne in Haifa, aber heute arbeite ich in Tel Aviv.", "Heute fills the first slot after aber, so arbeite goes before ich.", ["Ich wohne in Haifa, aber heute ich arbeite in Tel Aviv.", "Ich in Haifa wohne, aber heute arbeite ich in Tel Aviv.", "Ich wohne in Haifa, aber heute in Tel Aviv ich arbeite."]]
   ],
   [
@@ -77,29 +78,49 @@ const unitQuizLessons = [
     ["Your partner knows the neighborhood. You want a specific fact: where the pharmacy is. What do you ask?", "Weißt du, wo die Apotheke ist?", "Use wissen for facts and put ist at the end of the embedded question.", ["Weißt du, wo ist die Apotheke?", "Kennst du die Apotheke?", "Weißt du, wann die Apotheke schließt?"]]
   ],
   [
-    ["Put the chunks in order. Start with Normalerweise: auf / ich / um sieben / Normalerweise / stehe.", "Normalerweise stehe ich um sieben auf.", "Stehe follows the opening adverb, and auf goes last."],
-    ["Rewrite with Am Sonntag at the start: Ich arbeite am Sonntag nie.", "Am Sonntag arbeite ich nie.", "The time phrase comes first and the verb stays second."],
+    ["Say ‘I normally get up at seven.’", "Normalerweise stehe ich um sieben auf.", "Stehe remains in position two and the prefix auf goes last.", null, ["Ich stehe normalerweise um sieben auf.", "Um sieben stehe ich normalerweise auf."]],
+    ["Say ‘I never work on Sundays.’", "Am Sonntag arbeite ich nie.", "Am Sonntag is one time phrase. Whether it comes first or later, arbeite stays in position two.", null, ["Ich arbeite am Sonntag nie.", "Ich arbeite nie am Sonntag."]],
     ["Which sentence says that cooking in the evening happens on some days, but gives no fixed schedule?", "Ich koche manchmal am Abend.", "Manchmal means sometimes.", ["Ich koche jeden zweiten Abend.", "Ich koche manchmal am Morgen.", "Ich koche nur sonntags am Abend."]]
   ],
   [
-    ["You can stay until nine. Use all the chunks, starting with Ich: bleiben / bis neun / kann / Ich.", "Ich kann bis neun bleiben.", "Kann is the conjugated verb. The infinitive bleiben goes last."],
-    ["Use all the chunks to invite your partner. Start with Wollen: zusammen / Wollen / kochen / wir.", "Wollen wir zusammen kochen?", "A yes/no question starts with the finite modal."],
+    ["Say ‘I can stay until nine.’", "Ich kann bis neun bleiben.", "Kann stays in position two and the infinitive bleiben goes last.", null, ["Bis neun kann ich bleiben."]],
+    ["Ask your partner ‘Shall we cook together?’", "Wollen wir zusammen kochen?", "A yes/no question starts with the finite modal."],
     ["You can come on Saturday, but have to leave early. Which reply says both?", "Ich kann am Samstag kommen, aber ich muss früh gehen.", "Kann expresses ability. Muss expresses necessity.", ["Ich muss am Samstag kommen, aber ich kann früh gehen.", "Ich kann am Samstag nicht kommen, aber ich muss früh gehen.", "Ich kann am Samstag kommen, aber ich darf nicht früh gehen."]]
   ],
   [
     ["Use the formal form of ‘you’: Wann passt es ___?", "Ihnen", "Passen takes the dative for the person a time suits."],
-    ["Write the full time phrase with Dienstag, zehn Uhr, am and um. Put the day first.", "am Dienstag um zehn Uhr", "Use am for the day and um for the clock time."],
+    ["The receptionist asks which slot works for you. Say ‘On Tuesday at ten o’clock.’", "am Dienstag um zehn Uhr", "Use am for the day and um for the clock time.", null, ["um zehn Uhr am Dienstag"]],
     ["The receptionist offers Tuesday at ten. You are free only on Tuesday at eleven. What do you say?", "Dienstag passt mir. Geht es auch um elf Uhr?", "The day works. You are asking to move the time to eleven.", ["Um zehn passt es mir. Geht es auch am Mittwoch?", "Dienstag um zehn passt mir gut.", "Um elf passt es mir nur am Mittwoch."]]
   ],
   [
     ["Complete with ein in the correct form: Ich hätte gern ___ Kaffee.", "einen", "Kaffee is a masculine direct object, so use einen."],
-    ["Use all the chunks to ask for the bill. Start with Wir: die Rechnung / gern / hätten / Wir.", "Wir hätten gern die Rechnung.", "Wir takes hätten, and the object follows gern."],
+    ["Say ‘We'd like the bill.’", "Wir hätten gern die Rechnung.", "Wir takes hätten. The expression hätten gern makes the request polite.", null, ["Wir hätten die Rechnung gern."]],
     ["The server brings tea. You ordered coffee. Which reply corrects the order politely?", "Entschuldigung, ich hatte einen Kaffee bestellt.", "Entschuldigung softens the correction. Einen Kaffee is what you ordered.", ["Entschuldigung, ich hatte einen Tee bestellt.", "Entschuldigung, ich hatte einen Kaffee und einen Tee bestellt.", "Entschuldigung, ich hatte einen Kaffee abbestellt."]]
   ],
   [
     ["The shop assistant shows you a scarf (der Schal). Say you are taking it: Danke, ich nehme ___.", "ihn", "Der Schal is masculine. As a direct object, its pronoun is ihn."],
-    ["Ask to try on die Jacke. Start with Darf ich, replace die Jacke with a pronoun and use anprobieren.", "Darf ich sie anprobieren?", "Die Jacke becomes sie, and the infinitive anprobieren stays together at the end."],
+    ["You're holding up a jacket (die Jacke). Ask ‘May I try it on?’", "Darf ich sie anprobieren?", "Die Jacke becomes sie, and the infinitive anprobieren stays together at the end."],
     ["The seller shows you das Hemd, den Pullover and die Jacke. Which reply says you are taking the sweater and trying on the shirt?", "Ich nehme ihn. Darf ich es anprobieren?", "Der Pullover becomes ihn, and das Hemd becomes es.", ["Ich nehme es. Darf ich ihn anprobieren?", "Ich nehme ihn. Darf ich sie anprobieren?", "Ich nehme sie. Darf ich es anprobieren?"]]
+  ],
+  [ // Messages and announcements
+    ["A message says: ‘Wir treffen uns nicht um sieben, sondern um halb acht.’ When do you meet?", "um halb acht (7:30)", "The part after sondern is the correct information. Halb acht means half an hour before eight.", ["um sieben (7:00)", "um halb sieben (6:30)", "um acht (8:00)"]],
+    ["Ask Ms Weber formally to call you back.", "Rufen Sie mich bitte zurück.", "zurückrufen is separable: in a Sie request the verb comes first and zurück goes to the end.", null, ["Bitte rufen Sie mich zurück."]],
+    ["Complete the announcement: Der Zug nach Köln hat zwanzig Minuten ___.", "Verspätung", "Verspätung means delay. It's a noun, so it starts with a capital letter."]
+  ],
+  [ // Signs and opening hours
+    ["A sign says: ‘Mo–Fr 9–18 Uhr, Sa 9–13 Uhr’. You want to go on Saturday at 3 pm. What is true?", "Am Samstag um 15 Uhr ist es geschlossen.", "On Saturday it is only open until 13 Uhr (1 pm), so at 15 Uhr it is closed.", ["Am Samstag um 15 Uhr ist es geöffnet.", "Am Samstag ist es den ganzen Tag geöffnet.", "Am Samstag ist Ruhetag."]],
+    ["Explain a rule: you may not smoke here.", "Hier darf man nicht rauchen.", "darf is in position two, nicht comes before the main verb, and rauchen goes to the end.", null, ["Man darf hier nicht rauchen."]],
+    ["Ask whether the pharmacy is still open today: Ist die Apotheke heute noch ___?", "offen", "offen and geöffnet both mean open. In speech, offen is shorter and very common."]
+  ],
+  [ // Forms and short messages
+    ["You write to a doctor's office for the first time. Which opening fits?", "Sehr geehrte Damen und Herren,", "For an office you don't know, use the formal greeting. Hallo and Liebe … are for people you know.", ["Hallo Leute,", "Liebe Praxis,", "Hi,"]],
+    ["Give your reason with denn: I can't come because I'm working.", "Ich kann nicht kommen, denn ich arbeite.", "After denn the word order stays normal: subject first, then the verb."],
+    ["You write to your friend Max: Kannst du mir am Samstag helfen? Danke für ___ Hilfe!", "deine", "With du the possessive is dein. Hilfe is feminine, so it becomes deine."]
+  ],
+  [ // Requests and questions
+    ["In speaking part 3 you get a picture of a pen. Which sentence is a request, not just a question?", "Kannst du mir bitte deinen Kuli geben?", "A request asks someone to do something: geben with bitte. The other sentences only ask for information.", ["Hast du einen Kuli?", "Ist das dein Kuli?", "Wo ist mein Kuli?"]],
+    ["Your topic card says Wochenende. Ask your partner what they do at the weekend.", "Was machst du am Wochenende?", "The W-word comes first, then the verb, then the subject."],
+    ["Ask Ms Klein formally to help you: Können Sie mir bitte ___?", "helfen", "With können, the main verb goes to the end in its infinitive form: helfen."]
   ],
   [
     ["Fill in the article: Ich fahre mit ___ Bus zum Bahnhof.", "dem", "Mit requires dative, so der Bus becomes dem Bus."],
@@ -118,7 +139,7 @@ const unitQuizLessons = [
   ],
   [
     ["Complete with haben or sein: Am Samstag ___ ich nach Jerusalem gefahren.", "bin", "Fahren uses sein here because you travelled to a destination."],
-    ["Rewrite in the Perfekt: Ich treffe meine Freunde.", "Ich habe meine Freunde getroffen.", "Treffen uses haben and the participle getroffen."],
+    ["Rewrite in the Perfekt: Ich treffe meine Freunde.", "Ich habe meine Freunde getroffen.", "Treffen uses haben in position two and the participle getroffen at the end.", null, ["Meine Freunde habe ich getroffen."]],
     ["Which sentence means you had to work on Saturday?", "Ich musste am Samstag arbeiten.", "Musste is the past form of müssen.", ["Ich muss am Samstag arbeiten.", "Ich wollte am Samstag arbeiten.", "Ich konnte am Samstag arbeiten."]]
   ],
   [
@@ -127,18 +148,18 @@ const unitQuizLessons = [
     ["The heater is broken and you want to change rooms. Which request matches?", "Die Heizung funktioniert nicht. Könnte ich ein anderes Zimmer bekommen?", "This describes the heating problem and asks for a different room.", ["Die Heizung funktioniert nicht. Könnte ich ein anderes Heizgerät bekommen?", "Das Zimmer ist zu laut. Könnte ich ein anderes Zimmer bekommen?", "Die Heizung funktioniert nicht. Könnten Sie sie reparieren?"]]
   ],
   [
-    ["Put these chunks in order. Start with weil: weil / arbeite / ich / in Berlin.", "weil ich in Berlin arbeite", "Weil sends the finite verb to the end."],
-    ["Put these chunks in order. Start with denn: ich / in Berlin / denn / arbeite.", "denn ich arbeite in Berlin", "Denn leaves the following main clause in normal subject–verb order."],
+    ["Give the reason ‘because I work in Berlin.’", "weil ich in Berlin arbeite", "Weil sends the finite verb to the end."],
+    ["Explain why you get up early: ‘because I work in Berlin.’", "denn ich arbeite in Berlin", "Denn leaves the following main clause in normal subject–verb order."],
     ["Which sentence starts with the reason and keeps the verb in the right place in both clauses?", "Da ich früh anfange, stehe ich um sechs auf.", "Anfange goes last within the da clause. Stehe follows the whole opening clause.", ["Da ich fange früh an, stehe ich um sechs auf.", "Da ich früh anfange, ich stehe um sechs auf.", "Da ich anfange früh, stehe ich um sechs auf."]]
   ],
   [
-    ["You text a colleague that you are running late: ‘Ich wollte dir sagen, ___.’ Complete the message with a clause starting with dass and using ich, später and kommen.", "dass ich später komme", "The finite verb komme goes at the end of the dass clause."],
-    ["Put the chunks in order. Start with dass: angerufen / ich / habe / dass.", "dass ich angerufen habe", "The conjugated auxiliary habe goes after the participle in a dass clause."],
+    ["Finish your message ‘Ich wollte dir sagen, …’ with ‘that I’ll come later.’", "dass ich später komme", "The finite verb komme goes at the end of the dass clause."],
+    ["Complete the phone message ‘Please tell her …’ with ‘that I called.’", "dass ich angerufen habe", "The conjugated auxiliary habe goes after the participle in a dass clause."],
     ["You receive ‘Der Termin fällt aus.’ Which message relays the same information?", "Sagen Sie ihr bitte, dass der Termin ausfällt.", "The separable verb comes together at the end of the dass clause.", ["Sagen Sie ihr bitte, dass der Termin fällt aus.", "Sagen Sie ihr bitte, dass der Termin später stattfindet.", "Sagen Sie ihr bitte, dass der Termin ausfallen."]]
   ],
   [
     ["Fill in the informal dative pronoun: Soll ich ___ helfen? (du)", "dir", "Helfen takes dative, so du becomes dir."],
-    ["Use all the chunks. Start with Du: mitbringen / einen Salat / Du / kannst.", "Du kannst einen Salat mitbringen.", "After a modal, the full infinitive mitbringen goes last."],
+    ["Tell a friend ‘You can bring a salad.’", "Du kannst einen Salat mitbringen.", "The modal kannst stays second, and the full infinitive mitbringen goes last.", null, ["Einen Salat kannst du mitbringen."]],
     ["You have already offered to help. Now ask what you are expected to bring. What do you say?", "Was soll ich mitbringen?", "Soll asks what is expected. Mitbringen stays as one word at the end.", ["Was soll ich mitnehmen?", "Was sollst du mitbringen?", "Was kann ich mitbringen?"]]
   ],
   [
@@ -147,18 +168,18 @@ const unitQuizLessons = [
     ["Two hotels cost exactly the same. Which sentence says so?", "Das erste Hotel ist genauso teuer wie das zweite.", "Genauso … wie expresses equality.", ["Das erste Hotel ist teurer als das zweite.", "Das erste Hotel ist günstiger als das zweite.", "Das erste Hotel ist genauso teuer als das zweite."]]
   ],
   [
-    ["Put the chunks in order. Start with dass: ist / das / dass / eine gute Idee.", "dass das eine gute Idee ist", "A dass clause puts the conjugated verb ist at the end."],
+    ["Finish ‘I think …’ with ‘that this is a good idea.’", "dass das eine gute Idee ist", "A dass clause puts the conjugated verb ist at the end."],
     ["Complete the clause with helfen: Ich glaube, dass der Kurs mir ___.", "hilft", "Der Kurs takes the third-person form hilft, at the end of the clause."],
     ["You think the course is useful but expensive. Which reply includes both points?", "Ich glaube, dass der Kurs hilfreich ist, aber er ist teuer.", "Ist stays at the end of the dass clause. After aber, er ist starts a main clause.", ["Ich glaube, dass der Kurs ist hilfreich, aber er ist teuer.", "Ich glaube, dass der Kurs hilfreich ist, weil er günstig ist.", "Ich glaube, dass der Kurs hilfreich ist, aber ist er teuer."]]
   ],
   [
     ["Complete with ein in the correct form: Wie wäre es mit ___ Ausflug?", "einem", "Mit takes dative. Ein Ausflug becomes einem Ausflug."],
-    ["Use all the chunks. Start with Wir: am Sonntag / fahren / könnten / Wir.", "Wir könnten am Sonntag fahren.", "Könnten is in position two, and fahren is the infinitive at the end."],
+    ["Suggest ‘We could go on Sunday.’", "Wir könnten am Sonntag fahren.", "Könnten is in position two, and fahren is the infinitive at the end.", null, ["Am Sonntag könnten wir fahren."]],
     ["Your partner proposes driving. You suggest the train as your first choice. What do you say?", "Lass uns lieber den Zug nehmen.", "Lass uns plus infinitive makes a suggestion, and lieber signals a preference.", ["Lass uns lieber zum Bahnhof fahren und dort ein Auto mieten.", "Wir hätten lieber den Zug nehmen sollen.", "Wie wäre es mit dem Zug, falls wir kein Auto finden?"]]
   ],
   [
-    ["Put the chunks in order. Start with Am Sonntag: uns / treffen / Am Sonntag / wir / um elf.", "Am Sonntag treffen wir uns um elf.", "The time phrase takes the first slot. Treffen stays second."],
-    ["Your group agreed to take the train. Report ‘Wir nehmen den Zug.’ Write only the clause starting with dass.", "dass wir den Zug nehmen", "In the dass clause, nehmen goes last."],
+    ["Say ‘We're meeting at eleven on Sunday.’", "Am Sonntag treffen wir uns um elf.", "You can start with the time or with wir. Treffen remains in position two.", null, ["Wir treffen uns am Sonntag um elf.", "Wir treffen uns um elf am Sonntag.", "Um elf treffen wir uns am Sonntag.", "Am Sonntag um elf treffen wir uns."]],
+    ["Finish ‘We decided …’ with ‘that we're taking the train.’", "dass wir den Zug nehmen", "In the dass clause, nehmen goes last."],
     ["Your partner heard Saturday, but you meant Sunday. Which reply repairs the misunderstanding?", "Was ich sagen wollte, ist: Sonntag passt besser.", "This restarts the statement and clearly supplies the intended day.", ["Was ich sagen wollte, ist: Samstag passt doch.", "Ich meinte Sonntag, aber Samstag passt mir besser.", "Ich dachte, du meinst Sonntag. Samstag passt mir besser."]]
   ]
 ];

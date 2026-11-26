@@ -3,9 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta name="description" content="A 32-class A1–A2 German conversation course with flashcards, gap exercises, grammar and an A1 mock exam.">
-  <meta name="theme-color" content="#f5f2ea">
+  <meta name="description" content="A 36-class A1–A2 German conversation course with flashcards, gap exercises, grammar and an A1 mock exam.">
+  <meta name="theme-color" content="#1D4337">
   <meta name="color-scheme" content="light">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 34'%3E%3Crect x='1' y='1' width='42' height='32' rx='6' fill='%23ECD58C'/%3E%3Crect x='4.5' y='4.5' width='35' height='25' rx='3.5' fill='none' stroke='%231A2421' stroke-width='2.5'/%3E%3Ctext x='22' y='25' text-anchor='middle' font-family='Arial Narrow,sans-serif' font-weight='800' font-size='19' fill='%231A2421'%3ES!%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Barlow+Condensed:wght@600;700&display=swap">
   <title>Sprechen! — Deutschstunden für Motia H</title>
   <style>
     :root {
@@ -36,14 +40,15 @@
     button, select, label, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
     button:focus-visible, select:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
 
-    .app { min-height: 100vh; display: grid; grid-template-columns: 270px minmax(0, 1fr); }
+    .app { min-height: 100vh; display: grid; grid-template-columns: 286px minmax(0, 1fr); }
     aside {
       position: sticky;
       top: 0;
-      height: 100vh;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
-      padding: 26px 17px 20px;
+      padding: 22px 17px 16px;
+      overflow-y: auto;
       color: #fff;
       background: var(--dark);
     }
@@ -63,22 +68,24 @@
     .lesson-nav {
       width: 100%;
       display: grid;
-      grid-template-columns: 34px 1fr 18px;
-      gap: 9px;
+      grid-template-columns: 30px minmax(0, 1fr) auto;
+      gap: 8px;
       align-items: center;
-      padding: 9px 10px;
+      min-height: 44px;
+      padding: 7px 8px;
       border: 0;
       border-radius: 11px;
       color: #c8d7d1;
-      text-align: left;
+      text-align: start;
+      text-decoration: none;
       background: transparent;
       cursor: pointer;
     }
     @media (hover: hover) and (pointer: fine) { .lesson-nav:hover { background: #ffffff0e; } }
     .lesson-nav.active { color: #fff; background: #ffffff1f; }
-    .lesson-number { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 50%; background: #ffffff13; }
-    .lesson-nav.active .lesson-number { background: var(--lime); }
-    .nav-title { overflow: hidden; font-size: 15px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .lesson-number { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 50%; background: #ffffff13; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .lesson-nav.active .lesson-number { color: var(--dark); background: var(--lime); }
+    .nav-title { font-size: 14px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
     .nav-check { color: var(--lime); font-weight: 900; }
 
     main { min-width: 0; padding: 34px 48px 70px; }
@@ -114,7 +121,7 @@
       color: #fff;
       background: linear-gradient(135deg, var(--dark), #2f8d6d);
     }
-    .hero::before { content: ""; position: absolute; width: 440px; height: 440px; top: -230px; right: -120px; border-radius: 50%; background: #c3dd5820; }
+    .hero::before { content: ""; position: absolute; width: 440px; height: 440px; top: -230px; right: -120px; border-radius: 50%; background: #ecd58c26; }
     .hero-copy { z-index: 1; display: flex; flex-direction: column; justify-content: center; padding: 48px 54px; }
     .hero-intro { max-width: 610px; margin: 0; color: #e0eee9; }
     .eyebrow { margin: 0 0 9px; color: var(--green); font-size: 13px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; }
@@ -128,7 +135,7 @@
      .sentence-tabs { display: grid; gap: 13px; margin-bottom: 22px; }
      .sentence-tab-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
      .sentence-tab-group-label { margin: 0 4px 0 0; color: var(--muted); font-size: 11px; font-weight: 900; letter-spacing: .9px; text-transform: uppercase; }
-     .sentence-tab { padding: 8px 13px; border: 1px solid #bfd2c9; border-radius: 999px; color: #526159; background: #fffdf8; font-size: 14px; font-weight: 800; cursor: pointer; }
+     .sentence-tab { padding: 8px 13px; border: 1px solid #bfd2c9; border-radius: 999px; color: #526159; background: var(--card); font-size: 14px; font-weight: 800; cursor: pointer; }
      @media (hover: hover) and (pointer: fine) { .sentence-tab:hover { border-color: var(--green); } }
      .sentence-tab.active { border-color: var(--dark); color: #fff; background: var(--dark); }
      .sentence-display { padding: 21px 20px 18px; border: 1px solid #cbded5; border-radius: 14px; background: var(--card); }
@@ -138,7 +145,7 @@
      .sentence-token.verb { --token-color: #b65d28; --token-bg: #fff0df; }
      .sentence-token.subject { --token-color: #216b50; --token-bg: #e4f1e9; }
      .sentence-token.object { --token-color: #4a6797; --token-bg: #e8eef9; }
-     .sentence-token.adverb { --token-color: #785c91; --token-bg: #eee7f8; }
+     .sentence-token.adverb { --token-color: #785c91; --token-bg: var(--field); }
      .sentence-token.connector { --token-color: #8a6a22; --token-bg: #fff4c9; }
      .sentence-note { margin: 17px 0 0; color: #526159; font-size: 15px; }
      .sentence-english { margin: 5px 0 0; color: var(--muted); font-size: 14px; }
@@ -155,7 +162,7 @@
      .sentence-builder-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 11px; }
      .sentence-builder h3 { margin: 0; font-size: 16px; }
      .sentence-builder p { margin: 0; color: var(--muted); font-size: 13px; }
-     .builder-answer { min-height: 51px; display: flex; flex-wrap: wrap; align-items: center; gap: 7px; padding: 8px; border: 1px dashed #aabcb3; border-radius: 10px; background: #faf8f2; }
+     .builder-answer { min-height: 51px; display: flex; flex-wrap: wrap; align-items: center; gap: 7px; padding: 8px; border: 1px dashed #aabcb3; border-radius: 10px; background: var(--field); }
      .builder-answer:empty::before { content: "Choose the words in the right order"; color: #84928c; font-size: 14px; }
      .builder-words { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
      .builder-word { padding: 7px 10px; border: 1px solid #bfd2c9; border-radius: 8px; color: var(--dark); background: var(--card); font-size: 14px; font-weight: 800; cursor: pointer; }
@@ -186,7 +193,7 @@
     .turn:nth-child(even) .turn-copy { border-radius: 19px 19px 5px 19px; background: #f1efe8; }
     .turn-copy small { display: block; margin-top: 4px; font-size: 14px; font-weight: 500; }
     .mini-exercises { display: grid; gap: 12px; margin-bottom: 24px; }
-    .mini-exercise { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: #faf8f2; }
+    .mini-exercise { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--field); }
     .mini-exercise span { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 50%; color: var(--dark); background: var(--lime); font-size: 14px; font-weight: 900; }
     .mini-exercise p { margin: 3px 0 0; color: #526159; font-size: 16px; }
     .mini-exercise b { color: var(--ink); }
@@ -194,7 +201,7 @@
     .check-item input { width: 20px; height: 20px; margin: 7px; accent-color: var(--green); }
 
     .prompt-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-    .prompt-card { position: relative; min-height: 150px; overflow: hidden; border: 2px solid var(--line); border-radius: 15px; background: #faf8f2; cursor: pointer; }
+    .prompt-card { position: relative; min-height: 150px; overflow: hidden; border: 2px solid var(--line); border-radius: 15px; background: var(--field); cursor: pointer; }
     .card-face { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 13px; text-align: center; transition: opacity .18s ease, transform .18s ease; }
     .card-icon { margin-bottom: 8px; font-size: 36px; }
     .card-label { color: var(--muted); font-size: 10px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; }
@@ -207,12 +214,12 @@
     .prompt-card.flipped .card-back { opacity: 1; transform: none; }
 
     .challenge { overflow: hidden; padding: 0; }
-    .challenge-top { padding: 30px 34px; background: #fff0d7; }
+    .challenge-top { padding: 30px 34px; background: #fbf6e4; }
     .challenge-top .eyebrow { color: #9a4d20; }
     .challenge-top h2 { margin-bottom: 9px; }
     .challenge-top p:last-child { margin: 0; color: #684833; }
     .checklist { padding: 22px 34px 28px; }
-    .homework { border: 0; color: #4f3d67; background: #eee7f8; }
+    .homework { border: 0; color: var(--ink); background: var(--field); }
     .homework h2 { margin-bottom: 9px; }
     .homework p:last-child { margin: 0; }
     .complete-button { width: 100%; padding: 15px; font-size: 17px; }
@@ -231,11 +238,11 @@
     .basics-group summary::after { content: "+"; margin-left: auto; color: var(--green); font-size: 24px; line-height: 1; }
     .basics-group[open] summary { border-bottom: 1px solid var(--line); background: #f2f7f4; }
     .basics-group[open] summary::after { content: "−"; }
-    .basics-explanation { margin: 0; padding: 14px 18px; color: #526159; background: #faf8f2; font-size: 15px; }
+    .basics-explanation { margin: 0; padding: 14px 18px; color: #526159; background: var(--field); font-size: 15px; }
     .basics-table { width: 100%; border-collapse: collapse; font-size: 16px; }
     .basics-table th, .basics-table td { padding: 12px 16px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
     .basics-table tr:last-child td { border-bottom: 0; }
-    .basics-table th { color: var(--muted); background: #faf8f2; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+    .basics-table th { color: var(--muted); background: var(--field); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
     .basics-word { width: 29%; }
     .basics-table strong, .basics-table small { display: block; }
     .basics-table small { margin-top: 2px; color: var(--muted); text-align: left; font-size: 13px; font-weight: 500; }
@@ -254,10 +261,10 @@
      .revision-intro { padding: 18px 20px; border: 1px solid #cbded5; border-radius: 14px; color: #40564c; background: #f2f7f4; }
      .revision-intro p { margin: 0; }
      .revision-section { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
-     .revision-section h3 { margin: 0; padding: 16px 18px; border-bottom: 1px solid var(--line); background: #faf8f2; font-size: 19px; }
+     .revision-section h3 { margin: 0; padding: 16px 18px; border-bottom: 1px solid var(--line); background: var(--field); font-size: 19px; }
      .revision-section > p { margin: 0; padding: 14px 18px 0; color: #526159; font-size: 15px; }
      .revision-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 16px 18px 18px; }
-     .revision-rule { padding: 14px; border: 1px solid var(--line); border-radius: 11px; background: #fffdf8; }
+     .revision-rule { padding: 14px; border: 1px solid var(--line); border-radius: 11px; background: var(--card); }
      .revision-rule strong { display: block; margin-bottom: 5px; }
      .revision-rule p { margin: 0; color: #526159; font-size: 15px; }
      .revision-example { margin-top: 8px !important; color: var(--green) !important; font-weight: 800; }
@@ -322,32 +329,46 @@
     }
   </style>
   <link rel="stylesheet" href="assets/practice.css">
+  <link rel="stylesheet" href="assets/exam.css">
   <link rel="stylesheet" href="assets/lesson-plans.css">
+  <link rel="stylesheet" href="assets/lesson-play.css">
+  <link rel="stylesheet" href="assets/brand.css">
 </head>
 <body class="hide-english">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.8l8.5 6.7"/><path d="M5.5 9v11h4.5v-6h4v6h4.5V9"/></symbol>
+      <symbol id="i-talk" viewBox="0 0 24 24"><path d="M3 5.5A1.5 1.5 0 0 1 4.5 4h10A1.5 1.5 0 0 1 16 5.5v6.5a1.5 1.5 0 0 1-1.5 1.5H9l-3.5 3v-3h-1A1.5 1.5 0 0 1 3 12z"/><path d="M19 8.5h.5A1.5 1.5 0 0 1 21 10v6a1.5 1.5 0 0 1-1.5 1.5h-1v3l-3.5-3h-3.5"/></symbol>
+      <symbol id="i-cards" viewBox="0 0 24 24"><rect x="7" y="3" width="13" height="16" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h9"/><path d="M11 9h5M11 13h3"/></symbol>
+      <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M15 4.5 19.5 9 9 19.5H4.5V15z"/><path d="m12.5 7 4.5 4.5"/></symbol>
+      <symbol id="i-exam" viewBox="0 0 24 24"><path d="M14 3H7a1.5 1.5 0 0 0-1.5 1.5v15A1.5 1.5 0 0 0 7 21h10a1.5 1.5 0 0 0 1.5-1.5V7.5z"/><path d="M14 3v4.5h4.5"/><path d="m9 14 2 2 4-4.5"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v14H6.5A1.5 1.5 0 0 0 5 18.5z"/><path d="M5 18.5A2.5 2.5 0 0 0 7.5 21H19v-4"/><path d="M9 7h6"/></symbol>
+    </defs>
+  </svg>
   <a class="skip-link" href="#main" onclick="document.getElementById('main').focus()">Skip to content</a>
   <div class="app">
     <aside>
-      <a class="brand" href="#/start"><span class="brand-mark">S!</span> Sprechen, Motia H!</a>
+      <a class="brand" href="#/start" aria-label="Sprechen! Home"><svg class="brand-mark" viewBox="0 0 44 34" aria-hidden="true"><rect x="1" y="1" width="42" height="32" rx="6" fill="#ECD58C"/><rect x="4.5" y="4.5" width="35" height="25" rx="3.5" fill="none" stroke="#1A2421" stroke-width="2"/><text x="22" y="24.5" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="800" font-size="19" fill="#1A2421">S!</text></svg><span class="brand-text"><b>Sprechen!</b><small>Deutsch mit Motia</small></span></a>
       <nav class="mode-nav" aria-label="Sections">
-        <a href="#/start" data-route="start"><span aria-hidden="true">🏠</span>Home</a>
-        <a href="#/stunden" data-route="stunden"><span aria-hidden="true">🗣️</span>Lessons</a>
-        <a href="#/karten" data-route="karten"><span aria-hidden="true">🃏</span>Flashcards</a>
-        <a href="#/ueben" data-route="ueben"><span aria-hidden="true">✏️</span>Practice</a>
-        <a href="#/test" data-route="test"><span aria-hidden="true">🎓</span>Test &amp; exam</a>
-        <a href="#/grammatik" data-route="grammatik"><span aria-hidden="true">📘</span>Grammar</a>
+        <a href="#/start" data-route="start"><svg class="nav-icon" aria-hidden="true"><use href="#i-home"/></svg>Home</a>
+        <a href="#/stunden" data-route="stunden"><svg class="nav-icon" aria-hidden="true"><use href="#i-talk"/></svg>Lessons</a>
+        <a href="#/karten" data-route="karten"><svg class="nav-icon" aria-hidden="true"><use href="#i-cards"/></svg>Flashcards</a>
+        <a href="#/ueben" data-route="ueben"><svg class="nav-icon" aria-hidden="true"><use href="#i-pencil"/></svg>Practice</a>
+        <a href="#/test" data-route="test"><svg class="nav-icon" aria-hidden="true"><use href="#i-exam"/></svg>Test &amp; exam</a>
+        <a href="#/grammatik" data-route="grammatik"><svg class="nav-icon" aria-hidden="true"><use href="#i-book"/></svg>Grammar</a>
       </nav>
       <section class="progress-card">
-        <p>A1 → A2 · 32 Gesprächsstunden</p>
+        <p>A1 → A2 · 36 Gesprächsstunden</p>
         <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-        <div class="progress-copy" id="progressCopy" aria-live="polite">0 von 32 Stunden abgeschlossen</div>
+        <div class="progress-copy" id="progressCopy" aria-live="polite">0 von 36 Stunden abgeschlossen</div>
       </section>
-      <nav id="lessonNav" aria-label="Gesprächsstunden"></nav>
+      <h2 class="lesson-nav-heading" id="lessonNavHeading" lang="de">Gesprächsstunden</h2>
+      <nav id="lessonNav" aria-labelledby="lessonNavHeading"></nav>
     </aside>
 
     <main id="main" tabindex="-1">
       <header class="appbar">
-        <a class="brand" href="#/start"><span class="brand-mark">S!</span><span>Sprechen!</span></a>
+        <a class="brand" href="#/start" aria-label="Sprechen! Home"><svg class="brand-mark" viewBox="0 0 44 34" aria-hidden="true"><rect x="1" y="1" width="42" height="32" rx="6" fill="#ECD58C"/><rect x="4.5" y="4.5" width="35" height="25" rx="3.5" fill="none" stroke="#1A2421" stroke-width="2"/><text x="22" y="24.5" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="800" font-size="19" fill="#1A2421">S!</text></svg><span class="brand-text"><b>Sprechen!</b></span></a>
         <span class="appbar-title" id="appbarTitle"></span>
       </header>
 
@@ -383,6 +404,8 @@
           </div>
           <div id="lessonGrammar"></div>
         </section>
+
+        <section class="panel lesson-play" id="lessonPlay" aria-labelledby="lessonPlayTitle"></section>
 
         <section class="panel lesson-activity" aria-labelledby="lessonActivityTitle">
           <div class="panel-head">
@@ -431,6 +454,7 @@
         </section>
 
         <button class="button primary complete-button" id="completeButton" type="button">Stunde als fertig markieren</button>
+        <nav id="lessonPager" class="lesson-pager no-print" aria-label="Previous and next lesson"></nav>
 
       </div>
       </section>
@@ -438,12 +462,12 @@
   </div>
 
   <nav class="tabbar" aria-label="Sections">
-    <a href="#/start" data-route="start"><span aria-hidden="true">🏠</span>Home</a>
-    <a href="#/stunden" data-route="stunden"><span aria-hidden="true">🗣️</span>Lessons</a>
-    <a href="#/karten" data-route="karten"><span aria-hidden="true">🃏</span>Cards</a>
-    <a href="#/ueben" data-route="ueben"><span aria-hidden="true">✏️</span>Practice</a>
-    <a href="#/test" data-route="test"><span aria-hidden="true">🎓</span>Test</a>
-    <a href="#/grammatik" data-route="grammatik"><span aria-hidden="true">📘</span>Grammar</a>
+    <a href="#/start" data-route="start"><svg class="nav-icon" aria-hidden="true"><use href="#i-home"/></svg>Home</a>
+    <a href="#/stunden" data-route="stunden"><svg class="nav-icon" aria-hidden="true"><use href="#i-talk"/></svg>Lessons</a>
+    <a href="#/karten" data-route="karten"><svg class="nav-icon" aria-hidden="true"><use href="#i-cards"/></svg>Cards</a>
+    <a href="#/ueben" data-route="ueben"><svg class="nav-icon" aria-hidden="true"><use href="#i-pencil"/></svg>Practice</a>
+    <a href="#/test" data-route="test"><svg class="nav-icon" aria-hidden="true"><use href="#i-exam"/></svg>Test</a>
+    <a href="#/grammatik" data-route="grammatik"><svg class="nav-icon" aria-hidden="true"><use href="#i-book"/></svg>Grammar</a>
   </nav>
 
   <dialog class="revision-dialog" id="revisionDialog" aria-labelledby="revisionTitle">
@@ -722,6 +746,58 @@
         homework: "Choose two items you own and record a shop dialogue comparing their size, colour, price, and fit."
       },
       {
+        level: "A1 · Prüfung", icon: "📣", title: "Eine Nachricht für Sie", topic: "Messages & announcements",
+        intro: "Understand phone messages and announcements: who is calling, what changed, and what you should do.",
+        goals: ["catch times, places and changes in a message", "leave a short message on a mailbox", "ask someone to call back"],
+        phrases: [["Hier ist die Mailbox von Motia.", "This is Motia's voicemail."], ["Bitte rufen Sie mich zurück.", "Please call me back."], ["Meine Nummer ist null eins sieben sechs …", "My number is 0176 …"], ["Der Termin ist nicht am Montag, sondern am Dienstag.", "The appointment isn't on Monday but on Tuesday."], ["Der Zug hat zehn Minuten Verspätung.", "The train is ten minutes late."], ["Bitte kommen Sie zur Information.", "Please come to the information desk."], ["Ich wiederhole: …", "I repeat: …"], ["Kannst du mich heute Abend anrufen?", "Can you call me this evening?"], ["Ich bin bis 18 Uhr im Büro.", "I'm in the office until 6 pm."], ["Auf Wiederhören!", "Goodbye! (on the phone)"]],
+        coach: "On the phone, slow down for numbers and say them in pairs. Repeat the most important detail at the end, just like announcements do.",
+        dialogueTitle: "A message for Motia",
+        dialogue: [["A", "Hallo Motia, hier ist Tim. Ich habe eine Frage zum Deutschkurs.", "Hi Motia, it's Tim. I have a question about the German class."], ["A", "Der Kurs ist morgen nicht um neun, sondern um halb zehn.", "The class tomorrow isn't at nine but at half past nine."], ["A", "Ruf mich bitte zurück. Meine Nummer ist null eins fünf eins, vierundzwanzig, achtzehn.", "Please call me back. My number is 0151 24 18."], ["B", "Hallo Tim, hier ist Motia. Danke für die Nachricht!", "Hi Tim, it's Motia. Thanks for the message!"], ["B", "Also morgen um halb zehn, richtig?", "So tomorrow at half past nine, right?"], ["A", "Ja, genau. Und bring bitte dein Wörterbuch mit.", "Yes, exactly. And please bring your dictionary."], ["B", "Okay, mache ich. Bis morgen!", "Okay, will do. See you tomorrow!"]],
+        variations: ["Change the time and the place", "Leave the message formally with Sie", "Add a phone number and repeat it"],
+        challenge: "Leave a 30-second mailbox message: who you are, what changed, a time, your number, and a request to call back.",
+        checks: ["I said who is calling", "I named the change with nicht …, sondern …", "I said my number in pairs", "I asked for a call back"],
+        homework: "Record two mailbox messages, one to a friend (du) and one to a doctor's office (Sie), and play them back. Can you hear every number clearly?"
+      },
+      {
+        level: "A1 · Prüfung", icon: "🪧", title: "Was steht auf dem Schild?", topic: "Signs & opening hours",
+        intro: "Read signs, notices and opening hours, and say what you may, must or can't do.",
+        goals: ["read opening hours with von … bis, ab and nur", "understand rules with dürfen and müssen", "ask whether something is open"],
+        phrases: [["Geöffnet: Montag bis Freitag, 8 bis 18 Uhr.", "Open: Monday to Friday, 8 am to 6 pm."], ["Samstag nur bis 13 Uhr.", "Saturday only until 1 pm."], ["Sonntag geschlossen.", "Closed on Sunday."], ["Montag ist Ruhetag.", "Monday is the closing day."], ["Hier darf man nicht parken.", "You may not park here."], ["Bitte nicht rauchen!", "Please don't smoke!"], ["Kinder unter 6 Jahren zahlen nichts.", "Children under 6 pay nothing."], ["Ab Montag haben wir neue Öffnungszeiten.", "From Monday we have new opening hours."], ["Ist die Apotheke heute noch offen?", "Is the pharmacy still open today?"], ["Der Eingang ist um die Ecke.", "The entrance is around the corner."]],
+        coach: "When you read a sign, find the small words first: nur, nicht, ab, bis, außer. They change the meaning more than the big words.",
+        dialogueTitle: "Is it still open?",
+        dialogue: [["A", "Motia, ist die Bäckerei am Sonntag offen?", "Motia, is the bakery open on Sunday?"], ["B", "Moment, ich lese das Schild. Sonntag von 8 bis 11 Uhr.", "Wait, I'm reading the sign. Sunday from 8 to 11."], ["A", "Und heute? Heute ist Montag.", "And today? Today is Monday."], ["B", "Oh, Montag ist Ruhetag. Heute ist sie geschlossen.", "Oh, Monday is the closing day. It's closed today."], ["A", "Schade. Darf man hier parken?", "Too bad. Can you park here?"], ["B", "Nein, hier darf man nicht parken. Nur für Kunden von der Apotheke.", "No, you can't park here. Only for pharmacy customers."], ["A", "Okay, dann gehen wir zu Fuß zum Supermarkt.", "Okay, then we'll walk to the supermarket."]],
+        variations: ["Read the sign for a different day", "Ask about a museum or a pool", "Explain one rule with dürfen and one with müssen"],
+        challenge: "Tim writes three signs on paper. For each one, say in German when it is open and one thing you may or may not do.",
+        checks: ["I read times with von … bis", "I noticed nur, ab and Ruhetag", "I used man darf / man darf nicht", "I asked whether a place is open"],
+        homework: "Copy three real signs (shop, doctor, station). Write one true and one false sentence about each, like in the A1 exam."
+      },
+      {
+        level: "A1 · Prüfung", icon: "✉️", title: "Liebe Anna, …", topic: "Forms & short messages",
+        intro: "Fill in a form with your details and write a short message with a fitting greeting, three clear points and a sign-off.",
+        goals: ["fill in personal details on a form", "choose du or Sie and the right greeting", "write three clear points in about 30 words"],
+        phrases: [["Vorname, Familienname, Geburtsdatum", "First name, surname, date of birth"], ["Ich bin am 3. Mai 1994 geboren.", "I was born on 3 May 1994."], ["Liebe Anna, / Lieber Max,", "Dear Anna, / Dear Max,"], ["Sehr geehrte Damen und Herren,", "Dear Sir or Madam,"], ["Vielen Dank für deine Einladung!", "Thanks a lot for your invitation!"], ["Leider kann ich nicht kommen, denn ich bin krank.", "Unfortunately I can't come because I'm ill."], ["Hast du am Sonntag Zeit?", "Do you have time on Sunday?"], ["Können Sie mir bitte einen neuen Termin geben?", "Could you please give me a new appointment?"], ["Viele Grüße / Liebe Grüße", "Best wishes / Love"], ["Mit freundlichen Grüßen", "Kind regards"]],
+        coach: "Write short sentences you can say out loud. Read your message aloud before you finish: if you stumble, the sentence is too long.",
+        dialogueTitle: "Writing together",
+        dialogue: [["A", "Motia, wir schreiben eine E-Mail an die Sprachschule. Du oder Sie?", "Motia, we're writing an email to the language school. Du or Sie?"], ["B", "Sie, natürlich. Also: Sehr geehrte Damen und Herren.", "Sie, of course. So: Sehr geehrte Damen und Herren."], ["A", "Gut. Was ist der erste Punkt?", "Good. What's the first point?"], ["B", "Ich möchte einen Deutschkurs am Abend machen.", "I'd like to take an evening German course."], ["A", "Und dann fragst du nach dem Preis.", "And then you ask about the price."], ["B", "Was kostet der Kurs? Und am Ende: Mit freundlichen Grüßen, Motia.", "How much does the course cost? And at the end: Mit freundlichen Grüßen, Motia."], ["A", "Perfekt. Kurz, klar und höflich!", "Perfect. Short, clear and polite!"]],
+        variations: ["Write the same message to a friend with du", "Change the reason in the second point", "Read your message aloud in 30 seconds"],
+        challenge: "Write two short messages: an invitation to a friend (du) and a request to an office (Sie). Each needs a greeting, three points and a sign-off.",
+        checks: ["I chose du or Sie and stayed with it", "I wrote a greeting and a sign-off", "I covered all three points", "I copied names and dates correctly on the form"],
+        homework: "Use the writing practice on the Test page: write one formal and one informal message and score each with the rubric."
+      },
+      {
+        level: "A1 · Prüfung", icon: "🙋", title: "Können Sie mir bitte helfen?", topic: "Requests & questions",
+        intro: "Ask questions about everyday topics and make polite requests: the two things you do in parts 2 and 3 of the A1 speaking exam.",
+        goals: ["ask a W-question or yes/no question about a topic word", "make a polite request with bitte", "react to a request in words or with a gesture"],
+        phrases: [["Wo kaufst du dein Brot?", "Where do you buy your bread?"], ["Was machst du am Wochenende?", "What do you do at the weekend?"], ["Hast du Geschwister?", "Do you have siblings?"], ["Gib mir bitte das Salz.", "Please pass me the salt."], ["Können Sie mir bitte helfen?", "Could you please help me?"], ["Ich hätte gern ein Glas Wasser.", "I'd like a glass of water."], ["Mach bitte das Fenster zu.", "Please close the window."], ["Ja, gern. / Hier, bitte.", "Yes, of course. / Here you are."], ["Tut mir leid, das habe ich nicht.", "Sorry, I don't have that."], ["Wie bitte? Noch einmal, bitte.", "Pardon? Once more, please."]],
+        coach: "A request needs bitte and a clear verb. Look at your partner, say the request, then wait: a smile and a gesture count as a reaction too.",
+        dialogueTitle: "In the exam room",
+        dialogue: [["A", "Unser Thema ist Essen. Meine Karte: Frühstück. Was isst du zum Frühstück?", "Our topic is food. My card: breakfast. What do you eat for breakfast?"], ["B", "Ich esse Brot mit Käse und trinke Tee.", "I eat bread with cheese and drink tea."], ["B", "Meine Karte: Restaurant. Gehst du oft ins Restaurant?", "My card: restaurant. Do you often go to a restaurant?"], ["A", "Nein, nicht so oft. Einmal im Monat.", "No, not that often. Once a month."], ["A", "Jetzt eine Bitte. Gib mir bitte deinen Kuli.", "Now a request. Please give me your pen."], ["B", "Hier, bitte. Und kannst du bitte das Fenster aufmachen?", "Here you are. And can you please open the window?"], ["A", "Ja, gern.", "Yes, of course."]],
+        variations: ["Use a new topic: Freizeit or Wohnen", "Make the requests formal with Sie", "Answer one request with Tut mir leid …"],
+        challenge: "Play the exam: draw four topic words and two picture objects. Ask four questions, answer Tim's four questions, then make two requests and react to two.",
+        checks: ["My questions used the word on the card", "I answered in full sentences", "My requests had bitte and a verb", "I reacted to every request"],
+        homework: "Do Sprechen Teil 2 and Teil 3 on the Test page. Record one round and listen: was every question a real question and every request a real request?"
+      },
+      {
         level: "A2.1", icon: "🚉", title: "Wie komme ich zum Bahnhof?", topic: "Directions & transport",
         intro: "Ask for a route, understand public-transport instructions, and check details when the route is unclear.",
         goals: ["ask how to reach a place", "give a short route", "check a misunderstood direction"],
@@ -940,6 +1016,18 @@
       ["Akkusativpronomen und dürfen", "A direct object can be replaced by an accusative pronoun: ihn for masculine, sie for feminine, es for neuter, and sie for plural. dürfen asks permission; the conjugated modal stays in position two and the other verb goes to the end.", [
         ["Die Jacke? Ich probiere sie an.", "The jacket? I'll try it on."], ["Der Pullover? Ich nehme ihn.", "The sweater? I'll take it."], ["Das Hemd? Ich kaufe es.", "The shirt? I'll buy it."], ["Darf ich sie anprobieren?", "May I try it on?"]
       ]],
+      ["nicht …, sondern … und trennbare Verben", "Use nicht …, sondern … to correct information: the part with nicht is wrong, the part after sondern is right. Messages are full of separable verbs: in a sentence or request the prefix goes to the end (Rufen Sie mich zurück. Ich hole dich ab.).", [
+        ["Der Kurs ist nicht heute, sondern morgen.", "The class isn't today but tomorrow."], ["Rufen Sie mich bitte zurück.", "Please call me back."], ["Ich hole dich um acht ab.", "I'll pick you up at eight."], ["Der Zug fährt nicht von Gleis 3, sondern von Gleis 5.", "The train doesn't leave from platform 3 but from platform 5."]
+      ]],
+      ["dürfen, müssen und man", "With man (one, people in general) the verb takes the er/sie/es form: man darf, man muss, man kann. The modal verb is in position two and the main verb goes to the end. Nicht dürfen means it is forbidden; nicht müssen means it is not necessary.", [
+        ["Hier darf man nicht rauchen.", "You may not smoke here."], ["Man muss vorher anrufen.", "You have to call beforehand."], ["Am Sonntag muss man nicht arbeiten.", "On Sunday you don't have to work."], ["Darf man hier fotografieren?", "Can you take photos here?"]
+      ]],
+      ["du oder Sie: dein und Ihr", "Use du with friends and family, and Sie with offices, strangers and people you don't know well. Stay with one form: du goes with dein, dir and dich; Sie goes with Ihr and Ihnen, always with a capital letter. denn (because) doesn't change the word order: …, denn ich bin krank.", [
+        ["Kannst du mir helfen? Danke für deine Hilfe!", "Can you help me? Thanks for your help!"], ["Können Sie mir helfen? Danke für Ihre Hilfe!", "Could you help me? Thank you for your help!"], ["Ich komme nicht, denn ich muss arbeiten.", "I'm not coming because I have to work."], ["Wie ist Ihr Familienname?", "What is your surname?"]
+      ]],
+      ["Fragen und Bitten", "In a W-question the W-word comes first and the verb second (Wo wohnst du?). In a yes/no question the verb comes first (Wohnst du in Berlin?). A request uses the imperative (Gib mir bitte …) or können with bitte (Kannst du / Können Sie mir bitte … geben?). Hast du einen Kuli? is only a question; add a request verb to make it a request.", [
+        ["Wann stehst du am Sonntag auf?", "When do you get up on Sunday?"], ["Trinkst du gern Kaffee?", "Do you like drinking coffee?"], ["Gib mir bitte den Schlüssel.", "Please give me the key."], ["Können Sie mir bitte ein Taxi rufen?", "Could you please call me a taxi?"]
+      ]],
       ["mit und zu mit Dativ", "The dative often marks a recipient or follows a fixed preposition. mit and zu always require it: der/das become dem and die becomes der. Common contractions are zum and zur.", [
         ["Ich fahre mit dem Bus.", "I travel by bus."], ["Wie komme ich zum Bahnhof?", "How do I get to the station?"], ["Gehen Sie zur Haltestelle.", "Go to the bus stop."]
       ]],
@@ -999,6 +1087,10 @@
       "Keep similar numbers distinct: fünfZEHN, but FÜNFzig. Say dates and times in small groups and pause before repeating them.",
       "Keep the first vowel short in <i>hätte</i>. In the fixed phrase <i>Ich hätte gern ...</i>, stress the item you are ordering.",
       "Round the long <i>ö</i> in <i>Größe</i>; <i>ß</i> is a sharp s. In <i>diese</i>, <i>ie</i> is a long ee sound.",
+      "Stress the corrected word after <i>sondern</i>: <i>nicht um NEUN, sondern um HALB zehn</i>. In <i>zurück</i>, keep the <i>ü</i> rounded and the <i>r</i> light.",
+      "Say <i>Öffnungszeiten</i> in three chunks: <i>Öff-nungs-zeiten</i>, with a short, rounded <i>ö</i>. In <i>geschlossen</i>, <i>ss</i> is a sharp s and the <i>o</i> is short.",
+      "In <i>geehrte</i>, say both parts: <i>ge-EHR-te</i>. In <i>freundlichen</i>, <i>eu</i> sounds like English ‘oy’ and <i>ch</i> is the soft hiss from <i>ich</i>.",
+      "Let your voice go down at the end of a W-question (<i>Wo wohnst du?</i> ↘) and up at the end of a yes/no question (<i>Wohnst du hier?</i> ↗). Say <i>bitte</i> with a short, clear <i>i</i>.",
       "German <i>z</i> sounds like ts in <i>zum</i>, initial <i>st</i> like sht in <i>Straße</i>, and <i>au</i> like ow in <i>Haus</i>.",
       "In <i>Wohnung</i>, <i>w</i> sounds like v, <i>h</i> lengthens the o, and <i>ng</i> is one nasal sound rather than n + g.",
       "Use sh in <i>Schmerzen</i>, ts for <i>z</i>, and rounded <i>ö</i> in <i>Körper</i>. Stress the body part that carries the key information.",
@@ -1019,9 +1111,10 @@
       11: "Rückblick 9–12: describe a room and today's weather, buy three groceries, then ask for a train ticket and confirm the details.",
       15: "Rückblick 13–16: discuss a birthday, give a connected A1 introduction, share one update, and compare two routines.",
       19: "Rückblick 17–20: make an invitation, arrange an appointment, order at a café, and choose between two items of clothing.",
-      23: "Rückblick 21–24: explain a route, describe a home, report a symptom, and tell a short weekend story in the past.",
-      27: "Rückblick 25–28: solve a hotel problem, discuss work, leave a phone message, and respond to an invitation.",
-      31: "Rückblick 29–32: compare options, give and support an opinion, make a complete plan, and repair one misunderstanding."
+      23: "Rückblick 21–24: leave a message with one change and a number, read a sign aloud and explain a rule, dictate a short formal message, then play one round of questions and requests.",
+      27: "Rückblick 25–28: explain a route, describe a home, report a symptom, and tell a short weekend story in the past.",
+      31: "Rückblick 29–32: solve a hotel problem, discuss work, leave a phone message, and respond to an invitation.",
+      35: "Rückblick 33–36: compare options, give and support an opinion, make a complete plan, and repair one misunderstanding."
     };
 
     const uniqueEntries = items => [...new Map(items.map(([de, en]) => [de, [de, en]])).values()];
@@ -1226,7 +1319,8 @@
        { group: "More patterns", label: "Dative + accusative", sentence: "Ich gebe dem Mann den Schlüssel.", translation: "I give the man the key.", english: "The dative object is the recipient. The accusative object is the thing being given.", tokens: [["Ich", "subject", "Subject"], ["gebe", "verb", "Verb · 2"], ["dem Mann", "object", "Dative · Recipient"], ["den Schlüssel", "object", "Accusative · Thing"]] },
        { group: "More patterns", label: "Reflexive verb", sentence: "Ich treffe mich um acht.", translation: "I am meeting at eight.", english: "A reflexive pronoun refers back to the subject. Here, mich means myself.", tokens: [["Ich", "subject", "Subject"], ["treffe", "verb", "Verb · 2"], ["mich", "object", "Reflexive"], ["um acht", "adverb", "Time"]] }
     ];
-    const stateKey = "sprechen-a1-a2-32";
+    // Lessons 21–24 (A1 exam bridge) were inserted after lesson 20, so older saves shift from index 20 by 4.
+    const stateKey = "sprechen-a1-a2-36";
     const shiftProgress = (saved, start, offset) => {
       const shift = index => index >= start ? index + offset : index;
       return saved && { ...saved, lesson: shift(Number(saved.lesson) || 0), complete: (Array.isArray(saved.complete) ? saved.complete : []).map(shift), checks: Object.fromEntries(Object.entries(saved.checks || {}).map(([index, checks]) => [shift(Number(index)), checks])) };
@@ -1234,8 +1328,12 @@
     let state;
     try {
       state = JSON.parse(localStorage.getItem(stateKey));
-      if (!state) state = shiftProgress(JSON.parse(localStorage.getItem("sprechen-a1-a2")), 8, 6);
-      if (!state) state = shiftProgress(JSON.parse(localStorage.getItem("sprechen-a12-a2")), 0, 14);
+      if (!state) {
+        let saved32 = JSON.parse(localStorage.getItem("sprechen-a1-a2-32"));
+        if (!saved32) saved32 = shiftProgress(JSON.parse(localStorage.getItem("sprechen-a1-a2")), 8, 6);
+        if (!saved32) saved32 = shiftProgress(JSON.parse(localStorage.getItem("sprechen-a12-a2")), 0, 14);
+        state = shiftProgress(saved32, 20, 4);
+      }
     } catch { state = {}; }
     state = state && typeof state === "object" ? state : {};
     state = { lesson: 0, complete: [], checks: {}, ...state };
@@ -1246,13 +1344,13 @@
     const $ = id => document.getElementById(id);
     const canSpeak = "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
 
-    console.assert(course.length === 32, "The course should contain 32 classes");
+    console.assert(course.length === 36, "The course should contain 36 classes");
     console.assert(course.slice(0, 14).every(lesson => lesson.level === "A1.1") && course[14].level === "A1.2", "A1.1 foundations should come first");
     console.assert(course.every(lesson => lesson.phrases.length >= 8 && lesson.dialogue.length >= 6), "Each class needs enough spoken language");
     console.assert(lessonPlans.length === course.length, "Each class needs a visual and a speaking activity");
     console.assert(grammarTopics.length === course.length && grammarTopics.every(([, rule, examples]) => rule && examples.length >= 3), "Each class needs a grammar note and examples");
     console.assert(pronunciationTopics.length === course.length && pronunciationTopics.every(Boolean), "Each class needs a pronunciation focus");
-    console.assert(Object.keys(reviewPrompts).length === 8, "Every four-class unit needs a conversation review");
+    console.assert(Object.keys(reviewPrompts).length === course.length / 4, "Every four-class unit needs a conversation review");
     console.assert(basicsGroups.length === 10 && basicsGroups.every(([, , lines]) => lines.length >= 6), "A1–A2 grammar reference should stay complete");
     console.assert(usefulWordGroups.flatMap(([, group]) => group).length === 200, "The A1.2 vocabulary list should contain 200 words");
 
@@ -1311,25 +1409,42 @@
     function renderRevision() {
       const words = usefulWordGroups.flatMap(([, group]) => group);
       $("revisionContent").innerHTML = `
-        <div class="revision-intro"><p><b>So lernst du damit:</b> Lerne Nomen immer mit Artikel, sprich jedes Verb in einem kurzen Satz und übe die Wörter anschließend in den 32 Gesprächsstunden. Für die Prüfung zählt verständliche Kommunikation: fragen, reagieren, bestätigen und weitersprechen.</p></div>
+        <div class="revision-intro"><p><b>So lernst du damit:</b> Lerne Nomen immer mit Artikel, sprich jedes Verb in einem kurzen Satz und übe die Wörter anschließend in den 36 Gesprächsstunden. Für die Prüfung zählt verständliche Kommunikation: fragen, reagieren, bestätigen und weitersprechen.</p></div>
         <section class="sentence-lab" aria-labelledby="sentenceLabTitle"><div class="panel-head"><div><p class="eyebrow">Sentence structure</p><h2 id="sentenceLabTitle">How German sentences are built</h2></div><button class="button" id="listenSentence" type="button">🔊 Listen</button></div><div class="sentence-tabs" id="sentenceTabs" role="tablist" aria-label="Sentence patterns"></div><div class="sentence-display" id="sentenceDisplay" aria-live="polite"></div></section>
         <section class="revision-section"><h3>Die wichtigsten A1.2-Grammatikregeln</h3><p>Verstehe die Funktion zuerst, dann lerne das Beispiel als ganzen Satz.</p><div class="revision-grid">${revisionGrammar.map(([title, rule, english, example]) => `<article class="revision-rule"><strong>${title}</strong><p>${rule}</p><p><b>English:</b> ${english}</p><p class="revision-example">${example}</p></article>`).join("")}</div></section>
         <section class="revision-section"><h3>200 nützliche Wörter <span class="word-count">${words.length} Wörter · 20 Themen</span></h3><p>Nomen stehen mit Artikel. Klicke auf 🔊, höre das Wort und bilde sofort einen eigenen Satz.</p><div class="word-groups">${usefulWordGroups.map(([title, group]) => `<div class="word-group"><h4>${title}</h4><table class="word-table"><tbody>${group.map(([de, en]) => `<tr><td><b>${de}</b></td><td>${en}</td><td><button class="word-line" type="button" data-speak="${de}" aria-label="${de} anhören">🔊</button></td></tr>`).join("")}</tbody></table></div>`).join("")}</div></section>
         <section class="revision-section"><h3>A1.2-Selbstcheck</h3><div class="exam-checklist">${examChecklist.map((item, index) => `<label class="exam-check"><input type="checkbox" data-exam-check="${index}">${item}</label>`).join("")}</div></section>`;
     }
 
+    function lessonHref(index) {
+      return `#/stunden/${index + 1}`;
+    }
+
     function renderNavigation() {
       $("lessonNav").innerHTML = course.map((lesson, index) => `
         ${index === 0 || course[index - 1].level !== lesson.level ? `<p class="nav-level">${lesson.level}</p>` : ""}
-        <button class="lesson-nav ${index === lessonIndex ? "active" : ""}" data-lesson="${index}" type="button">
-          <span class="lesson-number">${lesson.icon}</span>
+        <a class="lesson-nav ${index === lessonIndex ? "active" : ""}" href="${lessonHref(index)}" lang="de"${index === lessonIndex ? ' aria-current="true"' : ""}>
+          <span class="lesson-number">${index + 1}</span>
           <span class="nav-title">${lesson.title}</span>
-          <span class="nav-check">${state.complete.includes(index) ? "✓" : ""}</span>
-        </button>`).join("");
+          ${state.complete.includes(index) ? '<span class="nav-check" aria-label="Abgeschlossen">✓</span>' : ""}
+        </a>`).join("");
       $("mobileSelect").innerHTML = course.map((lesson, index) => `<option value="${index}" ${index === lessonIndex ? "selected" : ""}>${index + 1} · ${lesson.level} · ${lesson.title}</option>`).join("");
       const done = state.complete.filter(index => index < course.length).length;
+      const nav = $("lessonNav");
+      const active = nav.querySelector("[aria-current]");
+      if (nav.clientHeight && active) {
+        const bounds = nav.getBoundingClientRect();
+        const row = active.getBoundingClientRect();
+        if (row.top < bounds.top) nav.scrollTop += row.top - bounds.top;
+        if (row.bottom > bounds.bottom) nav.scrollTop += row.bottom - bounds.bottom;
+      }
       $("progressFill").style.width = `${done / course.length * 100}%`;
       $("progressCopy").textContent = `${done} von ${course.length} Stunden abgeschlossen`;
+    }
+
+    function lessonPageLink(index, label) {
+      const lesson = course[index];
+      return lesson ? `<a class="button" href="${lessonHref(index)}" rel="${index < lessonIndex ? "prev" : "next"}" lang="de"><span>${label}</span><strong>${index + 1}. ${lesson.title}</strong></a>` : "";
     }
 
     function renderLesson() {
@@ -1351,7 +1466,7 @@
         ${reviewPrompts[lessonIndex] ? `<div class="mini-exercise"><span>↩</span><p><b>Gesprächsrückblick:</b> ${reviewPrompts[lessonIndex]}</p></div>` : ""}`;
       $("timeline").innerHTML = lineList(lesson.phrases);
       $("dialogueTitle").textContent = `Dialog: ${lesson.dialogueTitle}`;
-      $("dialogue").innerHTML = lesson.dialogue.map(([speaker, de, en]) => `<div class="turn"><span class="speaker">${speaker === "A" ? "Tim" : "Motia H"}</span><div class="turn-copy">${de}<small class="english">${en}</small></div></div>`).join("");
+      $("dialogue").innerHTML = lesson.dialogue.map(([speaker, de, en]) => `<div class="turn"><span class="speaker">${speaker === "A" ? "Tim" : "Motia H"}</span><div class="turn-copy"><span lang="de">${de}</span><small class="english" lang="en">${en}</small></div></div>`).join("");
       $("promptCards").innerHTML = lesson.phrases.slice(0, 8).map(([de, en], index) => `
         <button class="prompt-card" type="button" aria-pressed="false" aria-label="Deutschen Satz hören und anzeigen" data-german="${de}">
           <span class="card-face card-front"><span class="card-icon">${cardIcons[index]}</span><span class="card-label">Hören</span><span class="card-word">▶ Satz ${index + 1}</span></span>
@@ -1361,9 +1476,10 @@
       const lessonChecks = state.checks[lessonIndex] || [];
       $("checklist").innerHTML = `<p class="eyebrow">Selbstcheck</p><div class="mini-exercises">${lesson.checks.map((check, index) => `<label class="mini-exercise check-item"><input type="checkbox" data-check="${index}" ${lessonChecks.includes(index) ? "checked" : ""}><p>${check}</p></label>`).join("")}</div>`;
       $("homework").textContent = lesson.homework;
+      $("lessonPager").innerHTML = lessonPageLink(lessonIndex - 1, "← Vorherige Stunde") + lessonPageLink(lessonIndex + 1, "Nächste Stunde →");
       renderCompletion();
       renderNavigation();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.LessonPlay?.mount(lessonIndex);
     }
 
     function renderCompletion() {
@@ -1375,7 +1491,7 @@
     function chooseLesson(index) {
       if (canSpeak) window.speechSynthesis.cancel();
       document.querySelectorAll(".lesson-shell details[open]").forEach(detail => { detail.open = false; });
-      lessonIndex = Number(index);
+      lessonIndex = index;
       save();
       renderLesson();
     }
@@ -1393,11 +1509,9 @@
     });
     $("listenSentence").addEventListener("click", () => speakGerman([sentencePatterns[sentencePatternIndex].sentence.replace("..., ", "")]));
     $("openRevision").addEventListener("click", () => $("revisionDialog").showModal());
-    $("lessonNav").addEventListener("click", event => {
-      const button = event.target.closest("[data-lesson]");
-      if (button) chooseLesson(button.dataset.lesson);
+    $("mobileSelect").addEventListener("change", event => {
+      location.hash = lessonHref(Number(event.target.value));
     });
-    $("mobileSelect").addEventListener("change", event => chooseLesson(event.target.value));
     $("listenPhrases").addEventListener("click", () => speakGerman(course[lessonIndex].phrases.map(([de]) => de)));
     $("listenDialogue").addEventListener("click", () => speakGerman(course[lessonIndex].dialogue.map(([, de]) => de)));
     $("listenRevision").addEventListener("click", () => speakGerman(revisionGrammar.map(([, , , example]) => example)));
@@ -1482,6 +1596,9 @@
   <script src="assets/practice-data.js"></script>
   <script src="assets/unit-quiz-data.js"></script>
   <script src="assets/lesson-gaps.js"></script>
+  <script src="assets/exam-data.js"></script>
+  <script src="assets/exam.js"></script>
   <script src="assets/practice.js"></script>
+  <script src="assets/lesson-play.js"></script>
 </body>
 </html>

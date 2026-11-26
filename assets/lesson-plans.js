@@ -82,6 +82,22 @@ const lessonPlans = [
     activity: ["Choose an outfit", "Name two items in an imaginary shop. Ask to try one on and say which one you’ll buy. Once the items are introduced, refer to them with pronouns."]
   },
   {
+    visual: [["Correction", "Nicht um neun, |sondern| um halb zehn."], ["Separable verb", "Rufen Sie mich bitte |zurück|."], ["Sie request", "|Kommen Sie| bitte zur Information."]],
+    activity: ["Mailbox relay", "Tim leaves you a message with one change and one number. Write down the time and the number, then call back and repeat both. Switch roles with a new change."]
+  },
+  {
+    visual: [["From … to", "|von| 8 |bis| 18 Uhr"], ["Permission", "Hier |darf| man nicht |parken|."], ["Only", "Samstag |nur| bis 13 Uhr"]],
+    activity: ["True or false signs", "Each of you writes two signs with opening hours or a rule. Swap, and make one true and one false statement about your partner's sign. Your partner says richtig or falsch and explains why."]
+  },
+  {
+    visual: [["Friend", "|Liebe| Anna, … |Viele Grüße|"], ["Office", "|Sehr geehrte| Damen und Herren, … |Mit freundlichen Grüßen|"], ["Reason", "Ich kann nicht kommen, |denn| ich bin krank."]],
+    activity: ["Message swap", "Tim names a situation and a person. Say which greeting and sign-off fit and why, then dictate a three-sentence message. Tim writes it down and reads it back."]
+  },
+  {
+    visual: [["W-question", "|Wo| kaufst du dein Brot?"], ["Request (du)", "|Gib| mir |bitte| das Salz."], ["Request (Sie)", "|Können Sie| mir |bitte| helfen?"]],
+    activity: ["Card game", "Write six topic words and six objects on small cards. Take turns: a word card means ask a question, an object card means make a request. Your partner answers or reacts, then draws the next card."]
+  },
+  {
     visual: [["mit + dative", "mit |dem Bus| · mit |der Bahn|"], ["zu + dem", "zu dem Bahnhof → |zum Bahnhof|"], ["zu + der", "zu der Haltestelle → |zur Haltestelle|"]],
     activity: ["Reroute the traveler", "Plan how to get from home to the station. Your partner says one leg of the trip is unavailable. Give a new route using a different means of transport."]
   },

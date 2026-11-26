@@ -415,16 +415,44 @@ window.PRACTICE_DATA = (() => {
       q: [["Der Kurs ist zweimal pro Woche.", true], ["Der Kurs ist am Vormittag.", false], ["Man kann sich im Internet anmelden.", true]] }
   ];
 
+  // Original pairs of everyday notices for Lesen practice.
+  const lesenAuswahl = [
+    {
+      q: "Sie arbeiten bis 17 Uhr und möchten danach persönlich einen Deutschkurs buchen. Wohin gehen Sie?",
+      ads: ["Sprachschule Nord\nAnmeldung im Büro: Mo–Fr, 9–15 Uhr. Online rund um die Uhr.",
+        "Sprachschule Süd\nAnmeldung im Büro: Mo–Fr, 16–19 Uhr. Keine Online-Anmeldung."],
+      answer: 1, why: "Das Büro der Sprachschule Süd ist nach 17 Uhr noch offen."
+    },
+    {
+      q: "Sie brauchen am Sonntag einen Tisch für vier Personen. Welches Café passt?",
+      ads: ["Café am Markt\nSamstag und Sonntag 9–18 Uhr. Reservierung per Telefon.",
+        "Café am Park\nMo–Sa 9–18 Uhr. Sonntags geschlossen. Reservierung online."],
+      answer: 0, why: "Das Café am Markt ist am Sonntag geöffnet und nimmt Reservierungen an."
+    },
+    {
+      q: "Ihr Fahrrad ist kaputt. Sie möchten es reparieren lassen und kein neues kaufen. Welche Anzeige passt?",
+      ads: ["Radladen West\nNeue Fahrräder ab 250 Euro. Verkauf Mo–Sa. Keine Werkstatt.",
+        "Radservice Ost\nWir reparieren Fahrräder aller Marken. Bringen Sie Ihr Rad einfach vorbei."],
+      answer: 1, why: "Radservice Ost repariert Fahrräder. Radladen West verkauft nur neue Räder."
+    },
+    {
+      q: "Sie kommen mit dem Auto zum Hotel. Sie brauchen einen kostenlosen Parkplatz. Welches Hotel passt?",
+      ads: ["Hotel an der Brücke\nKostenloser Parkplatz für Gäste direkt am Haus. Frühstück kostet extra.",
+        "Hotel am See\nFrühstück im Preis. Parkhaus neben dem Hotel: 12 Euro pro Nacht."],
+      answer: 0, why: "Im Hotel an der Brücke kostet der Parkplatz nichts."
+    }
+  ];
+
   const hoeren = [
-    { s: "Achtung an Gleis sieben: Der ICE nach München fährt heute nicht von Gleis sieben, sondern von Gleis neun ab.", q: "Von welchem Gleis fährt der Zug nach München?", o: ["Gleis 9", "Gleis 7", "Gleis 19"] },
-    { s: "Hallo, hier ist Paul. Wir treffen uns morgen nicht um sieben, sondern um halb acht vor dem Kino. Bis morgen!", q: "Wann treffen sie sich?", o: ["um 7:30 Uhr", "um 7:00 Uhr", "um 8:30 Uhr"] },
-    { s: "Liebe Kundinnen und Kunden, heute im Angebot: ein Kilo Äpfel für nur zwei Euro fünfzig.", q: "Was kostet ein Kilo Äpfel?", o: ["2,50 €", "2,15 €", "5,20 €"] },
+    { once: true, s: "Achtung an Gleis sieben: Der ICE nach München fährt heute nicht von Gleis sieben, sondern von Gleis neun ab.", q: "Der Zug nach München fährt heute von Gleis sieben ab.", o: ["Falsch", "Richtig"] },
+    { s: "Hallo, hier ist Paul. Wir treffen uns morgen Abend nicht um sieben, sondern um halb acht vor dem Kino. Bis morgen!", q: "Wann treffen sie sich?", o: ["um 19:30 Uhr", "um 19:00 Uhr", "um 20:30 Uhr"] },
+    { once: true, s: "Liebe Kundinnen und Kunden, heute im Angebot: ein Kilo Äpfel für nur zwei Euro fünfzig.", q: "Ein Kilo Äpfel kostet heute weniger als drei Euro.", o: ["Richtig", "Falsch"] },
     { s: "Guten Tag, hier ist die Praxis Doktor Klein. Ihr Termin ist am Donnerstag um zehn Uhr. Auf Wiederhören.", q: "Wann ist der Termin?", o: ["Donnerstag, 10 Uhr", "Dienstag, 10 Uhr", "Donnerstag, 12 Uhr"] },
     { s: "Entschuldigung, wo ist hier die Post? – Gehen Sie hier geradeaus und dann die zweite Straße links.", q: "Wie kommt man zur Post?", o: ["geradeaus, dann die 2. Straße links", "geradeaus, dann die 2. Straße rechts", "die 1. Straße links"] },
     { s: "Meine Handynummer ist: null eins sieben sechs, zweiundvierzig, achtzehn, fünfunddreißig.", q: "Wie ist die Nummer?", o: ["0176 42 18 35", "0176 24 18 53", "0176 42 80 35"] },
     { s: "Ich heiße Sabine Kowalski. Kowalski schreibt man K, O, W, A, L, S, K, I.", q: "Wie schreibt man den Nachnamen?", o: ["Kowalski", "Kovalski", "Kowalsky"] },
     { s: "Und jetzt das Wetter für das Wochenende: Am Samstag regnet es, aber am Sonntag scheint die Sonne. Es wird warm, bis vierundzwanzig Grad.", q: "Wie ist das Wetter am Sonntag?", o: ["sonnig und warm", "Regen", "kalt und windig"] },
-    { s: "Hallo Mama, ich komme heute später nach Hause. Ich muss noch arbeiten. Ich bin um neun Uhr da.", q: "Wann kommt die Person nach Hause?", o: ["um 21 Uhr", "um 19 Uhr", "um 22 Uhr"] },
+    { s: "Hallo Mama, ich komme heute später nach Hause. Ich muss noch arbeiten. Ich bin heute Abend um neun Uhr da.", q: "Wann kommt die Person nach Hause?", o: ["um 21 Uhr", "um 19 Uhr", "um 22 Uhr"] },
     { s: "Ich hätte gern zwei Brötchen und einen Kaffee. – Gern. Das macht drei Euro zwanzig.", q: "Wie viel muss die Person bezahlen?", o: ["3,20 €", "2,30 €", "3,12 €"] }
   ];
 
@@ -441,8 +469,10 @@ window.PRACTICE_DATA = (() => {
       { label: "Zahlung (bar / Karte)", a: ["bar"] }
     ],
     letter: {
-      task: "Task (as in the exam, in German): Sie haben am Freitag einen Termin beim Arzt, aber Sie können nicht kommen. Schreiben Sie eine E-Mail an die Praxis (ca. 30 Wörter): Entschuldigen Sie sich. Nennen Sie einen Grund. Bitten Sie um einen neuen Termin.  — In English: you have a doctor’s appointment on Friday but cannot go. Write an email to the practice: apologise, give a reason, and ask for a new appointment.",
-      checks: ["Greeting: Sehr geehrte Damen und Herren,", "Apology: Leider kann ich … nicht kommen.", "Reason: … denn ich muss arbeiten.", "Request: Können Sie mir bitte einen neuen Termin geben?", "Closing + name: Mit freundlichen Grüßen …"],
+      task: "Sie haben am Freitag einen Termin beim Arzt, aber Sie können nicht kommen. Schreiben Sie eine E-Mail an die Praxis (ca. 30 Wörter).",
+      points: ["Entschuldigen Sie sich.", "Nennen Sie einen Grund.", "Bitten Sie um einen neuen Termin."],
+      translation: "You have a doctor’s appointment on Friday but can’t go. Write an email of about 30 words: apologise, give a reason, and ask for a new appointment.",
+      checks: ["I used a greeting and a sign-off.", "I apologised for missing the appointment.", "I gave a reason.", "I asked for a new appointment."],
       model: "Sehr geehrte Damen und Herren,\nleider kann ich am Freitag nicht zum Termin kommen, denn ich muss arbeiten. Können Sie mir bitte einen neuen Termin geben? Am Montag oder Dienstag habe ich Zeit.\nMit freundlichen Grüßen\nMotia H"
     }
   };
@@ -486,11 +516,11 @@ window.PRACTICE_DATA = (() => {
   };
 
   const examInfo = [
-    ["🎧", "Hören", "ca. 20 Min.", "Short announcements, phone messages and dialogues. Each text is played twice — listen for numbers, times and places."],
-    ["📖", "Lesen", "ca. 25 Min.", "Short emails, signs and ads. Decide richtig/falsch or choose the right text. You don't need every word."],
-    ["✍️", "Schreiben", "ca. 20 Min.", "Fill in a form with personal details and write a short message (about 30 words) covering three points."],
-    ["🗣️", "Sprechen", "ca. 15 Min.", "Introduce yourself, ask and answer questions on a topic card, and make polite requests."]
+    ["🎧", "Hören", "ca. 20 Min.", "Three parts, 15 items: short dialogues (heard twice), announcements (heard once, true/false) and phone messages (heard twice). Listen for numbers, times and places."],
+    ["📖", "Lesen", "25 Min.", "Three parts, 15 items: two short emails (true/false), five situations where you pick ad a or b, and five signs (true/false). You don’t need every word."],
+    ["✍️", "Schreiben", "20 Min.", "Fill in a form with five details, then write a short message (about 30 words) that covers three points, with a greeting and sign-off."],
+    ["🗣️", "Sprechen", "ca. 15 Min.", "In a group: introduce yourself, spell and say a number. Then ask and answer questions with word cards and make requests with picture cards."]
   ];
 
-  return { grammar, gaps, tables, nouns, mc, lesen, hoeren, schreiben, sprechen, examInfo };
+  return { grammar, gaps, tables, nouns, mc, lesen, lesenAuswahl, hoeren, schreiben, sprechen, examInfo };
 })();
