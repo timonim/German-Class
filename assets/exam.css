@@ -190,6 +190,41 @@
 .ex-sign-ref { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
 .ex-sign-ref > div { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-size: 14px; }
 .ex-sign-ref small { color: var(--muted); font-size: 13px; }
+
+/* clock practice & visual time guide */
+.ex-clock-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+.ex-level-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.ex-toggle { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 14px; font-weight: 700; cursor: pointer; }
+.ex-clock-stage { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 22px; align-items: center; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--field); }
+.ex-clock-visual { display: grid; justify-items: center; gap: 10px; }
+.ex-clock-svg { display: block; max-width: 100%; height: auto; }
+.ex-digital { padding: 4px 14px; border-radius: 10px; color: #fff; background: var(--dark); font-size: 26px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.ex-clock-prompt h3 { margin: 2px 0 6px; font-size: 21px; }
+.ex-clock-answers { display: grid; gap: 8px; margin: 12px 0; }
+.ex-clock-ans { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.ex-clock-ans span { color: var(--muted); font-size: 13px; font-weight: 800; min-width: 125px; }
+.ex-clock-ans b { font-size: 18px; color: var(--dark); }
+.ex-clock-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; }
+.ex-time-guide { display: grid; gap: 16px; }
+.ex-time-hero { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 20px; align-items: center; }
+.ex-zone-diagram { display: grid; place-items: center; }
+.ex-time-rules h3 { margin: 0 0 8px; font-size: 19px; }
+.ex-time-rules ol { display: grid; gap: 8px; margin: 0; padding-left: 20px; }
+.ex-time-rules small { color: var(--muted); }
+.ex-halb-box { padding: 16px 18px; border: 2px solid var(--lime); border-radius: 16px; background: #fbf6e4; }
+.ex-halb-box h4 { margin: 0 0 4px; font-size: 17px; }
+.ex-halb-box p { margin: 0 0 12px; color: #3e4b45; }
+.ex-halb-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.ex-halb-card { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.ex-halb-card > div { display: grid; gap: 2px; }
+.ex-halb-card b { font-size: 18px; font-variant-numeric: tabular-nums; }
+.ex-halb-card span { color: var(--dark); font-weight: 800; font-size: 15px; }
+.ex-time-tips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.ex-time-tips > div { display: grid; align-content: start; gap: 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--field); font-size: 14px; }
+.ex-time-tips span { color: #3e4b45; }
+@media (max-width: 680px) {
+  .ex-clock-stage, .ex-time-hero, .ex-halb-grid, .ex-time-tips { grid-template-columns: 1fr; }
+}
 .ex-live-bar { position: sticky; top: 8px; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; padding: 14px 18px; border: 2px solid var(--green); border-radius: 16px; background: color-mix(in srgb, var(--card) 96%, transparent); backdrop-filter: blur(8px); box-shadow: var(--shadow); }
 .ex-live-score { display: grid; gap: 4px; min-width: 220px; flex: 1; }
 .ex-live-score b { font-size: 22px; font-variant-numeric: tabular-nums; }

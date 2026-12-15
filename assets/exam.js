@@ -865,22 +865,127 @@ window.A1Exam = (() => {
     datum: () => { const d = rnd(1, 31), m = rnd(0, 11); return { say: `am ${ord(d)} ${MONTHS[m]}`, answer: `${d}.${m + 1}.`, dateParts: [d, m + 1], hint: "Date: type day.month, e.g. 13.5." }; },
     plz: () => { const z = String(rnd(10000, 99999)); return { say: [...z].map(d => ONES[d]).join(" "), answer: z, digits: z, hint: "Postcode: five digits." }; }
   };
+  const hour12 = x => (((x % 12) + 12) % 12) || 12;
+  const formalTime = (h, m) => `${h === 1 ? "ein" : nw(h)} Uhr${m ? ` ${nw(m)}` : ""}`;
   const informalTime = (h, m) => {
-    const hour = x => { const v = ((x - 1) % 12) + 1; return v === 1 ? "eins" : nw(v); };
-    if (m === 0) return `${nw(((h - 1) % 12) + 1).replace(/^eins$/, "ein")} Uhr`;
+    const hour = x => { const v = hour12(x); return v === 1 ? "eins" : nw(v); };
+    if (m === 0) return `${hour12(h) === 1 ? "ein" : nw(hour12(h))} Uhr`;
     if (m === 15) return `Viertel nach ${hour(h)}`;
     if (m === 30) return `halb ${hour(h + 1)}`;
     if (m === 45) return `Viertel vor ${hour(h + 1)}`;
     if (m < 30) return `${nw(m)} nach ${hour(h)}`;
     return `${nw(60 - m)} vor ${hour(h + 1)}`;
   };
+  function timeBreakdown(h, m) {
+    const cur = hour12(h), nxt = hour12(h + 1);
+    if (m === 0) return cur === 1 ? "Full hour: say “ein Uhr” (not “eins Uhr”)." : `Full hour: ${cur} → ${nw(cur)} Uhr.`;
+    if (m === 15) return `Quarter past ${cur} → Viertel nach ${cur === 1 ? "eins" : nw(cur)}.`;
+    if (m === 30) return `Halfway TO the next hour (${cur} + 1 = ${nxt}) → halb ${nxt === 1 ? "eins" : nw(nxt)}.`;
+    if (m === 45) return `Quarter to the next hour (${cur} + 1 = ${nxt}) → Viertel vor ${nxt === 1 ? "eins" : nw(nxt)}.`;
+    if (m === 25) return `25 past ${cur} (also commonly: „fünf vor halb ${nxt === 1 ? "eins" : nw(nxt)}“).`;
+    if (m === 35) return `25 to ${nxt} (also commonly: „fünf nach halb ${nxt === 1 ? "eins" : nw(nxt)}“).`;
+    if (m < 30) return `${m} minutes past ${cur} → ${nw(m)} nach ${cur === 1 ? "eins" : nw(cur)}.`;
+    return `${60 - m} minutes before ${nxt} → ${nw(60 - m)} vor ${nxt === 1 ? "eins" : nw(nxt)}.`;
+  }
+  function clockSVG(h, m, size = 148) {
+    const mAng = m * 6;
+    const hAng = ((h % 12) + m / 60) * 30;
+    const ticks = Array.from({ length: 12 }, (_, i) => {
+      const a = i * 30 * Math.PI / 180;
+      const major = i % 3 === 0;
+      const r1 = major ? 43 : 46, r2 = 52;
+      return `<line x1="${(60 + r1 * Math.sin(a)).toFixed(1)}" y1="${(60 - r1 * Math.cos(a)).toFixed(1)}" x2="${(60 + r2 * Math.sin(a)).toFixed(1)}" y2="${(60 - r2 * Math.cos(a)).toFixed(1)}" stroke="${major ? "#18231f" : "#9aa7a1"}" stroke-width="${major ? 2.4 : 1.4}" stroke-linecap="round"/>`;
+    }).join("");
+    return `<svg class="ex-clock-svg" viewBox="0 0 120 120" width="${size}" height="${size}" role="img" aria-label="Clock showing ${h}:${pad(m)}">
+      <circle cx="60" cy="60" r="56" fill="#fffdf8" stroke="#174b39" stroke-width="3.5"/>
+      ${ticks}
+      <text x="60" y="24" text-anchor="middle" font-size="11" font-weight="800" fill="#18231f">12</text>
+      <text x="99" y="64" text-anchor="middle" font-size="11" font-weight="800" fill="#18231f">3</text>
+      <text x="60" y="103" text-anchor="middle" font-size="11" font-weight="800" fill="#18231f">6</text>
+      <text x="21" y="64" text-anchor="middle" font-size="11" font-weight="800" fill="#18231f">9</text>
+      <line x1="60" y1="60" x2="60" y2="30" stroke="#18231f" stroke-width="4.2" stroke-linecap="round" transform="rotate(${hAng} 60 60)"/>
+      <line x1="60" y1="60" x2="60" y2="18" stroke="#216b50" stroke-width="2.8" stroke-linecap="round" transform="rotate(${mAng} 60 60)"/>
+      <circle cx="60" cy="60" r="4.2" fill="#c3dd58" stroke="#174b39" stroke-width="2"/>
+    </svg>`;
+  }
   function timeTask() {
     const formal = Math.random() < 0.4;
     const h = formal ? rnd(6, 23) : rnd(1, 12);
     const m = pick(formal ? [0, 5, 10, 15, 20, 30, 40, 45, 50, 55] : [0, 5, 10, 15, 20, 30, 30, 40, 45, 45, 50, 55]);
-    const say = formal ? `${nw(h).replace(/^eins$/, "ein")} Uhr${m ? ` ${nw(m)}` : ""}` : informalTime(h, m);
+    const say = formal ? formalTime(h, m) : informalTime(h, m);
     const answers = formal ? [`${h}:${pad(m)}`] : [`${h}:${pad(m)}`, `${h + 12 === 24 ? 0 : h + 12}:${pad(m)}`];
     return { say, answer: answers[0], times: answers, hint: formal ? "Official time (24-hour clock). Type it like 14:10." : "Everyday time. Type it like 7:30. Morning or evening are both accepted." };
+  }
+  let clockDrill = { mode: "say", level: "all", h: 7, m: 30, revealed: false, hideDigital: false, streak: 0 };
+  function drawClock(level = clockDrill.level) {
+    const mins = level === "easy" ? [0, 15, 30, 45] : level === "tricky" ? [15, 20, 25, 30, 30, 35, 40, 45, 50, 55] : [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
+    const h = level === "official" ? rnd(0, 23) : rnd(6, 22);
+    const m = pick(mins);
+    clockDrill = { ...clockDrill, level, h, m, revealed: false };
+  }
+  function renderTimeGuide() {
+    const rows = [
+      [7, 0, "Es ist sieben Uhr.", "Es ist sieben Uhr."],
+      [7, 15, "Es ist Viertel nach sieben.", "Es ist sieben Uhr fünfzehn."],
+      [7, 30, "Es ist halb acht.", "Es ist sieben Uhr dreißig."],
+      [7, 45, "Es ist Viertel vor acht.", "Es ist sieben Uhr fünfundvierzig."],
+      [14, 10, "Es ist zehn nach zwei.", "Es ist vierzehn Uhr zehn."],
+      [19, 50, "Es ist zehn vor acht.", "Es ist neunzehn Uhr fünfzig."]
+    ];
+    return `
+      <div class="ex-time-guide">
+        <div class="ex-time-hero">
+          <div class="ex-zone-diagram">
+            <svg viewBox="0 0 260 220" width="260" height="220" role="img" aria-label="Clock zones: nach on the right, vor on the left, halb at the bottom">
+              <path d="M130,22 A88,88 0 0,1 130,198 Z" fill="#e4f3eb"/>
+              <path d="M130,198 A88,88 0 0,1 130,22 Z" fill="#fdf0d2"/>
+              <circle cx="130" cy="110" r="88" fill="none" stroke="#174b39" stroke-width="3"/>
+              <line x1="130" y1="22" x2="130" y2="198" stroke="#174b39" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <line x1="42" y1="110" x2="218" y2="110" stroke="#174b39" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <text x="172" y="96" text-anchor="middle" font-size="14" font-weight="900" fill="#174b39">nach</text>
+              <text x="172" y="112" text-anchor="middle" font-size="11" fill="#3e4b45">(past)</text>
+              <text x="88" y="96" text-anchor="middle" font-size="14" font-weight="900" fill="#8a5a10">vor</text>
+              <text x="88" y="112" text-anchor="middle" font-size="11" fill="#6b5122">(to next hr)</text>
+              <rect x="92" y="4" width="76" height="22" rx="11" fill="#174b39"/>
+              <text x="130" y="19" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">… Uhr (:00)</text>
+              <rect x="178" y="99" width="80" height="22" rx="11" fill="#216b50"/>
+              <text x="218" y="114" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">Viertel nach</text>
+              <rect x="2" y="99" width="78" height="22" rx="11" fill="#d47a27"/>
+              <text x="41" y="114" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">Viertel vor</text>
+              <rect x="74" y="194" width="112" height="22" rx="11" fill="#c3dd58" stroke="#174b39" stroke-width="1.5"/>
+              <text x="130" y="209" text-anchor="middle" font-size="11" font-weight="900" fill="#174b39">halb + next hour</text>
+            </svg>
+          </div>
+          <div class="ex-time-rules">
+            <h3>The 3 rules that cover 95% of German times</h3>
+            <ol>
+              <li><b>Ask the time:</b> <span lang="de">„Wie spät ist es?“</span> ${sayBtn("Wie spät ist es?")} or <span lang="de">„Wie viel Uhr ist es?“</span> ${sayBtn("Wie viel Uhr ist es?")}</li>
+              <li><b>Right half (:01–:29) = <span lang="de">nach</span></b> (past the <em>current</em> hour).<br><small lang="de">8:10 → zehn nach acht · 8:15 → Viertel nach acht</small></li>
+              <li><b>Left half (:31–:59) = <span lang="de">vor</span></b> (before the <em>next</em> hour).<br><small lang="de">8:45 → Viertel vor neun · 8:50 → zehn vor neun</small></li>
+            </ol>
+          </div>
+        </div>
+        <div class="ex-halb-box">
+          <h4>⚠️ The Golden Rule of „halb“</h4>
+          <p>In German, <b>halb</b> looks <em>forward</em> to the next hour — never back! Think “halfway <b>to</b> eight”.</p>
+          <div class="ex-halb-grid">
+            ${[[7, 30, "halb acht"], [8, 30, "halb neun"], [12, 30, "halb eins"]].map(([hh, mm, phrase]) => `
+              <div class="ex-halb-card">${clockSVG(hh, mm, 82)}<div><b>${hh}:${pad(mm)}</b><span lang="de">${phrase} ${sayBtn("Es ist " + phrase)}</span></div></div>`).join("")}
+          </div>
+        </div>
+        <h3>Everyday (12h) vs. Official (24h)</h3>
+        <p class="subtle">Friends and daily speech use the everyday form. Train stations, doctors, and Hören Teil 2 announcements use the official 24-hour form.</p>
+        <div class="ex-guide-table"><table>
+          <thead><tr><th>Clock</th><th>Everyday (informal)</th><th>Official (24h · exam announcements)</th></tr></thead>
+          <tbody>${rows.map(([hh, mm, inf, off]) => `<tr><td><b>${pad(hh)}:${pad(mm)}</b></td><td lang="de">${inf} ${sayBtn(inf)}</td><td lang="de">${off} ${sayBtn(off)}</td></tr>`).join("")}</tbody>
+        </table></div>
+        <div class="ex-time-tips">
+          <div><b>1:00 = „ein Uhr“</b><span>Drop the <em>-s</em> before „Uhr“ (<i lang="de">Es ist ein Uhr</i>), but keep it without „Uhr“ (<i lang="de">Viertel nach eins, halb eins</i>).</span></div>
+          <div><b>Saying “at …” → „um“</b><span><i lang="de">Der Kurs beginnt <b>um</b> halb neun.</i> ${sayBtn("Der Kurs beginnt um halb neun.")}</span></div>
+          <div><b>:25 and :35 (bonus!)</b><span>Germans often say <i lang="de">fünf vor halb acht</i> (7:25) and <i lang="de">fünf nach halb acht</i> (7:35) — both <i lang="de">fünfundzwanzig nach sieben</i> and <i lang="de">fünf vor halb acht</i> are right.</span></div>
+        </div>
+        <div class="action-row" style="margin-top:16px"><button class="button primary" type="button" data-x-clock-mode="say">🗣️ Practise saying the time →</button></div>
+      </div>`;
   }
 
   let numState = { tab: "zahlen", task: null, result: null, value: "", streak: 0, word: "" };
@@ -943,6 +1048,62 @@ window.A1Exam = (() => {
         <details class="help-box" style="margin-top:16px"><summary>All ${X.signVocab.length} exam sign &amp; announcement words</summary>
           <div class="ex-sign-ref">${X.signVocab.map(([de, en, ex]) => `<div><b lang="de">${esc(de)}</b> ${sayBtn(de)} <span>${esc(en)}</span><small lang="de">${esc(ex)}</small></div>`).join("")}</div>
         </details>`;
+    } else if (tab === "uhrzeit") {
+      const subTabs = `<div class="tabs small" style="margin-bottom:16px">${[["say", "🗣️ Say the time"], ["listen", "🎧 Listen & type"], ["guide", "📘 How to say the time"]].map(([k, label]) => `<button class="tab ${clockDrill.mode === k ? "active" : ""}" type="button" data-x-clock-mode="${k}">${label}</button>`).join("")}</div>`;
+      if (clockDrill.mode === "guide") {
+        body = subTabs + renderTimeGuide();
+      } else if (clockDrill.mode === "say") {
+        const { h, m, revealed, hideDigital, level, streak } = clockDrill;
+        const inf = `Es ist ${informalTime(h, m)}.`;
+        const off = `Es ist ${formalTime(h, m)}.`;
+        const presets = [[7, 0], [7, 15], [7, 30], [7, 45], [8, 25], [8, 35], [14, 10], [19, 50]];
+        body = subTabs + `
+          <div class="ex-clock-controls">
+            <div class="ex-level-pills" role="group" aria-label="Difficulty">${[["all", "All times"], ["easy", "Easy (:00/:15/:30/:45)"], ["tricky", "Tricky (halb/vor/nach)"], ["official", "24h Official"]].map(([k, l]) => `<button type="button" class="button small ${level === k ? "primary" : "ghost"}" data-x-clock-level="${k}">${l}</button>`).join("")}</div>
+            <label class="ex-toggle"><input type="checkbox" data-x-clock-digital ${hideDigital ? "checked" : ""}> Analog only (hide digital)</label>
+          </div>
+          <div class="ex-clock-stage">
+            <div class="ex-clock-visual">
+              ${clockSVG(h, m, 170)}
+              ${hideDigital ? "" : `<div class="ex-digital" aria-label="Digital time">${pad(h)}:${pad(m)}</div>`}
+            </div>
+            <div class="ex-clock-prompt">
+              <p class="eyebrow">Wie spät ist es?</p>
+              <h3>Say this time out loud in German</h3>
+              <p class="subtle">Try both the everyday way and the official 24-hour way, then check.</p>
+              ${revealed ? `
+                <div class="ex-clock-answers">
+                  <div class="ex-clock-ans"><span>Everyday (informal)</span><b lang="de">${esc(inf)}</b> ${sayBtn(inf)}</div>
+                  <div class="ex-clock-ans"><span>Official (24h)</span><b lang="de">${esc(off)}</b> ${sayBtn(off)}</div>
+                  <p class="ex-why">💡 ${esc(timeBreakdown(h, m))}</p>
+                </div>
+                <div class="action-row">
+                  <button class="button primary" type="button" data-x-clock-rate="ok">✓ Got it · Next →</button>
+                  <button class="button" type="button" data-x-clock-rate="miss">✗ Tricky · Next →</button>
+                </div>` : `
+                <div class="action-row">
+                  <button class="button primary" type="button" data-x-clock-reveal>Show answer</button>
+                  <button class="button" type="button" data-x-clock-next>Skip / Random clock →</button>
+                </div>`}
+              ${streak > 1 ? `<p class="ex-streak">🔥 ${streak} in a row</p>` : ""}
+            </div>
+          </div>
+          <div class="ex-clock-presets">
+            <span class="subtle">Quick test times:</span>
+            ${presets.map(([ph, pm]) => `<button type="button" class="bank-word" data-x-clock-set="${ph}:${pm}">${pad(ph)}:${pad(pm)}</button>`).join("")}
+          </div>`;
+      } else {
+        body = subTabs + `
+          <div class="ex-drill">
+            <button class="listen-btn" type="button" data-x-num-play aria-label="Play">▶</button>
+            <div><b>${numState.result === null ? "Listen and type what you hear" : numState.result ? "✓ Richtig!" : "✗ Not quite"}</b><p class="subtle">${esc(t.hint)}</p></div>
+          </div>
+          <form class="ex-drill-form" data-x-num-form><input type="text" id="exNumInput" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="text" value="${esc(numState.value)}" aria-label="Your answer" ${numState.result !== null ? "disabled" : ""} class="${numState.result === null ? "" : numState.result ? "is-ok" : "is-wrong"}">
+            ${numState.result === null ? `<button class="button primary" type="submit">Check</button>` : `<button class="button primary" type="button" data-x-num-next>Next →</button>`}</form>
+          ${numState.result !== null ? `<div class="feedback ${numState.result ? "ok" : "bad"}"><b>${esc(t.answer)}</b><p lang="de">Heard: „${esc(t.say)}“</p></div>` : ""}
+          ${numState.streak > 1 ? `<p class="ex-streak">🔥 ${numState.streak} in a row</p>` : ""}
+          <p class="subtle" style="margin-top:12px">Need a refresher? <button type="button" class="button small ghost" data-x-clock-mode="guide">📘 Open the time guide</button></p>`;
+      }
     } else {
       body = `
         <div class="ex-drill">
@@ -960,9 +1121,9 @@ window.A1Exam = (() => {
     view().innerHTML = `
       <header class="view-head"><a class="back-link" href="#/test">← Test</a><p class="eyebrow">A1 exam · Hören &amp; Sprechen Teil 1</p><h1>Numbers &amp; spelling</h1><p class="lead">Numbers, times and spelled names come up in every part of the A1 exam, and they’re easy to mix up: <i lang="de">vierundfünfzig</i> is 54 and <i lang="de">halb acht</i> is 7:30. A few minutes a day helps.</p></header>
       <div class="tabs">${tabs.map(([k, label]) => `<button class="tab ${k === tab ? "active" : ""}" type="button" data-x-num-tab="${k}">${label}</button>`).join("")}</div>
-      <section class="exercise">${canTTS || tab === "schilder" ? body : `<p class="feedback bad">This browser can’t play German speech, so the listening drills don’t work here. Try Chrome, Edge or Safari.</p>`}</section>`;
-    if (tab !== "alphabet" && tab !== "schilder" && numState.result === null) byId("exNumInput")?.focus({ preventScroll: true });
-    if (tab !== "alphabet" && numState.result !== null) view().querySelector("[data-x-num-next]")?.focus({ preventScroll: true });
+      <section class="exercise">${canTTS || tab === "schilder" || (tab === "uhrzeit" && clockDrill.mode !== "listen") ? body : `<p class="feedback bad">This browser can’t play German speech, so the listening drills don’t work here. Try Chrome, Edge or Safari.</p>`}</section>`;
+    if (tab !== "alphabet" && tab !== "schilder" && !(tab === "uhrzeit" && clockDrill.mode !== "listen") && numState.result === null) byId("exNumInput")?.focus({ preventScroll: true });
+    if (tab !== "alphabet" && !(tab === "uhrzeit" && clockDrill.mode !== "listen") && numState.result !== null) view().querySelector("[data-x-num-next]")?.focus({ preventScroll: true });
   }
   const byId = id => document.getElementById(id);
 
@@ -1230,6 +1391,7 @@ window.A1Exam = (() => {
     if (sub === "uebung") { renderTraining(); return true; }
     if (sub === "fehler") { mistakeRun = null; renderMistakes(); return true; }
     if (sub === "mini") { if (!mini || mini.checked) startMini(); renderMini(); return true; }
+    if (sub === "uhrzeit") { numState = { ...numState, tab: "uhrzeit", task: null, result: null, value: "" }; clockDrill.mode = "say"; renderNumbers(); return true; }
     if (sub === "zahlen") { renderNumbers(); return true; }
     if (sub === "sprechen") { renderSpeakingTrainer(); return true; }
     if (sub === "schreiben") { renderWritingTrainer(); return true; }
@@ -1483,6 +1645,19 @@ window.A1Exam = (() => {
       numState.streak = numState.result ? numState.streak + 1 : 0;
       renderNumbers(); return;
     }
+    if ((hit = el("[data-x-clock-mode]"))) { clockDrill.mode = hit.dataset.xClockMode; renderNumbers(); return; }
+    if ((hit = el("[data-x-clock-level]"))) { drawClock(hit.dataset.xClockLevel); renderNumbers(); return; }
+    if (el("[data-x-clock-reveal]")) { clockDrill.revealed = true; renderNumbers(); return; }
+    if (el("[data-x-clock-next]")) { drawClock(); renderNumbers(); return; }
+    if ((hit = el("[data-x-clock-rate]"))) {
+      clockDrill.streak = hit.dataset.xClockRate === "ok" ? clockDrill.streak + 1 : 0;
+      drawClock(); renderNumbers(); return;
+    }
+    if ((hit = el("[data-x-clock-set]"))) {
+      const [hh, mm] = hit.dataset.xClockSet.split(":").map(Number);
+      clockDrill = { ...clockDrill, h: hh, m: mm, revealed: false };
+      renderNumbers(); return;
+    }
 
     // speaking trainer & live examiner mode
     if ((hit = el("[data-x-sp-teil]"))) { sp = { ...sp, teil: Number(hit.dataset.xSpTeil), mode: "ask", i: 0, shown: false, hint: false, order: [] }; stopAudio(); renderSpeakingTrainer(); return; }
@@ -1551,6 +1726,12 @@ window.A1Exam = (() => {
       byId("exWords").textContent = wordCountText(t.value);
       clearTimeout(notesTimer);
       notesTimer = setTimeout(() => { const box = byId("exLetterNotes"); if (box) box.innerHTML = t.value.trim() ? notesHTML(analyseLetter(t.value, X.letters[wr.id])) : ""; }, 400);
+    }
+  });
+  document.addEventListener("change", event => {
+    if (event.target.matches?.("[data-x-clock-digital]")) {
+      clockDrill.hideDigital = event.target.checked;
+      renderNumbers();
     }
   });
   document.addEventListener("submit", event => {
