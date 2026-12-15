@@ -55,22 +55,91 @@ window.TTS = (() => {
               onRound(n), onDone(), onStop() when stopped early, onFail() if speech never started.
      Exactly one of onDone, onStop and onFail is called. */
   const active = new Set();
+  let current = null;
   function speak(lines, { times = 1, gap = 3000, rate = 0.9, onRound, onDone, onStop, onFail } = {}) {
     if (!synth) { onFail?.(); return; }
     const list = typeof lines === "string" ? [["D", lines]] : lines;
-    const wasBusy = synth.speaking || synth.pending;
+    const wasBusy = synth.speaking || synth.pending || synth.paused;
     stop();
     const my = ++token;
-    let started = false, ended = false, round = 0;
+    let started = false, ended = false, paused = false, round = 0, curIndex = 0;
+    let gapTimer = null, pendingStep = null, activeWatchdog = null, activePoll = null, resumeCheck = null;
+    let curAdvance = null, curTextLen = 0;
     const alive = () => my === token && !ended;
-    const finish = cb => { if (ended) return; ended = true; active.delete(entry); cb?.(); };
-    const entry = { stop: () => finish(onStop) };
+    const clearTimers = () => {
+      clearTimeout(gapTimer); gapTimer = null;
+      clearTimeout(activeWatchdog); activeWatchdog = null;
+      clearInterval(activePoll); activePoll = null;
+      clearTimeout(resumeCheck); resumeCheck = null;
+    };
+    const finish = cb => { if (ended) return; ended = true; clearTimers(); active.delete(entry); if (current === entry) current = null; cb?.(); };
+    const armMonitors = () => {
+      clearTimeout(activeWatchdog);
+      clearInterval(activePoll);
+      let quietSince = 0;
+      activeWatchdog = setTimeout(() => {
+        if (!alive() || paused) return;
+        if (!started && !synth.speaking) { clearInterval(activePoll); if (alive()) { token += 1; finish(onFail); } return; }
+        curAdvance?.();
+      }, 2500 + curTextLen * 90 / rate);
+      activePoll = setInterval(() => {
+        if (!alive() || paused || !started || synth.speaking || synth.pending) { quietSince = 0; return; }
+        if (!quietSince) quietSince = Date.now();
+        else if (Date.now() - quietSince > 500) curAdvance?.();
+      }, 200);
+    };
+    const scheduleStep = (fn, delay) => {
+      pendingStep = fn;
+      gapTimer = setTimeout(() => {
+        gapTimer = null;
+        if (!alive() || paused) return;
+        const nextFn = pendingStep;
+        pendingStep = null;
+        nextFn?.();
+      }, delay);
+    };
+    const pause = () => {
+      if (!alive() || paused) return false;
+      paused = true;
+      clearTimeout(activeWatchdog); activeWatchdog = null;
+      clearInterval(activePoll); activePoll = null;
+      clearTimeout(resumeCheck); resumeCheck = null;
+      if (gapTimer) { clearTimeout(gapTimer); gapTimer = null; return true; }
+      try { synth.pause?.(); } catch { /* ignore */ }
+      return true;
+    };
+    const resume = () => {
+      if (!alive() || !paused) return false;
+      paused = false;
+      if (pendingStep) {
+        const nextFn = pendingStep;
+        pendingStep = null;
+        nextFn();
+        return true;
+      }
+      try { synth.resume?.(); } catch { /* ignore */ }
+      // Some mobile browsers (especially iOS Safari) drop the utterance on pause/resume.
+      // If speech is not active shortly after resume(), replay from the current line cleanly.
+      resumeCheck = setTimeout(() => {
+        resumeCheck = null;
+        if (!alive() || paused) return;
+        if (!synth.speaking && !synth.pending) {
+          run(curIndex);
+        } else {
+          armMonitors();
+        }
+      }, 350);
+      return true;
+    };
+    const entry = { stop: () => finish(onStop), pause, resume, isPaused: () => paused };
     active.add(entry);
+    current = entry;
     const run = i => {
-      if (!alive()) return;
+      if (!alive() || paused) return;
+      curIndex = i;
       if (i >= list.length) {
         round += 1;
-        if (round < times) { onRound?.(round); setTimeout(() => run(0), gap); }
+        if (round < times) { onRound?.(round); scheduleStep(() => run(0), gap); }
         else finish(onDone);
         return;
       }
@@ -83,44 +152,45 @@ window.TTS = (() => {
       u.pitch = PITCH[who] || 1;
       u.volume = 1;
       keep.add(u);
-      let next = false, quietSince = 0;
+      curTextLen = text.length;
+      let next = false;
       const advance = () => {
-        if (next) return;
+        if (next || paused) return;
         next = true;
-        clearTimeout(watchdog);
-        clearInterval(poll);
+        clearTimeout(activeWatchdog); activeWatchdog = null;
+        clearInterval(activePoll); activePoll = null;
         keep.delete(u);
-        if (alive()) setTimeout(() => run(i + 1), 350);
+        if (alive()) scheduleStep(() => run(i + 1), 350);
       };
-      // If "end" never arrives, move on after a generous estimate of the speaking time.
-      // If speech never even started, report a failure so the caller can let the person try again.
-      const watchdog = setTimeout(() => {
-        if (!started && !synth.speaking) { next = true; clearInterval(poll); keep.delete(u); if (alive()) { token += 1; finish(onFail); } return; }
-        advance();
-      }, 2500 + text.length * 90 / rate);
-      // A lost "end" event: speech started, but the engine has been silent for a moment.
-      const poll = setInterval(() => {
-        if (!started || synth.speaking || synth.pending) { quietSince = 0; return; }
-        if (!quietSince) quietSince = Date.now();
-        else if (Date.now() - quietSince > 500) advance();
-      }, 200);
+      curAdvance = advance;
+      armMonitors();
       u.onstart = () => { started = true; };
       u.onend = advance;
       u.onerror = event => {
-        if (event.error === "interrupted" || event.error === "canceled") { next = true; clearTimeout(watchdog); clearInterval(poll); keep.delete(u); return; }
+        if (event.error === "interrupted" || event.error === "canceled") {
+          next = true; clearTimeout(activeWatchdog); clearInterval(activePoll); keep.delete(u); return;
+        }
         advance();
       };
       synth.resume?.();
       synth.speak(u);
     };
     // iOS drops speech started right after cancel(), so wait a moment when something was playing.
-    if (wasBusy) setTimeout(() => run(0), 150); else run(0);
+    if (wasBusy) scheduleStep(() => run(0), 150); else run(0);
   }
+  function pause() { return current ? current.pause() : false; }
+  function resume() { return current ? current.resume() : false; }
+  function isPaused() { return Boolean(current?.isPaused()); }
+  function isPlaying() { return Boolean(current && !current.isPaused()); }
   function stop() {
     token += 1;
+    current = null;
     [...active].forEach(entry => entry.stop());
-    if (synth && (synth.speaking || synth.pending)) synth.cancel();
+    if (synth && (synth.speaking || synth.pending || synth.paused)) {
+      try { if (synth.paused) synth.resume?.(); } catch { /* ignore */ }
+      synth.cancel();
+    }
   }
 
-  return { supported, speak, stop, recordSession, playbackSession, voices: () => voices };
+  return { supported, speak, pause, resume, isPaused, isPlaying, stop, recordSession, playbackSession, voices: () => voices };
 })();

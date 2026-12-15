@@ -554,19 +554,46 @@
   function playQuizAudio(button) {
     if (!quiz || quiz.answered || button.disabled) return;
     const q = quiz.questions[quiz.i];
-    q.plays -= 1;
-    button.disabled = true;
     const count = byId("view-quiz").querySelector("[data-play-count]");
+    if (q._audioState === "playing") {
+      TTS.pause();
+      q._audioState = "paused";
+      button.textContent = "▶";
+      button.setAttribute("aria-label", "Resume German audio");
+      count.textContent = "Paused · tap to resume";
+      return;
+    }
+    if (q._audioState === "paused") {
+      TTS.resume();
+      q._audioState = "playing";
+      button.textContent = "⏸";
+      button.setAttribute("aria-label", "Pause German audio");
+      count.textContent = `${q.plays} ${q.plays === 1 ? "play" : "plays"} left`;
+      return;
+    }
+    q.plays -= 1;
+    q._audioState = "playing";
+    button.textContent = "⏸";
+    button.setAttribute("aria-label", "Pause German audio");
     count.textContent = `${q.plays} ${q.plays === 1 ? "play" : "plays"} left`;
     const restore = message => {
       if (quiz?.questions[quiz.i] !== q || quiz.answered) return;
+      q._audioState = null;
       q.plays += 1;
       button.disabled = false;
+      button.textContent = "▶";
+      button.setAttribute("aria-label", "Play German audio");
       count.textContent = message;
     };
     TTS.speak(q.script, {
       rate: 0.82,
-      onDone: () => { if (quiz?.questions[quiz.i] === q && !quiz.answered) button.disabled = q.plays === 0; },
+      onDone: () => {
+        if (quiz?.questions[quiz.i] !== q || quiz.answered) return;
+        q._audioState = null;
+        button.textContent = "▶";
+        button.setAttribute("aria-label", "Play German audio");
+        button.disabled = q.plays === 0;
+      },
       onStop: () => restore("Stopped. Tap play again."),
       onFail: () => restore("Audio could not play. Check the sound and tap again.")
     });

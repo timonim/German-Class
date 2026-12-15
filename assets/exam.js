@@ -151,11 +151,12 @@ window.A1Exam = (() => {
   function playButton(key, item, times, state) {
     const status = state.plays[key];
     if (!canTTS) return `<details class="transcript" open><summary>Audio unavailable in this browser. Read the transcript.</summary><div class="reading-text" lang="de">${item.lines.map(([, t]) => esc(t)).join("<br>")}</div></details>`;
-    const label = status === "done" ? (state.train ? "↻ Noch einmal" : "✓ Gehört") : status === "playing" ? "… läuft" : times === 2 ? "▶ Abspielen (2×)" : "▶ Abspielen (1×)";
-    const busy = Object.values(state.plays).includes("playing");
-    const disabled = status === "playing" || (busy && status !== "playing") || (status === "done" && !state.train);
+    const active = status === "playing" || status === "paused";
+    const label = status === "done" ? (state.train ? "↻ Noch einmal" : "✓ Gehört") : status === "playing" ? "⏸ Pause" : status === "paused" ? "▶ Weiter" : times === 2 ? "▶ Abspielen (2×)" : "▶ Abspielen (1×)";
+    const busy = Object.values(state.plays).some(v => v === "playing" || v === "paused");
+    const disabled = (busy && !active) || (status === "done" && !state.train);
     const slowBtn = state.train ? `<button class="button small ghost ex-slow" type="button" data-x-play="${esc(key)}" data-times="1" data-rate="0.72" ${busy ? "disabled" : ""}>🐢 0.75×</button>` : "";
-    return `<button class="button small ex-play ${status === "done" ? "done" : ""}" type="button" data-x-play="${esc(key)}" data-times="${times}" ${disabled ? "disabled" : ""}>${label}</button>${slowBtn}`;
+    return `<button class="button small ex-play ${status === "done" ? "done" : active ? "playing" : ""}" type="button" data-x-play="${esc(key)}" data-times="${times}" ${disabled ? "disabled" : ""}>${label}</button>${slowBtn}`;
   }
 
   function choiceRow(key, options, value, state, item) {
@@ -325,7 +326,7 @@ window.A1Exam = (() => {
 
   function renderRun() {
     if (!run) return renderExamHome();
-    Object.keys(run.plays).forEach(k => { if (run.plays[k] === "playing") delete run.plays[k]; });
+    Object.keys(run.plays).forEach(k => { if (run.plays[k] === "playing" || run.plays[k] === "paused") delete run.plays[k]; });
     const key = STEPS[run.step];
     if (key === "l1" && !run.deadlines.lesen) { run.deadlines.lesen = Date.now() + 25 * 60e3; saveRun(); }
     if (key === "s1" && !run.deadlines.schreiben) { run.deadlines.schreiben = Date.now() + 20 * 60e3; saveRun(); }
@@ -613,7 +614,7 @@ window.A1Exam = (() => {
   }
   function renderTraining() {
     if (!train) return renderTrainingHome();
-    Object.keys(train.plays).forEach(k => { if (train.plays[k] === "playing") delete train.plays[k]; });
+    Object.keys(train.plays).forEach(k => { if (train.plays[k] === "playing" || train.plays[k] === "paused") delete train.plays[k]; });
     const { teil } = train;
     const meta = TEILE[teil];
     const flat = teil === "s1" ? blankFields(train.items[0]) : flatItems(teil, train.items);
@@ -654,7 +655,7 @@ window.A1Exam = (() => {
   }
   function renderMistakes() {
     if (!mistakeRun) startMistakes();
-    Object.keys(mistakeRun.plays).forEach(k => { if (mistakeRun.plays[k] === "playing") delete mistakeRun.plays[k]; });
+    Object.keys(mistakeRun.plays).forEach(k => { if (mistakeRun.plays[k] === "playing" || mistakeRun.plays[k] === "paused") delete mistakeRun.plays[k]; });
     if (!mistakeRun.items.length) {
       view().innerHTML = `
         <section class="ex-shell">
@@ -749,7 +750,7 @@ window.A1Exam = (() => {
   }
   function renderMini() {
     if (!mini) startMini();
-    Object.keys(mini.plays).forEach(k => { if (mini.plays[k] === "playing") delete mini.plays[k]; });
+    Object.keys(mini.plays).forEach(k => { if (mini.plays[k] === "playing" || mini.plays[k] === "paused") delete mini.plays[k]; });
     const sc = miniScores(mini);
     const markFor = (teil, item) => mini.checked ? `<span class="ex-mark ${isRight(teil, item, mini.answers[item.key]) ? "ok" : "bad"}">${isRight(teil, item, mini.answers[item.key]) ? "✓" : "✗"}</span>` : "";
     const hHTML = mini.h.map((item, idx) => `
@@ -1287,33 +1288,50 @@ window.A1Exam = (() => {
       const teil = key.split("-")[1];
       const items = inExam() ? itemsFor(teil, [setById(run.set)]) : inMistakes ? mistakeRun.items : inMini ? mini.h : train.items;
       const item = items.find(i => i.key === key);
-      if (!item || state.plays[key] === "playing") return;
-      if (state.plays[key] === "done" && !state.train) return;
-      const rate = Number(hit.dataset.rate || 0.9);
-      const isSlow = Boolean(hit.dataset.rate);
-      state.plays[key] = "playing";
+      if (!item) return;
       const note = view().querySelector(`[data-play-note="${CSS.escape(key)}"]`);
-      const refresh = () => view().querySelectorAll("[data-x-play]").forEach(btn => {
+      const isSlow = Boolean(hit.dataset.rate);
+      const refresh = activeBtn => view().querySelectorAll("[data-x-play]").forEach(btn => {
         const s = state.plays[btn.dataset.xPlay];
-        const busy = Object.values(state.plays).includes("playing");
+        const busy = Object.values(state.plays).some(v => v === "playing" || v === "paused");
+        const isCurrent = (s === "playing" || s === "paused") && (!activeBtn || btn === activeBtn);
         if (btn.dataset.rate) {
-          btn.disabled = busy;
-          btn.textContent = s === "playing" && btn === hit ? "… langsam" : "🐢 0.75×";
+          btn.disabled = busy && !isCurrent;
+          btn.textContent = isCurrent ? (s === "paused" ? "▶ Weiter" : "⏸ Pause") : "🐢 0.75×";
+          btn.classList.toggle("playing", isCurrent);
           return;
         }
-        btn.disabled = s === "playing" || (busy && s !== "playing") || (s === "done" && !state.train);
-        btn.textContent = s === "done" ? (state.train ? "↻ Noch einmal" : "✓ Gehört") : s === "playing" ? "… läuft" : Number(btn.dataset.times) === 2 ? "▶ Abspielen (2×)" : "▶ Abspielen (1×)";
+        btn.disabled = (busy && !isCurrent) || (s === "done" && !state.train);
+        btn.textContent = isCurrent ? (s === "paused" ? "▶ Weiter" : "⏸ Pause") : s === "done" ? (state.train ? "↻ Noch einmal" : "✓ Gehört") : Number(btn.dataset.times) === 2 ? "▶ Abspielen (2×)" : "▶ Abspielen (1×)";
         btn.classList.toggle("done", s === "done");
+        btn.classList.toggle("playing", isCurrent);
       });
-      refresh();
+      if (state.plays[key] === "playing") {
+        window.TTS?.pause();
+        state.plays[key] = "paused";
+        if (note) note.textContent = "Pausiert";
+        refresh(hit);
+        return;
+      }
+      if (state.plays[key] === "paused") {
+        window.TTS?.resume();
+        state.plays[key] = "playing";
+        if (note) note.textContent = isSlow ? "Langsam (0.75×) …" : "";
+        refresh(hit);
+        return;
+      }
+      if (state.plays[key] === "done" && !state.train) return;
+      const rate = Number(hit.dataset.rate || 0.9);
+      state.plays[key] = "playing";
+      refresh(hit);
       if (inExam()) saveRun();
-      if (note && isSlow) note.textContent = "Langsam (0.75×) …";
+      if (note) note.textContent = isSlow ? "Langsam (0.75×) …" : "";
       // If playback is stopped or never starts, the text has not really been heard: let the person play it again.
-      const notHeard = message => { delete state.plays[key]; if (note) note.textContent = message; if (inExam()) saveRun(); refresh(); };
+      const notHeard = message => { delete state.plays[key]; if (note) note.textContent = message; if (inExam()) saveRun(); refresh(null); };
       playLines(item.lines, Number(hit.dataset.times), {
         rate,
         onRound: () => { if (note) note.textContent = "Noch einmal …"; },
-        onDone: () => { state.plays[key] = "done"; if (note) note.textContent = ""; if (inExam()) saveRun(); refresh(); },
+        onDone: () => { state.plays[key] = "done"; if (note) note.textContent = ""; if (inExam()) saveRun(); refresh(null); },
         onStop: () => notHeard("Stopped before the end. You can play it again."),
         onFail: () => notHeard("The audio didn't start. Check that the sound is on, then tap again.")
       });

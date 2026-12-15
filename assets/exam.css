@@ -33,6 +33,7 @@
 .ex-mark.ok { color: var(--ok); } .ex-mark.bad { color: var(--bad); }
 .ex-item-audio { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: -2px 0 12px 42px; }
 .ex-play.done { color: var(--ok); border-color: #b9dcc7; background: var(--ok-bg); box-shadow: none; }
+.ex-play.playing, .ex-slow.playing { color: var(--dark); border-color: var(--green); background: var(--soft-green); }
 .ex-play:disabled { cursor: default; opacity: .75; }
 
 .ex-choices { display: grid; gap: 8px; }
