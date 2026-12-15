@@ -19,6 +19,26 @@ window.A1Exam = (() => {
   const LETTERS = ["a", "b", "c"];
   const umlautBar = () => `<div class="umlaut-bar" aria-label="Special characters">${["ä", "ö", "ü", "ß", "Ä", "Ö", "Ü"].map(ch => `<button type="button" data-insert="${ch}">${ch}</button>`).join("")}</div>`;
   const sayBtn = text => canTTS ? `<button class="icon-btn" type="button" data-say="${esc(text)}" aria-label="Listen: ${esc(text)}">🔊</button>` : "";
+  function copyText(text, btn) {
+    const done = () => {
+      if (!btn) return;
+      const orig = btn.textContent;
+      btn.textContent = "✓ Copied!";
+      setTimeout(() => { if (document.body.contains(btn)) btn.textContent = orig; }, 2000);
+    };
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+    } else fallbackCopy(text, done);
+  }
+  function fallbackCopy(text, done) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.cssText = "position:fixed;opacity:0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); } catch { /* ignore */ }
+    ta.remove();
+  }
 
   /* ================================================================ Audio */
   const canTTS = Boolean(window.TTS?.supported);
@@ -123,13 +143,19 @@ window.A1Exam = (() => {
   const blankFields = form => form.fields.filter(f => !f.given);
 
   /* ================================================================ Rendering one Teil */
+  const TRAP_RE = /\b(leider|nicht|sondern|lieber|aber|doch|nur|erst|kein|keine|keinen|keiner|keinem|verspätung|geschlossen|kaputt|außer betrieb|statt|normalerweise|eigentlich|ausverkauft)\b/gi;
+  function highlightTraps(text) {
+    return esc(text).replace(TRAP_RE, match => `<mark class="ex-trap">${match}</mark>`);
+  }
+
   function playButton(key, item, times, state) {
     const status = state.plays[key];
     if (!canTTS) return `<details class="transcript" open><summary>Audio unavailable in this browser. Read the transcript.</summary><div class="reading-text" lang="de">${item.lines.map(([, t]) => esc(t)).join("<br>")}</div></details>`;
     const label = status === "done" ? (state.train ? "↻ Noch einmal" : "✓ Gehört") : status === "playing" ? "… läuft" : times === 2 ? "▶ Abspielen (2×)" : "▶ Abspielen (1×)";
     const busy = Object.values(state.plays).includes("playing");
     const disabled = status === "playing" || (busy && status !== "playing") || (status === "done" && !state.train);
-    return `<button class="button small ex-play ${status === "done" ? "done" : ""}" type="button" data-x-play="${esc(key)}" data-times="${times}" ${disabled ? "disabled" : ""}>${label}</button>`;
+    const slowBtn = state.train ? `<button class="button small ghost ex-slow" type="button" data-x-play="${esc(key)}" data-times="1" data-rate="0.72" ${busy ? "disabled" : ""}>🐢 0.75×</button>` : "";
+    return `<button class="button small ex-play ${status === "done" ? "done" : ""}" type="button" data-x-play="${esc(key)}" data-times="${times}" ${disabled ? "disabled" : ""}>${label}</button>${slowBtn}`;
   }
 
   function choiceRow(key, options, value, state, item) {
@@ -143,7 +169,7 @@ window.A1Exam = (() => {
   const rfOptions = [["Richtig", true], ["Falsch", false]];
 
   function explain(teil, item) {
-    if (teil[0] === "h") return `<details class="transcript"><summary>Transkript</summary><div class="reading-text" lang="de">${item.lines.map(([who, t]) => `${who === "D" ? "" : `<b>${who === "F" ? "Frau" : "Mann"}:</b> `}${esc(t)}`).join("<br>")}</div></details>`;
+    if (teil[0] === "h") return `<details class="transcript"><summary>Transkript</summary><div class="reading-text" lang="de">${item.lines.map(([who, t]) => `${who === "D" ? "" : `<b>${who === "F" ? "Frau" : "Mann"}:</b> `}${highlightTraps(t)}`).join("<br>")}</div><p class="ex-trap-note">Highlighted words often signal a correction or trap.</p></details>`;
     if (item.why) return `<p class="ex-why" lang="de">💡 ${esc(item.why)}</p>`;
     return "";
   }
@@ -221,6 +247,27 @@ window.A1Exam = (() => {
   /* ================================================================ Mock exam run */
   const RUN_KEY = "sprechen-a1-run-v1";
   const HISTORY_KEY = "sprechen-a1-history-v1";
+  const MISTAKES_KEY = "sprechen-a1-mistakes-v1";
+  const loadMistakes = () => store.get(MISTAKES_KEY, []);
+  function updateMistakes(updates) {
+    const map = new Map(loadMistakes().map(m => [m.key, m]));
+    updates.forEach(({ teil, key, ok }) => {
+      if (ok) map.delete(key);
+      else map.set(key, { teil, key });
+    });
+    store.set(MISTAKES_KEY, [...map.values()]);
+  }
+  function findItemByKey(teil, key) {
+    const all = itemsFor(teil, X.sets);
+    if (teil === "l1") {
+      for (const text of all) {
+        const hit = text.items.find(i => i.key === key);
+        if (hit) return { ...hit, text };
+      }
+      return null;
+    }
+    return all.find(i => i.key === key) || null;
+  }
   const STEPS = ["h1", "h2", "h3", "l1", "l2", "l3", "s1", "s2", "p1", "p2", "p3", "bew", "result"];
   const STEP_LABEL = { h1: "Hören 1", h2: "Hören 2", h3: "Hören 3", l1: "Lesen 1", l2: "Lesen 2", l3: "Lesen 3", s1: "Schreiben 1", s2: "Schreiben 2", p1: "Sprechen 1", p2: "Sprechen 2", p3: "Sprechen 3", bew: "Bewertung", result: "Ergebnis" };
   let run = store.get(RUN_KEY, null);
@@ -473,6 +520,7 @@ window.A1Exam = (() => {
     ];
     const weakest = modules.filter(m => s.scaled[m[2]] !== null).sort((a, b) => s.scaled[a[2]] - s.scaled[b[2]])[0];
     const review = [];
+    const mistakeUpdates = [];
     ["h1", "h2", "h3", "l1", "l2", "l3"].forEach(teil => {
       const items = itemsFor(teil, [set]);
       let n = TEILE[teil].start;
@@ -480,7 +528,9 @@ window.A1Exam = (() => {
       lookup.forEach(item => {
         const value = run.answers[item.key];
         const num = n++;
-        if (isRight(teil, item, value)) return;
+        const ok = isRight(teil, item, value);
+        mistakeUpdates.push({ teil, key: item.key, ok });
+        if (ok) return;
         const label = v => v === undefined ? "–" : typeof v === "boolean" ? (v ? "Richtig" : "Falsch") : teil === "l2" ? `${LETTERS[v]}: ${item.ads[v][0]}` : `${LETTERS[v]}) ${item.o[v]}`;
         review.push(`<li><p class="ex-review-head"><span class="ex-tag">${esc(teilName(teil))} · ${num}</span> <span lang="de">${esc(item.q)}</span></p>
           ${item.text ? `<details class="transcript"><summary>Text</summary><div class="reading-text" lang="de">${br(item.text.text)}</div></details>` : ""}
@@ -488,6 +538,11 @@ window.A1Exam = (() => {
           <div class="review-a"><span class="bad">✗ ${esc(label(value))}</span><span class="good">✔ ${esc(label(item.a))}</span></div>${explain(teil, item)}</li>`);
       });
     });
+    if (!run.mistakesSynced) {
+      updateMistakes(mistakeUpdates);
+      run.mistakesSynced = true;
+      saveRun();
+    }
     const form = itemsFor("s1", [set])[0];
     blankFields(form).forEach(field => {
       const value = run.answers[`${form.key}-${form.fields.indexOf(field)}`] || "";
@@ -511,7 +566,7 @@ window.A1Exam = (() => {
         <p class="subtle">Each module has 15 raw points, converted to 25. Schreiben Teil 2 and Sprechen are your own estimates. In the real exam, trained examiners score them.</p>
         ${tips.length ? `<h3 class="section-title">Focus next: ${esc(weakest[1])}</h3><div class="ex-pitfalls">${tips.map(pitfallCard).join("")}</div>` : ""}
         ${review.length ? `<h3 class="section-title">Review your mistakes (${review.length})</h3><ul class="review-list">${review.join("")}</ul>` : `<p class="feedback ok">No mistakes in Hören, Lesen or the form. 🎉</p>`}
-        <div class="action-row"><a class="button primary" href="#/test/pruefung" data-x-finish>Done</a><a class="button" href="#/test/training">Train single parts</a><a class="button" href="#/test/a1">Exam guide</a></div>
+        <div class="action-row"><a class="button primary" href="#/test/pruefung" data-x-finish>Done</a><button class="button" type="button" data-x-copy="exam">📋 Copy class summary</button>${loadMistakes().length ? `<a class="button" href="#/test/fehler">Practice my mistakes (${loadMistakes().length})</a>` : ""}<a class="button" href="#/test/training">Train single parts</a><a class="button" href="#/test/a1">Exam guide</a></div>
       </section>`;
   }
 
@@ -523,6 +578,7 @@ window.A1Exam = (() => {
       <header class="view-head"><a class="back-link" href="#/test">← Test</a><p class="eyebrow">Goethe-Zertifikat A1 · Start Deutsch 1</p><h1>A1 mock exam</h1>
         <p class="lead">A complete practice exam built like the real one: Hören (15 items), Lesen (15), Schreiben (form + short message) and Sprechen (3 parts). It takes about 90 minutes. You can pause and come back. Your answers are saved on this device.</p></header>
       ${run ? `<div class="ex-resume"><div><b>Unfinished: ${esc(setById(run.set).title)}</b><span class="subtle">${STEPS[run.step] === "result" ? "Finished. Your result is ready." : `Stopped at ${esc(STEP_LABEL[STEPS[run.step]])}`}</span></div><button class="button primary" type="button" data-x-resume>Continue</button><button class="button ghost" type="button" data-x-discard>Discard</button></div>` : ""}
+      <div class="ex-mini-banner"><div><b>⚡ 15-Minute Mini-Prüfung</b><span class="subtle">Short on time in class? Do a fresh 4-skill rehearsal (3 Hören, 3 Lesen, 1 Form, 2 Speaking cards) with a projected /100 score.</span></div><a class="button primary" href="#/test/mini">Start Mini-Prüfung →</a></div>
       <div class="ex-set-grid">${X.sets.map(set => `
         <article class="ex-set">
           <h2>${esc(set.title)}</h2>
@@ -573,15 +629,213 @@ window.A1Exam = (() => {
   }
   function renderTrainingHome() {
     const card = (teil, icon, what) => `<button class="feature-card" type="button" data-x-train="${teil}"><span class="feature-icon">${icon}</span><b>${esc(teilName(teil))}</b><span>${what}</span></button>`;
+    const mCount = loadMistakes().length;
     view().innerHTML = `
-      <header class="view-head"><a class="back-link" href="#/test">← Test</a><p class="eyebrow">A1 exam · Part by part</p><h1>Train single parts</h1><p class="lead">Practise one exam part at a time with instant feedback, transcripts and explanations. Items are mixed from both mock exams.</p></header>
+      <header class="view-head"><a class="back-link" href="#/test">← Test</a><p class="eyebrow">A1 exam · Part by part</p><h1>Train single parts</h1><p class="lead">Practise one exam part at a time with instant feedback, transcripts, slow replay and explanations. Items are mixed from all ${X.sets.length} mock exams.</p></header>
+      ${mCount ? `<div class="ex-mistakes-banner"><div><b>Practice your mistakes (${mCount})</b><span class="subtle">Missed Hören and Lesen items are saved here until you answer them right.</span></div><a class="button primary" href="#/test/fehler">Retry mistakes →</a></div>` : ""}
       <h2 class="section-title">🎧 Hören</h2>
       <div class="feature-grid three">${card("h1", "💬", "6 short dialogues, a/b/c, heard twice. Watch for options that are mentioned but wrong.")}${card("h2", "📢", "4 announcements, true/false, heard <b>once</b>.")}${card("h3", "📞", "5 phone messages, a/b/c, heard twice. Times, numbers and places.")}</div>
       <h2 class="section-title">📖 Lesen</h2>
       <div class="feature-grid three">${card("l1", "✉️", "2 short emails or letters, 5 true/false statements.")}${card("l2", "🌐", "5 situations: choose the website or ad that fits, a or b.")}${card("l3", "🪧", "5 signs and notices, true/false.")}</div>
       <h2 class="section-title">✍️ Schreiben and 🗣️ Sprechen</h2>
-      <div class="feature-grid three">${card("s1", "📋", "Fill in a form with five details from a short text.")}<a class="feature-card" href="#/test/schreiben"><span class="feature-icon">✉️</span><b>Schreiben Teil 2</b><span>Write a short message and score it with the official rubric.</span></a><a class="feature-card" href="#/test/sprechen"><span class="feature-icon">🗣️</span><b>Sprechen Teil 1–3</b><span>Introduce yourself, topic cards, picture cards, partner questions.</span></a></div>
+      <div class="feature-grid three">${card("s1", "📋", "Fill in a form with five details from a short text.")}<a class="feature-card" href="#/test/schreiben"><span class="feature-icon">✉️</span><b>Schreiben Teil 2</b><span>Write a short message and score it with the official rubric.</span></a><a class="feature-card" href="#/test/sprechen"><span class="feature-icon">🗣️</span><b>Sprechen Teil 1–3</b><span>Introduce yourself, topic cards, picture cards, plus Live Examiner Mode.</span></a></div>
       <div class="action-row"><a class="button" href="#/test/zahlen">🔢 Numbers &amp; spelling trainer</a><a class="button" href="#/test/a1">📘 Exam guide</a></div>`;
+  }
+
+  /* ================================================================ Mistakes bank (#/test/fehler) */
+  let mistakeRun = null;
+  function startMistakes() {
+    const saved = loadMistakes();
+    const items = saved.map(({ teil, key }) => {
+      const item = findItemByKey(teil, key);
+      return item ? { ...item, teil } : null;
+    }).filter(Boolean);
+    mistakeRun = { items, answers: {}, plays: {}, checked: false, train: true, mistakes: true };
+  }
+  function renderMistakes() {
+    if (!mistakeRun) startMistakes();
+    Object.keys(mistakeRun.plays).forEach(k => { if (mistakeRun.plays[k] === "playing") delete mistakeRun.plays[k]; });
+    if (!mistakeRun.items.length) {
+      view().innerHTML = `
+        <section class="ex-shell">
+          <header class="ex-teil-head"><a class="back-link" href="#/test/training">← Training</a><p class="eyebrow">Mistake bank</p><h1>Practice your mistakes</h1></header>
+          <div class="empty-state"><div class="empty-icon">🎉</div><h2>No saved mistakes!</h2><p class="subtle">When you miss a Hören or Lesen item in a mock exam or single-part training, it shows up here so you can retry it.</p><div class="action-row"><a class="button primary" href="#/test/training">Train single parts</a><a class="button" href="#/test/pruefung">Take a mock exam</a></div></div>
+        </section>`;
+      return;
+    }
+    const right = mistakeRun.checked ? mistakeRun.items.filter(item => isRight(item.teil, item, mistakeRun.answers[item.key])).length : 0;
+    const body = mistakeRun.items.map((item, idx) => {
+      const teil = item.teil;
+      const mark = mistakeRun.checked ? `<span class="ex-mark ${isRight(teil, item, mistakeRun.answers[item.key]) ? "ok" : "bad"}">${isRight(teil, item, mistakeRun.answers[item.key]) ? "✓" : "✗"}</span>` : "";
+      const tag = `<span class="ex-tag">${esc(teilName(teil))}</span>`;
+      if (teil[0] === "h") {
+        const times = teil === "h2" ? 1 : 2;
+        return `<article class="ex-item" id="item-${esc(item.key)}">
+          <div class="ex-item-head"><span class="ex-num">${idx + 1}</span><div>${tag}<p class="ex-q" lang="de">${esc(item.q)}</p></div>${mark}</div>
+          <div class="ex-item-audio">${playButton(item.key, item, times, mistakeRun)}<span class="subtle" data-play-note="${esc(item.key)}"></span></div>
+          ${choiceRow(item.key, teil === "h2" ? rfOptions : item.o.map((o, i) => [o, i]), mistakeRun.answers[item.key], mistakeRun, item)}
+          ${mistakeRun.checked ? explain(teil, item) : ""}
+        </article>`;
+      }
+      if (teil === "l1") {
+        return `<article class="ex-item">
+          <div class="ex-item-head"><span class="ex-num">${idx + 1}</span><div>${tag}<p class="ex-q" lang="de">${esc(item.q)}</p></div>${mark}</div>
+          <div class="ex-letter-text" lang="de" style="margin-bottom:12px"><p class="reading-title">${esc(item.text.title)}</p>${br(item.text.text)}</div>
+          ${choiceRow(item.key, rfOptions, mistakeRun.answers[item.key], mistakeRun, item)}
+        </article>`;
+      }
+      if (teil === "l2") {
+        return `<article class="ex-item">
+          <div class="ex-item-head"><span class="ex-num">${idx + 1}</span><div>${tag}<p class="ex-q" lang="de">${esc(item.q)}</p></div>${mark}</div>
+          <div class="ex-ads" role="radiogroup">${item.ads.map(([name, text], i) => {
+            const chosen = mistakeRun.answers[item.key] === i;
+            const cls = mistakeRun.checked ? (i === item.a ? "right" : chosen ? "wrong" : "") : "";
+            return `<button class="ex-ad ${chosen ? "chosen" : ""} ${cls}" type="button" role="radio" aria-checked="${chosen}" data-x-answer="${esc(item.key)}" data-val="${i}" ${mistakeRun.checked ? "disabled" : ""} lang="de"><span class="ex-letter">${LETTERS[i]}</span><b>${esc(name)}</b><span>${br(text)}</span></button>`;
+          }).join("")}</div>
+          ${mistakeRun.checked ? explain(teil, item) : ""}
+        </article>`;
+      }
+      return `<article class="ex-item">
+        <div class="ex-item-head"><span class="ex-num">${idx + 1}</span><div>${tag}<p class="ex-place" lang="de">${esc(item.place)}</p></div>${mark}</div>
+        <div class="ex-sign" lang="de">${br(item.sign)}</div>
+        <p class="ex-q" lang="de">${esc(item.q)}</p>
+        ${choiceRow(item.key, rfOptions, mistakeRun.answers[item.key], mistakeRun, item)}
+        ${mistakeRun.checked ? explain(teil, item) : ""}
+      </article>`;
+    }).join("");
+    const leftCount = loadMistakes().length;
+    view().innerHTML = `
+      <section class="ex-shell">
+        <header class="ex-teil-head"><a class="back-link" href="#/test/training">← Training</a><p class="eyebrow">Mistake bank</p><h1>Practice your mistakes (${mistakeRun.items.length})</h1>
+          <p class="subtle">Every item you answer correctly is automatically removed from your mistakes list.</p></header>
+        ${mistakeRun.checked ? `<div class="feedback ${right === mistakeRun.items.length ? "ok" : "bad"}"><b>${right} of ${mistakeRun.items.length} fixed</b>${leftCount ? ` — ${leftCount} still to practise.` : " — your mistakes list is clear! 🎉"}</div>` : ""}
+        <div class="ex-body">${body}</div>
+        <div class="ex-nav"><a class="button" href="#/test/training">All parts</a><span></span>${mistakeRun.checked ? (leftCount ? `<button class="button primary" type="button" data-x-mistakes-reload>Retry remaining (${leftCount}) →</button>` : `<a class="button primary" href="#/test/training">Done →</a>`) : `<button class="button primary" type="button" data-x-mistakes-check>Check answers</button>`}</div>
+      </section>`;
+  }
+
+  /* ================================================================ 15-minute Mini-Prüfung (#/test/mini) */
+  let mini = null;
+  function startMini() {
+    const h = ["h1", "h2", "h3"].map(teil => ({ ...pick(itemsFor(teil, X.sets)), teil }));
+    const l1Text = pick(itemsFor("l1", X.sets));
+    const l1Item = { ...pick(l1Text.items), text: l1Text, teil: "l1" };
+    const l2Item = { ...pick(itemsFor("l2", X.sets)), teil: "l2" };
+    const l3Item = { ...pick(itemsFor("l3", X.sets)), teil: "l3" };
+    const form = pick([...itemsFor("s1", X.sets), ...extraForms()]);
+    mini = {
+      h, l: [l1Item, l2Item, l3Item], form,
+      sp2: pick(topicDeck()), sp2Open: false,
+      sp3: pick(pictureDeck()), sp3Open: false,
+      speak: { t2: null, t3: null },
+      answers: {}, plays: {}, checked: false, train: true,
+      deadline: Date.now() + 15 * 60e3
+    };
+  }
+  function miniScores(m) {
+    const hRight = m.h.filter(i => isRight(i.teil, i, m.answers[i.key])).length;
+    const lRight = m.l.filter(i => isRight(i.teil, i, m.answers[i.key])).length;
+    const fBlanks = blankFields(m.form);
+    const fRight = fBlanks.filter(f => formFieldRight(f, m.answers[`${m.form.key}-${m.form.fields.indexOf(f)}`])).length;
+    const spDone = m.speak.t2 !== null && m.speak.t3 !== null;
+    const spRaw = spDone ? m.speak.t2 + m.speak.t3 : null;
+    const hPts = hRight / 3 * 25;
+    const lPts = lRight / 3 * 25;
+    const sPts = fRight / fBlanks.length * 25;
+    const pPts = spDone ? spRaw / 6 * 25 : null;
+    const written = Math.round(hPts + lPts + sPts);
+    const total = spDone ? Math.round(hPts + lPts + sPts + pPts) : null;
+    return { hRight, lRight, fRight, fTotal: fBlanks.length, spDone, spRaw, hPts, lPts, sPts, pPts, written, total };
+  }
+  function renderMini() {
+    if (!mini) startMini();
+    Object.keys(mini.plays).forEach(k => { if (mini.plays[k] === "playing") delete mini.plays[k]; });
+    const sc = miniScores(mini);
+    const markFor = (teil, item) => mini.checked ? `<span class="ex-mark ${isRight(teil, item, mini.answers[item.key]) ? "ok" : "bad"}">${isRight(teil, item, mini.answers[item.key]) ? "✓" : "✗"}</span>` : "";
+    const hHTML = mini.h.map((item, idx) => `
+      <article class="ex-item" id="item-${esc(item.key)}">
+        <div class="ex-item-head"><span class="ex-num">${idx + 1}</span><div><span class="ex-tag">${esc(teilName(item.teil))}</span><p class="ex-q" lang="de">${esc(item.q)}</p></div>${markFor(item.teil, item)}</div>
+        <div class="ex-item-audio">${playButton(item.key, item, item.teil === "h2" ? 1 : 2, mini)}<span class="subtle" data-play-note="${esc(item.key)}"></span></div>
+        ${choiceRow(item.key, item.teil === "h2" ? rfOptions : item.o.map((o, i) => [o, i]), mini.answers[item.key], mini, item)}
+        ${mini.checked ? explain(item.teil, item) : ""}
+      </article>`).join("");
+    const lHTML = mini.l.map((item, idx) => {
+      const m = markFor(item.teil, item);
+      const tag = `<span class="ex-tag">${esc(teilName(item.teil))}</span>`;
+      if (item.teil === "l1") return `<article class="ex-item">
+        <div class="ex-item-head"><span class="ex-num">${idx + 1}</span><div>${tag}<p class="ex-q" lang="de">${esc(item.q)}</p></div>${m}</div>
+        <div class="ex-letter-text" lang="de" style="margin-bottom:12px"><p class="reading-title">${esc(item.text.title)}</p>${br(item.text.text)}</div>
+        ${choiceRow(item.key, rfOptions, mini.answers[item.key], mini, item)}</article>`;
+      if (item.teil === "l2") return `<article class="ex-item">
+        <div class="ex-item-head"><span class="ex-num">${idx + 1}</span><div>${tag}<p class="ex-q" lang="de">${esc(item.q)}</p></div>${m}</div>
+        <div class="ex-ads" role="radiogroup">${item.ads.map(([name, text], i) => {
+          const chosen = mini.answers[item.key] === i;
+          const cls = mini.checked ? (i === item.a ? "right" : chosen ? "wrong" : "") : "";
+          return `<button class="ex-ad ${chosen ? "chosen" : ""} ${cls}" type="button" role="radio" aria-checked="${chosen}" data-x-answer="${esc(item.key)}" data-val="${i}" ${mini.checked ? "disabled" : ""} lang="de"><span class="ex-letter">${LETTERS[i]}</span><b>${esc(name)}</b><span>${br(text)}</span></button>`;
+        }).join("")}</div>${mini.checked ? explain(item.teil, item) : ""}</article>`;
+      return `<article class="ex-item">
+        <div class="ex-item-head"><span class="ex-num">${idx + 1}</span><div>${tag}<p class="ex-place" lang="de">${esc(item.place)}</p></div>${m}</div>
+        <div class="ex-sign" lang="de">${br(item.sign)}</div>
+        <p class="ex-q" lang="de">${esc(item.q)}</p>
+        ${choiceRow(item.key, rfOptions, mini.answers[item.key], mini, item)}
+        ${mini.checked ? explain(item.teil, item) : ""}</article>`;
+    }).join("");
+    const resultBanner = mini.checked ? `
+      <div class="result-hero ${(sc.total ?? sc.written) >= (sc.total !== null ? 60 : 45) ? "pass" : "fail"}">
+        <div class="ring" style="--p:${sc.total ?? Math.round(sc.written / 75 * 100)}"><span>${sc.total ?? sc.written}</span></div>
+        <div>
+          <p class="eyebrow">15-Minute Mini-Prüfung · Projected score</p>
+          <h2>${sc.total !== null ? `${sc.total} / 100 (${grade(sc.total)})` : `Written: ${sc.written} / 75`}</h2>
+          <p>Hören ${sc.hRight}/3 (${fmt(sc.hPts)}/25) · Lesen ${sc.lRight}/3 (${fmt(sc.lPts)}/25) · Form ${sc.fRight}/${sc.fTotal} (${fmt(sc.sPts)}/25)${sc.spDone ? ` · Sprechen ${fmt(sc.spRaw)}/6 (${fmt(sc.pPts)}/25)` : ""}</p>
+        </div>
+      </div>
+      <div class="action-row" style="margin:14px 0 22px">
+        <button class="button primary" type="button" data-x-mini-new>🎲 New Mini-Prüfung</button>
+        <button class="button" type="button" data-x-copy="mini">📋 Copy class summary</button>
+        ${loadMistakes().length ? `<a class="button" href="#/test/fehler">Practice my mistakes (${loadMistakes().length})</a>` : ""}
+      </div>` : "";
+    view().innerHTML = `
+      <section class="ex-shell">
+        <div class="ex-bar">
+          <a class="button small ghost" href="#/test/pruefung">← Mock exams</a>
+          <span class="ex-bar-title"><b>⚡ 15-Minute Mini-Prüfung</b></span>
+          ${mini.checked ? `<span class="ex-timer muted">Finished</span>` : `<span class="ex-timer" data-deadline="${mini.deadline}" role="timer"></span>`}
+        </div>
+        <header class="ex-teil-head"><p class="eyebrow">Express 4-skill rehearsal</p><h1>Mini-Prüfung</h1>
+          <p class="subtle">A compact slice of all four modules for class: 3 Hören, 3 Lesen, 1 Form, and 2 live Speaking cards.</p></header>
+        ${resultBanner}
+        <h2 class="section-title">1 · 🎧 Hören (3 items)</h2>
+        <div class="ex-body">${hHTML}</div>
+        <h2 class="section-title">2 · 📖 Lesen (3 items)</h2>
+        <div class="ex-body">${lHTML}</div>
+        <h2 class="section-title">3 · ✍️ Schreiben · Formular</h2>
+        <div class="ex-body">${formHTML(mini.form, mini)}</div>
+        <h2 class="section-title">4 · 🗣️ Sprechen (live in class)</h2>
+        <div class="ex-speak">
+          <div class="ex-card-row">
+            <div class="ex-card" lang="de"><small>Sprechen Teil 2</small><span class="ex-card-topic">${esc(mini.sp2.thema)}</span><b>${esc(mini.sp2.word)}</b></div>
+            <div>
+              <p><b>Ask a question &amp; answer a follow-up</b> (3 pts).</p>
+              <button class="button small" type="button" data-x-mini-reveal="sp2">${mini.sp2Open ? "Hide model" : "Show model"}</button>
+              ${mini.sp2Open ? `<div class="model-answer"><p lang="de"><b>${esc(mini.sp2.q)}</b> ${sayBtn(mini.sp2.q)}</p><p lang="de">↳ ${esc(mini.sp2.a)}</p></div>` : ""}
+            </div>
+          </div>
+          ${scorePick("mini.t2", 3, mini.speak.t2, ["Clear Q & A", "Partly clear", "Not done"])}
+          <div class="ex-live-card-block">
+            <div class="ex-card-row">
+              <div class="ex-card picture"><small>Sprechen Teil 3</small><span class="ex-emoji" role="img" aria-label="Picture card">${mini.sp3.emoji}</span>${mini.sp3Open ? `<b lang="de">${esc(mini.sp3.word)}</b>` : ""}</div>
+              <div>
+                <p><b>Make a polite request &amp; react</b> (3 pts).</p>
+                <button class="button small" type="button" data-x-mini-reveal="sp3">${mini.sp3Open ? "Hide word & model" : "Reveal word & model"}</button>
+                ${mini.sp3Open ? `<div class="model-answer"><p lang="de"><b>${esc(mini.sp3.request)}</b> ${sayBtn(mini.sp3.request)}</p><p lang="de">↳ ${esc(mini.sp3.reaction)}</p></div>` : ""}
+              </div>
+            </div>
+            ${scorePick("mini.t3", 3, mini.speak.t3, ["Clear request & reaction", "Partly clear", "Not done"])}
+          </div>
+        </div>
+        <div class="ex-nav"><a class="button" href="#/test">Back to Test</a><span></span>${mini.checked ? `<button class="button primary" type="button" data-x-mini-new>🎲 New Mini-Prüfung</button>` : `<button class="button primary" type="button" data-x-mini-check>Finish &amp; score →</button>`}</div>
+      </section>`;
+    if (!mini.checked) startTicker();
   }
 
   /* ================================================================ Numbers & spelling trainer */
@@ -637,6 +891,10 @@ window.A1Exam = (() => {
     else if (tab === "buchstabieren") {
       const word = pick(X.spellWords);
       numState.task = { word, say: spellOut(word), answer: word, hint: "Type the word you hear spelled." };
+    } else if (tab === "schilder") {
+      const [de, en, example] = pick(X.signVocab);
+      const distractors = shuffle(X.signVocab.filter(v => v[1] !== en)).slice(0, 2).map(v => v[1]);
+      numState.task = { de, en, example, say: de, options: shuffle([en, ...distractors]), chosen: null };
     }
     numState.result = null; numState.value = "";
   }
@@ -662,13 +920,29 @@ window.A1Exam = (() => {
     const tab = numState.tab;
     if (tab !== "alphabet" && !numState.task) newNumberTask();
     const t = numState.task;
-    const tabs = [["zahlen", "🔢 Numbers"], ["uhrzeit", "🕐 Times"], ["buchstabieren", "🔤 Spelling"], ["alphabet", "🅰️ Alphabet"]];
+    const tabs = [["zahlen", "🔢 Numbers"], ["uhrzeit", "🕐 Times"], ["buchstabieren", "🔤 Spelling"], ["alphabet", "🅰️ Alphabet"], ["schilder", "🪧 Signs & notices"]];
     let body;
     if (tab === "alphabet") {
       body = `<p class="subtle">Tap a letter to hear its German name. The tricky ones are highlighted. In Sprechen Teil 1 the examiner asks you to spell your name or your town, so learn these.</p>
         <div class="ex-alphabet">${Object.entries(X.letterNames).map(([ch, name]) => `<button type="button" class="ex-abc ${"eijvwyzqäöüß".includes(ch) ? "tricky" : ""}" data-say="${esc(name)}"><b>${ch.toUpperCase()}</b><span lang="de">${esc(name)}</span></button>`).join("")}</div>
         <div class="ex-speak"><h3>Spell it yourself</h3><p>Spell these out loud, then tap to hear the model.</p><div class="word-bank">${shuffle(X.spellWords).slice(0, 6).map(w => `<button type="button" class="bank-word" data-say="${esc(spellOut(w))}" lang="de">${esc(w)} 🔊</button>`).join("")}</div>
         <p class="subtle">Useful: <i lang="de">„Müller mit ü“, „Weiß mit Eszett“, „doppel-l“</i>. Spell your own name and street until it’s automatic.</p></div>`;
+    } else if (tab === "schilder") {
+      body = `
+        <div class="ex-sign-drill">
+          <div class="ex-sign small" lang="de" style="margin:0 0 12px;font-size:22px;padding:18px">${esc(t.de)} ${sayBtn(t.de)}</div>
+          <p class="subtle">What does this exam sign or announcement word mean?</p>
+          <div class="ex-choices">${t.options.map((opt, i) => {
+            const picked = t.chosen === opt;
+            const cls = numState.result !== null ? (opt === t.en ? "right" : picked ? "wrong" : "") : "";
+            return `<button class="ex-choice ${cls}" type="button" data-x-sign-pick="${esc(opt)}" ${numState.result !== null ? "disabled" : ""}><span class="ex-letter">${LETTERS[i]}</span><span>${esc(opt)}</span></button>`;
+          }).join("")}</div>
+          ${numState.result !== null ? `<div class="feedback ${numState.result ? "ok" : "bad"}" style="margin-top:12px"><b>${numState.result ? "✓ Richtig!" : `✗ ${esc(t.en)}`}</b><p lang="de">${esc(t.example)} ${sayBtn(t.example)}</p></div><div class="action-row"><button class="button primary" type="button" data-x-num-next>Next →</button></div>` : ""}
+          ${numState.streak > 1 ? `<p class="ex-streak">🔥 ${numState.streak} in a row</p>` : ""}
+        </div>
+        <details class="help-box" style="margin-top:16px"><summary>All ${X.signVocab.length} exam sign &amp; announcement words</summary>
+          <div class="ex-sign-ref">${X.signVocab.map(([de, en, ex]) => `<div><b lang="de">${esc(de)}</b> ${sayBtn(de)} <span>${esc(en)}</span><small lang="de">${esc(ex)}</small></div>`).join("")}</div>
+        </details>`;
     } else {
       body = `
         <div class="ex-drill">
@@ -686,14 +960,45 @@ window.A1Exam = (() => {
     view().innerHTML = `
       <header class="view-head"><a class="back-link" href="#/test">← Test</a><p class="eyebrow">A1 exam · Hören &amp; Sprechen Teil 1</p><h1>Numbers &amp; spelling</h1><p class="lead">Numbers, times and spelled names come up in every part of the A1 exam, and they’re easy to mix up: <i lang="de">vierundfünfzig</i> is 54 and <i lang="de">halb acht</i> is 7:30. A few minutes a day helps.</p></header>
       <div class="tabs">${tabs.map(([k, label]) => `<button class="tab ${k === tab ? "active" : ""}" type="button" data-x-num-tab="${k}">${label}</button>`).join("")}</div>
-      <section class="exercise">${canTTS ? body : `<p class="feedback bad">This browser can’t play German speech, so the listening drills don’t work here. Try Chrome, Edge or Safari.</p>`}</section>`;
-    if (tab !== "alphabet" && numState.result === null) byId("exNumInput")?.focus({ preventScroll: true });
+      <section class="exercise">${canTTS || tab === "schilder" ? body : `<p class="feedback bad">This browser can’t play German speech, so the listening drills don’t work here. Try Chrome, Edge or Safari.</p>`}</section>`;
+    if (tab !== "alphabet" && tab !== "schilder" && numState.result === null) byId("exNumInput")?.focus({ preventScroll: true });
     if (tab !== "alphabet" && numState.result !== null) view().querySelector("[data-x-num-next]")?.focus({ preventScroll: true });
   }
   const byId = id => document.getElementById(id);
 
-  /* ================================================================ Speaking trainer (all parts, practice mode) */
+  /* ================================================================ Speaking trainer (all parts + Live Examiner Mode) */
   let sp = { teil: 1, mode: "ask", i: 0, shown: false, hint: false, order: [], q: 0 };
+  let live = null;
+  const allTopics = () => {
+    const byName = new Map();
+    X.sets.forEach(set => set.sprechen.teil2.forEach(t => {
+      if (!byName.has(t.thema)) byName.set(t.thema, []);
+      t.cards.forEach(([word, q, a]) => byName.get(t.thema).push({ thema: t.thema, word, q, a }));
+    }));
+    (P.sprechen?.teil2.cards || []).forEach(([thema, word, q, a]) => {
+      if (!byName.has(thema)) byName.set(thema, []);
+      byName.get(thema).push({ thema, word, q, a });
+    });
+    return [...byName.entries()].map(([thema, cards]) => ({ thema, cards }));
+  };
+  function drawLiveExam() {
+    const topics = shuffle(allTopics()).slice(0, 2);
+    const pics = shuffle(pictureDeck()).slice(0, 2);
+    live = {
+      spell: pick(X.teil1.spell),
+      number: pick(X.teil1.number),
+      t2: topics.map(t => ({ thema: t.thema, card: pick(t.cards), open: false })),
+      t3: pics.map(card => ({ card, open: false })),
+      scores: { t1: [null, null, null], t2: [null, null, null, null], t3: [null, null, null, null] }
+    };
+  }
+  function liveTotals() {
+    const all = [...live.scores.t1, ...live.scores.t2, ...live.scores.t3];
+    const scored = all.filter(v => v !== null).length;
+    const raw = all.reduce((s, v) => s + (v || 0), 0);
+    const scaled = raw * 25 / 15;
+    return { scored, totalTasks: all.length, raw, scaled };
+  }
   const topicDeck = () => {
     const fromSets = X.sets.flatMap(set => set.sprechen.teil2.flatMap(topic => topic.cards.map(([word, q, a]) => ({ thema: topic.thema, word, q, a }))));
     const fromPractice = (P.sprechen?.teil2.cards || []).map(([thema, word, q, a]) => ({ thema, word, q, a }));
@@ -747,11 +1052,84 @@ window.A1Exam = (() => {
       }
       body += `<div class="action-row"><button class="button primary" type="button" data-x-sp-show>${sp.shown ? "Hide model" : "Show model"}</button><button class="button" type="button" data-x-sp-next>Next card →</button></div>`;
     }
-    const titles = ["Teil 1 · Sich vorstellen", "Teil 2 · Fragen stellen und antworten", "Teil 3 · Bitten formulieren und reagieren"];
-    const scoring = ["1 point each for introducing yourself, spelling and the number. 3 in total.", "2 topics. Per topic: 2 points for your question and 1 point for your answer. 6 in total.", "2 rounds. Per round: 2 points for your request and 1 point for your reaction. 6 in total."];
+    if (sp.teil === 4) {
+      if (!live) drawLiveExam();
+      const tot = liveTotals();
+      const pctBar = Math.min(100, Math.round(tot.raw / 15 * 100));
+      body = `
+        <div class="ex-live-bar">
+          <div class="ex-live-score">
+            <span class="eyebrow">Live Examiner Score</span>
+            <b>${fmt(tot.raw)} / 15 <small>→ ${fmt(tot.scaled)} / 25 pts</small></b>
+            <div class="meter"><span style="width:${pctBar}%"></span></div>
+            <span class="subtle">${tot.scored} of ${tot.totalTasks} parts scored</span>
+          </div>
+          <div class="action-row">
+            <button class="button primary" type="button" data-x-live-new>🎲 New draw</button>
+            <button class="button" type="button" data-x-copy="live">📋 Copy summary</button>
+            <button class="button ghost" type="button" data-x-live-reset>Reset scores</button>
+          </div>
+        </div>
+        <div class="ex-speak">
+          <h3 style="margin-top:0">Teil 1 · Sich vorstellen (3 pts)</h3>
+          <div class="word-bank">${T1.keywords.map(k => `<span class="bank-word static" lang="de">${esc(k)}</span>`).join("")}</div>
+          <div class="ex-speak-tools"><button class="button small" type="button" data-x-timer>⏱ Start timer</button><span class="ex-timer" data-x-timer-out></span></div>
+          <p class="subtle">1. Vorstellung</p>
+          ${scorePick("live.t1.0", 1, live.scores.t1[0], ["Clear sentences", "Incomplete / hesitant", "Not done"])}
+          <div class="ex-examiner"><span class="ex-avatar">🔤</span><p lang="de">„${esc(live.spell)}“</p></div>
+          ${scorePick("live.t1.1", 1, live.scores.t1[1], ["Spelled in German", "Some English letters", "Not done"])}
+          <div class="ex-examiner"><span class="ex-avatar">🔢</span><p lang="de">„${esc(live.number)}“</p></div>
+          ${scorePick("live.t1.2", 1, live.scores.t1[2], ["Clear number", "Hesitant / digits wrong", "Not done"])}
+        </div>
+        <div class="ex-speak">
+          <h3 style="margin-top:0">Teil 2 · Wortkarten (6 pts)</h3>
+          ${live.t2.map((slot, idx) => `
+            <div class="ex-live-card-block">
+              <div class="ex-card-row">
+                <div class="ex-card" lang="de"><small>Teil 2 · Thema ${idx + 1}</small><span class="ex-card-topic">${esc(slot.thema)}</span><b>${esc(slot.card.word)}</b></div>
+                <div>
+                  <p><b>Student asks a question (2 pts)</b>, then <b>answers your follow-up (1 pt)</b>.</p>
+                  <div class="action-row">
+                    <button class="button small" type="button" data-x-live-reveal="t2.${idx}">${slot.open ? "Hide model" : "Show model"}</button>
+                    <button class="button small ghost" type="button" data-x-live-swap="t2.${idx}">↻ Swap card</button>
+                  </div>
+                  ${slot.open ? `<div class="model-answer"><p lang="de"><b>${esc(slot.card.q)}</b> ${sayBtn(slot.card.q)}</p><p lang="de">↳ ${esc(slot.card.a)}</p></div>` : ""}
+                </div>
+              </div>
+              <p class="subtle">Question (2 pts)</p>
+              ${scorePick(`live.t2.${idx * 2}`, 2, live.scores.t2[idx * 2], SCORE_Q)}
+              <p class="subtle">Answer (1 pt)</p>
+              ${scorePick(`live.t2.${idx * 2 + 1}`, 1, live.scores.t2[idx * 2 + 1], ["Full sentence", "Short / partly wrong", "No answer"])}
+            </div>`).join("")}
+        </div>
+        <div class="ex-speak">
+          <h3 style="margin-top:0">Teil 3 · Bildkarten (6 pts)</h3>
+          <p class="subtle">Picture only — just like the real Goethe exam table. Tap “Reveal word &amp; model” only if needed.</p>
+          ${live.t3.map((slot, idx) => `
+            <div class="ex-live-card-block">
+              <div class="ex-card-row">
+                <div class="ex-card picture"><small>Teil 3 · Karte ${idx + 1}</small><span class="ex-emoji" role="img" aria-label="Picture card">${slot.card.emoji}</span>${slot.open ? `<b lang="de">${esc(slot.card.word)}</b>` : ""}</div>
+                <div>
+                  <p><b>Student makes a polite request (2 pts)</b>, then <b>reacts to your request (1 pt)</b>.</p>
+                  <div class="action-row">
+                    <button class="button small" type="button" data-x-live-reveal="t3.${idx}">${slot.open ? "Hide word & model" : "Reveal word & model"}</button>
+                    <button class="button small ghost" type="button" data-x-live-swap="t3.${idx}">↻ Swap card</button>
+                  </div>
+                  ${slot.open ? `<div class="model-answer"><p lang="de"><b>${esc(slot.card.request)}</b> ${sayBtn(slot.card.request)}</p><p lang="de">↳ ${esc(slot.card.reaction)}</p></div>` : ""}
+                </div>
+              </div>
+              <p class="subtle">Request (2 pts)</p>
+              ${scorePick(`live.t3.${idx * 2}`, 2, live.scores.t3[idx * 2], ["Clear polite request", "Question only / unclear", "Not done"])}
+              <p class="subtle">Reaction (1 pt)</p>
+              ${scorePick(`live.t3.${idx * 2 + 1}`, 1, live.scores.t3[idx * 2 + 1], ["Fitting reaction", "Partly fitting", "No reaction"])}
+            </div>`).join("")}
+        </div>`;
+    }
+    const titles = ["Teil 1 · Sich vorstellen", "Teil 2 · Fragen stellen und antworten", "Teil 3 · Bitten formulieren und reagieren", "Prüfer-Modus · Live Speaking Exam"];
+    const scoring = ["1 point each for introducing yourself, spelling and the number. 3 in total.", "2 topics. Per topic: 2 points for your question and 1 point for your answer. 6 in total.", "2 rounds. Per round: 2 points for your request and 1 point for your reaction. 6 in total.", "Run a full live speaking exam together in class: draw random cards and tap points to see the scaled score out of 25."];
     view().innerHTML = `
       <header class="view-head"><a class="back-link" href="#/test">← Test</a><p class="eyebrow">A1 exam · Speaking (Sprechen)</p><h1>Speaking practice</h1><p class="lead">Practise out loud, ideally with a partner. Record yourself if you can${canRecord ? "" : " (not available in this browser)"}: hearing yourself is the fastest way to notice mistakes. Examiners score whether they understand you, not grammar perfection.</p></header>
-      <div class="tabs">${[1, 2, 3].map(n => `<button class="tab ${n === sp.teil ? "active" : ""}" type="button" data-x-sp-teil="${n}">Teil ${n}</button>`).join("")}</div>
+      <div class="tabs">${[[1, "Teil 1"], [2, "Teil 2"], [3, "Teil 3"], [4, "🧑‍🏫 Live exam"]].map(([n, label]) => `<button class="tab ${n === sp.teil ? "active" : ""}" type="button" data-x-sp-teil="${n}">${label}</button>`).join("")}</div>
       <h2 class="section-title" lang="de">${titles[sp.teil - 1]}</h2>
       <p class="subtle">${scoring[sp.teil - 1]}</p>
       ${body}`;
@@ -781,11 +1159,11 @@ window.A1Exam = (() => {
         <p class="subtle" id="exWords">${wordCountText(text)}</p>
         ${umlautBar()}
         <div id="exLetterNotes">${text.trim() ? notesHTML(analyseLetter(text, letter)) : ""}</div>
-        <details class="help-box"><summary>Phrase bank</summary>
+        <details class="help-box"><summary>Phrase bank (tap a phrase to insert)</summary>
           <div class="ex-phrases" lang="de">
-            <div><b>Informal (du)</b><p>Liebe Anna, / Lieber Max, / Hallo Tom,</p><p>Viele Grüße · Liebe Grüße · Bis bald!</p><p>Kannst du …? · Hast du Zeit? · Komm doch …!</p></div>
-            <div><b>Formal (Sie)</b><p>Sehr geehrte Damen und Herren, / Sehr geehrte Frau Wagner, / Sehr geehrter Herr Schulz,</p><p>Mit freundlichen Grüßen</p><p>Können Sie mir bitte …? · Ich möchte gern … · Haben Sie …?</p></div>
-            <div><b>Useful sentences</b><p>Leider kann ich am … nicht kommen. · Ich bin krank. · Es tut mir leid.</p><p>Ich habe eine Frage: … · Wann …? · Was kostet …?</p><p>Danke! · Ich freue mich.</p></div>
+            <div><b>Informal (du)</b><div class="ex-phrase-chips">${["Liebe …, ", "Lieber …, ", "Kannst du bitte …?", "Hast du am … Zeit?", "Viele Grüße\nMotia", "Liebe Grüße\nMotia"].map(p => `<button type="button" class="bank-word" data-x-insert-phrase="${esc(p)}">${esc(p.replace(/\n/g, " "))}</button>`).join("")}</div></div>
+            <div><b>Formal (Sie)</b><div class="ex-phrase-chips">${["Sehr geehrte Damen und Herren,\n", "Sehr geehrte Frau …,\n", "Sehr geehrter Herr …,\n", "Können Sie mir bitte …?", "Ich möchte gern …", "Mit freundlichen Grüßen\nMotia H."].map(p => `<button type="button" class="bank-word" data-x-insert-phrase="${esc(p)}">${esc(p.replace(/\n/g, " "))}</button>`).join("")}</div></div>
+            <div><b>Useful sentences</b><div class="ex-phrase-chips">${["Leider kann ich am … nicht kommen.", "Es tut mir leid, aber …", "Ich habe eine Frage: ", "Was kostet …?", "Ich freue mich!", "Vielen Dank!"].map(p => `<button type="button" class="bank-word" data-x-insert-phrase="${esc(p)}">${esc(p)}</button>`).join("")}</div></div>
           </div></details>
         <h3>Score your text with the official rubric</h3>
         ${rubricHTML(letter, wr.scores, "wr")}
@@ -826,7 +1204,7 @@ window.A1Exam = (() => {
       ${parts.map(part => `<h3 class="ex-guide-part">${esc(part)}</h3><div class="ex-pitfalls">${X.pitfalls.filter(p => p.part === part).map(pitfallCard).join("")}</div>`).join("")}
       <h2 class="section-title">Last week before the exam</h2>
       <ul class="ex-checklist">
-        <li>Take both mock exams with the timer, then check the parts where you lost the most points.</li>
+        <li>Take all ${X.sets.length} mock exams with the timer, then check the parts where you lost the most points.</li>
         <li>Do the numbers and times drill every day. Most Hören mistakes are numbers and times.</li>
         <li>Learn a 6-sentence self-introduction by heart, and spell your name, street and city in German.</li>
         <li>Write 3–4 short messages, two formal and two informal, and score each with the rubric.</li>
@@ -850,6 +1228,8 @@ window.A1Exam = (() => {
     if (sub === "laeuft") { if (run) renderRun(); else renderExamHome(); return true; }
     if (sub === "training") { train = null; renderTrainingHome(); return true; }
     if (sub === "uebung") { renderTraining(); return true; }
+    if (sub === "fehler") { mistakeRun = null; renderMistakes(); return true; }
+    if (sub === "mini") { if (!mini || mini.checked) startMini(); renderMini(); return true; }
     if (sub === "zahlen") { renderNumbers(); return true; }
     if (sub === "sprechen") { renderSpeakingTrainer(); return true; }
     if (sub === "schreiben") { renderWritingTrainer(); return true; }
@@ -885,8 +1265,10 @@ window.A1Exam = (() => {
     if ((hit = el("[data-x-say]"))) { playLines([["D", hit.dataset.xSay]], 1); return; }
     if ((hit = el("[data-x-rec]"))) { toggleRecord(hit.dataset.xRec); return; }
 
-    // answering (exam and training)
-    const state = inExam() ? run : train;
+    // answering (exam, training, mistakes bank, and Mini-Prüfung)
+    const inMistakes = location.hash === "#/test/fehler";
+    const inMini = location.hash === "#/test/mini";
+    const state = inExam() ? run : inMistakes ? mistakeRun : inMini ? mini : train;
     if ((hit = el("[data-x-answer]")) && state && !state.checked) {
       state.answers[hit.dataset.xAnswer] = JSON.parse(hit.dataset.val);
       const group = hit.parentElement;
@@ -903,24 +1285,33 @@ window.A1Exam = (() => {
     if ((hit = el("[data-x-play]")) && state) {
       const key = hit.dataset.xPlay;
       const teil = key.split("-")[1];
-      const items = inExam() ? itemsFor(teil, [setById(run.set)]) : train.items;
+      const items = inExam() ? itemsFor(teil, [setById(run.set)]) : inMistakes ? mistakeRun.items : inMini ? mini.h : train.items;
       const item = items.find(i => i.key === key);
       if (!item || state.plays[key] === "playing") return;
       if (state.plays[key] === "done" && !state.train) return;
+      const rate = Number(hit.dataset.rate || 0.9);
+      const isSlow = Boolean(hit.dataset.rate);
       state.plays[key] = "playing";
       const note = view().querySelector(`[data-play-note="${CSS.escape(key)}"]`);
       const refresh = () => view().querySelectorAll("[data-x-play]").forEach(btn => {
         const s = state.plays[btn.dataset.xPlay];
         const busy = Object.values(state.plays).includes("playing");
+        if (btn.dataset.rate) {
+          btn.disabled = busy;
+          btn.textContent = s === "playing" && btn === hit ? "… langsam" : "🐢 0.75×";
+          return;
+        }
         btn.disabled = s === "playing" || (busy && s !== "playing") || (s === "done" && !state.train);
         btn.textContent = s === "done" ? (state.train ? "↻ Noch einmal" : "✓ Gehört") : s === "playing" ? "… läuft" : Number(btn.dataset.times) === 2 ? "▶ Abspielen (2×)" : "▶ Abspielen (1×)";
         btn.classList.toggle("done", s === "done");
       });
       refresh();
       if (inExam()) saveRun();
+      if (note && isSlow) note.textContent = "Langsam (0.75×) …";
       // If playback is stopped or never starts, the text has not really been heard: let the person play it again.
       const notHeard = message => { delete state.plays[key]; if (note) note.textContent = message; if (inExam()) saveRun(); refresh(); };
       playLines(item.lines, Number(hit.dataset.times), {
+        rate,
         onRound: () => { if (note) note.textContent = "Noch einmal …"; },
         onDone: () => { state.plays[key] = "done"; if (note) note.textContent = ""; if (inExam()) saveRun(); refresh(); },
         onStop: () => notHeard("Stopped before the end. You can play it again."),
@@ -964,23 +1355,107 @@ window.A1Exam = (() => {
     }
     if ((hit = el("[data-x-score]"))) {
       const [scope, ...rest] = hit.dataset.xScore.split(".");
-      const target = scope === "wr" ? wr.scores : scope === "letter" ? run.letter : run.speak;
+      const target = scope === "wr" ? wr.scores : scope === "letter" ? run.letter : scope === "live" ? live.scores : scope === "mini" ? mini.speak : run.speak;
       setPath(target, scope === "t1" || scope === "t2" || scope === "t3" ? hit.dataset.xScore : rest.join("."), Number(hit.dataset.val));
       hit.parentElement.querySelectorAll("[data-x-score]").forEach(b => { const on = b === hit; b.classList.toggle("chosen", on); b.setAttribute("aria-checked", on); });
-      if (scope === "wr") renderWritingTrainer(); else saveRun();
+      if (scope === "wr") renderWritingTrainer();
+      else if (scope === "live") renderSpeakingTrainer();
+      else if (scope === "mini") { if (mini.checked) renderMini(); }
+      else saveRun();
       return;
     }
 
-    // training
-    if ((hit = el("[data-x-train]"))) { startTraining(hit.dataset.xTrain); if (location.hash !== "#/test/uebung") { window.history.pushState(null, "", "#/test/uebung"); } scrollTop(); return; }
-    if (el("[data-x-check]") && train) { stopAudio(); train.checked = true; Object.keys(train.plays).forEach(k => { train.plays[k] = "done"; }); renderTraining(); scrollTop(); return; }
+    // copy class summary
+    if ((hit = el("[data-x-copy]"))) {
+      const today = new Date().toISOString().slice(0, 10);
+      const kind = hit.dataset.xCopy;
+      let lines = [];
+      if (kind === "exam" && run) {
+        const s = moduleScores(run);
+        const title = setById(run.set).title;
+        lines = [
+          `Deutsch A1 — ${title} (${today})`,
+          s.total !== null ? `Total: ${s.total}/100 (${grade(s.total)})` : `Written: ${Math.round(s.written)}/75`,
+          `• Hören: ${fmt(s.scaled.hoeren)}/25 (${s.raw.hoeren}/15)`,
+          `• Lesen: ${fmt(s.scaled.lesen)}/25 (${s.raw.lesen}/15)`,
+          `• Schreiben: ${fmt(s.scaled.schreiben)}/25 (${fmt(s.raw.schreiben)}/15)`,
+          s.scaled.sprechen !== null ? `• Sprechen: ${fmt(s.scaled.sprechen)}/25 (${fmt(s.raw.sprechen)}/15)` : null,
+          loadMistakes().length ? `Saved mistakes to review: ${loadMistakes().length}` : "No missed Hören/Lesen items!"
+        ].filter(Boolean);
+      } else if (kind === "live" && live) {
+        const tot = liveTotals();
+        const sum = a => a.reduce((s, v) => s + (v || 0), 0);
+        lines = [
+          `Deutsch A1 — Live Speaking Exam (${today})`,
+          `Score: ${fmt(tot.raw)}/15 → ${fmt(tot.scaled)}/25`,
+          `• Teil 1 (Vorstellung/Buchstabieren/Nummer): ${fmt(sum(live.scores.t1))}/3`,
+          `• Teil 2 (${live.t2.map(x => `${x.thema}: ${x.card.word}`).join(" · ")}): ${fmt(sum(live.scores.t2))}/6`,
+          `• Teil 3 (${live.t3.map(x => x.card.word).join(" · ")}): ${fmt(sum(live.scores.t3))}/6`
+        ];
+      } else if (kind === "mini" && mini) {
+        const sc = miniScores(mini);
+        lines = [
+          `Deutsch A1 — 15-Min Mini-Prüfung (${today})`,
+          sc.total !== null ? `Projected: ${sc.total}/100 (${grade(sc.total)})` : `Written: ${sc.written}/75`,
+          `• Hören: ${sc.hRight}/3 (${fmt(sc.hPts)}/25)`,
+          `• Lesen: ${sc.lRight}/3 (${fmt(sc.lPts)}/25)`,
+          `• Schreiben (Formular): ${sc.fRight}/${sc.fTotal} (${fmt(sc.sPts)}/25)`,
+          sc.spDone ? `• Sprechen (${mini.sp2.word} + ${mini.sp3.word}): ${fmt(sc.spRaw)}/6 (${fmt(sc.pPts)}/25)` : null
+        ].filter(Boolean);
+      }
+      if (lines.length) copyText(lines.join("\n"), hit);
+      return;
+    }
 
-    // numbers & spelling
+    // Mini-Prüfung controls
+    if (el("[data-x-mini-check]") && mini) {
+      stopAudio();
+      mini.checked = true;
+      Object.keys(mini.plays).forEach(k => { mini.plays[k] = "done"; });
+      updateMistakes([...mini.h, ...mini.l].map(item => ({ teil: item.teil, key: item.key, ok: isRight(item.teil, item, mini.answers[item.key]) })));
+      renderMini(); scrollTop(); return;
+    }
+    if (el("[data-x-mini-new]")) { stopAudio(); startMini(); renderMini(); scrollTop(); return; }
+    if ((hit = el("[data-x-mini-reveal]")) && mini) {
+      const k = hit.dataset.xMiniReveal === "sp2" ? "sp2Open" : "sp3Open";
+      mini[k] = !mini[k];
+      renderMini(); return;
+    }
+
+    // training & mistakes bank
+    if ((hit = el("[data-x-train]"))) { startTraining(hit.dataset.xTrain); if (location.hash !== "#/test/uebung") { window.history.pushState(null, "", "#/test/uebung"); } scrollTop(); return; }
+    if (el("[data-x-check]") && train) {
+      stopAudio();
+      train.checked = true;
+      Object.keys(train.plays).forEach(k => { train.plays[k] = "done"; });
+      if (train.teil !== "s1") {
+        const flat = flatItems(train.teil, train.items);
+        updateMistakes(flat.map(item => ({ teil: train.teil, key: item.key, ok: isRight(train.teil, item, train.answers[item.key]) })));
+      }
+      renderTraining(); scrollTop(); return;
+    }
+    if (el("[data-x-mistakes-check]") && mistakeRun) {
+      stopAudio();
+      mistakeRun.checked = true;
+      Object.keys(mistakeRun.plays).forEach(k => { mistakeRun.plays[k] = "done"; });
+      updateMistakes(mistakeRun.items.map(item => ({ teil: item.teil, key: item.key, ok: isRight(item.teil, item, mistakeRun.answers[item.key]) })));
+      renderMistakes(); scrollTop(); return;
+    }
+    if (el("[data-x-mistakes-reload]")) { startMistakes(); renderMistakes(); scrollTop(); return; }
+
+    // numbers, spelling & signs
     if ((hit = el("[data-x-num-tab]"))) { numState = { ...numState, tab: hit.dataset.xNumTab, task: null, result: null, value: "", streak: 0 }; renderNumbers(); return; }
     if (el("[data-x-num-play]")) { if (numState.task) say(numState.task.say); byId("exNumInput")?.focus({ preventScroll: true }); return; }
-    if (el("[data-x-num-next]")) { newNumberTask(); renderNumbers(); if (numState.task) say(numState.task.say); return; }
+    if (el("[data-x-num-next]")) { newNumberTask(); renderNumbers(); if (numState.task && numState.tab !== "schilder") say(numState.task.say); return; }
+    if ((hit = el("[data-x-sign-pick]")) && numState.tab === "schilder" && numState.result === null) {
+      const pickVal = hit.dataset.xSignPick;
+      numState.task.chosen = pickVal;
+      numState.result = pickVal === numState.task.en;
+      numState.streak = numState.result ? numState.streak + 1 : 0;
+      renderNumbers(); return;
+    }
 
-    // speaking trainer
+    // speaking trainer & live examiner mode
     if ((hit = el("[data-x-sp-teil]"))) { sp = { ...sp, teil: Number(hit.dataset.xSpTeil), mode: "ask", i: 0, shown: false, hint: false, order: [] }; stopAudio(); renderSpeakingTrainer(); return; }
     if ((hit = el("[data-x-sp-mode]"))) { sp.mode = hit.dataset.xSpMode; sp.shown = false; sp.hint = false; renderSpeakingTrainer(); return; }
     if (el("[data-x-sp-show]")) { sp.shown = !sp.shown; renderSpeakingTrainer(); return; }
@@ -988,8 +1463,45 @@ window.A1Exam = (() => {
     if (el("[data-x-sp-next]")) { sp.i += 1; sp.shown = false; sp.hint = false; stopAudio(); renderSpeakingTrainer(); return; }
     if (el("[data-x-sp-nextq]")) { sp.q += 1; stopAudio(); renderSpeakingTrainer(); return; }
     if (el("[data-x-timer]")) { startTrainerTimer(); return; }
+    if (el("[data-x-live-new]")) { drawLiveExam(); stopAudio(); renderSpeakingTrainer(); return; }
+    if (el("[data-x-live-reset]") && live) { live.scores = { t1: [null, null, null], t2: [null, null, null, null], t3: [null, null, null, null] }; renderSpeakingTrainer(); return; }
+    if ((hit = el("[data-x-live-reveal]")) && live) {
+      const [part, idx] = hit.dataset.xLiveReveal.split(".");
+      live[part][Number(idx)].open = !live[part][Number(idx)].open;
+      renderSpeakingTrainer(); return;
+    }
+    if ((hit = el("[data-x-live-swap]")) && live) {
+      const [part, idx] = hit.dataset.xLiveSwap.split(".");
+      const i = Number(idx);
+      if (part === "t2") {
+        const cur = live.t2[i];
+        const topic = allTopics().find(t => t.thema === cur.thema);
+        const others = topic ? topic.cards.filter(c => c.word !== cur.card.word) : [];
+        if (others.length) live.t2[i] = { thema: cur.thema, card: pick(others), open: false };
+      } else {
+        const used = new Set(live.t3.map(s => s.card.word));
+        const others = pictureDeck().filter(c => !used.has(c.word));
+        if (others.length) live.t3[i] = { card: pick(others), open: false };
+      }
+      renderSpeakingTrainer(); return;
+    }
 
     // writing trainer
+    if ((hit = el("[data-x-insert-phrase]"))) {
+      const area = byId("exLetter");
+      if (area) {
+        const phrase = hit.dataset.xInsertPhrase;
+        const s = area.selectionStart ?? area.value.length;
+        const e = area.selectionEnd ?? area.value.length;
+        const sep = s > 0 && !/\s$/.test(area.value.slice(0, s)) ? " " : "";
+        area.value = area.value.slice(0, s) + sep + phrase + area.value.slice(e);
+        const pos = s + sep.length + phrase.length;
+        area.focus();
+        area.setSelectionRange(pos, pos);
+        area.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      return;
+    }
     if ((hit = el("[data-x-letter-pick]"))) { wr = { id: hit.dataset.xLetterPick, scores: { p: [null, null, null], form: null }, model: false }; renderWritingTrainer(); return; }
     if (el("[data-x-model]")) { wr.model = !wr.model; renderWritingTrainer(); return; }
     if (el("[data-x-clear-draft]")) { if (confirm("Clear your text?")) { const d = store.get(DRAFTS_KEY, {}); delete d[wr.id]; store.set(DRAFTS_KEY, d); wr.scores = { p: [null, null, null], form: null }; renderWritingTrainer(); } return; }
@@ -999,7 +1511,7 @@ window.A1Exam = (() => {
   document.addEventListener("input", event => {
     const t = event.target;
     if (t.matches?.("[data-x-input]")) {
-      const state = inExam() ? run : train;
+      const state = inExam() ? run : location.hash === "#/test/mini" ? mini : train;
       if (state) { state.answers[t.dataset.xInput] = t.value; if (inExam()) saveRun(); }
     }
     if (t.matches?.("[data-x-letter]") && run) { run.writing = t.value; saveRun(); byId("exWords").textContent = wordCountText(t.value); }

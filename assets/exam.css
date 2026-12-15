@@ -139,7 +139,7 @@
 /* exam home */
 .ex-resume { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 18px; padding: 16px 18px; border: 2px solid var(--lime); border-radius: 16px; background: #fbf6e4; }
 .ex-resume > div { display: grid; flex: 1; min-width: 200px; }
-.ex-set-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.ex-set-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
 .ex-set { padding: 22px; border-radius: var(--radius); color: #fff; background: var(--dark); box-shadow: var(--shadow); }
 .ex-set h2 { margin: 0; font-size: 24px; }
 .ex-set .subtle { margin: 4px 0 14px; color: #d3e6de; }
@@ -177,6 +177,24 @@
 .ex-chips .chip-card.active span { color: #cfe0d8; }
 .ex-phrases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 10px; }
 .ex-phrases p { margin: 4px 0; }
+.ex-phrase-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ex-phrase-chips .bank-word { font-size: 14px; padding: 6px 10px; text-align: left; }
+
+/* trap highlight, mistakes banner & live examiner mode */
+.ex-trap { padding: 1px 4px; border-radius: 5px; color: #6e3b00; background: #fde7b0; font-weight: 700; }
+.ex-trap-note { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+.ex-mistakes-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 20px; padding: 16px 18px; border: 2px solid var(--orange); border-radius: 16px; background: #fff5ec; }
+.ex-mistakes-banner > div, .ex-mini-banner > div { display: grid; flex: 1; min-width: 200px; }
+.ex-mini-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; padding: 16px 18px; border: 2px solid var(--green); border-radius: 16px; background: var(--soft-green); }
+.ex-sign-ref { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+.ex-sign-ref > div { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-size: 14px; }
+.ex-sign-ref small { color: var(--muted); font-size: 13px; }
+.ex-live-bar { position: sticky; top: 8px; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; padding: 14px 18px; border: 2px solid var(--green); border-radius: 16px; background: color-mix(in srgb, var(--card) 96%, transparent); backdrop-filter: blur(8px); box-shadow: var(--shadow); }
+.ex-live-score { display: grid; gap: 4px; min-width: 220px; flex: 1; }
+.ex-live-score b { font-size: 22px; font-variant-numeric: tabular-nums; }
+.ex-live-score b small { color: var(--green); font-size: 16px; font-weight: 800; }
+.ex-live-card-block { display: grid; gap: 10px; padding-top: 14px; border-top: 1px dashed var(--line); }
+.ex-live-card-block:first-of-type { padding-top: 4px; border-top: 0; }
 #exLetterNotes:empty { display: none; }
 .exercise .ex-letter-text { margin-top: 12px; }
 

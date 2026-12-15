@@ -263,6 +263,130 @@ window.A1_EXAM = (() => {
           ["📚", "Wörterbuch", "Leihst du mir bitte dein Wörterbuch?", "Tut mir leid, ich brauche es heute selbst."]
         ]
       }
+    },
+    {
+      id: "m3",
+      title: "Modelltest 3",
+      hoeren: {
+        teil1: [
+          { q: "Was trinkt die Frau im Café?", o: ["Kaffee.", "Tee.", "Orangensaft."], a: 1,
+            lines: [["M", "Hallo, was möchten Sie trinken? Einen Kaffee?"], ["F", "Nein, danke, ich habe heute schon zwei Tassen Kaffee getrunken. Haben Sie frischen Orangensaft?"], ["M", "Orangensaft ist leider aus. Aber wir haben sehr guten Pfefferminztee."], ["F", "Prima, dann nehme ich einen Tee, bitte."]] },
+          { q: "Wie fährt Herr Klein zur Arbeit?", o: ["Mit dem Auto.", "Mit dem Fahrrad.", "Mit der S-Bahn."], a: 2,
+            lines: [["F", "Herr Klein, kommen Sie immer mit dem Fahrrad ins Büro?"], ["M", "Normalerweise ja, im Sommer fahre ich gern Rad. Aber heute regnet es so stark!"], ["F", "Dann haben Sie das Auto genommen?"], ["M", "Nein, mein Auto ist in der Werkstatt. Ich bin mit der S-Bahn gefahren."]] },
+          { q: "Wann öffnet die Bank am Donnerstag?", o: ["Um 8.30 Uhr.", "Um 9.00 Uhr.", "Um 9.30 Uhr."], a: 0,
+            lines: [["M", "Entschuldigung, ist die Bank jetzt schon offen? Es ist doch schon neun Uhr."], ["F", "Heute ist Mittwoch, da öffnen wir erst um halb zehn."], ["M", "Ach so! Und morgen, am Donnerstag?"], ["F", "Am Donnerstag öffnen wir schon um halb neun."]] },
+          { q: "Was kostet der Tisch?", o: ["45 Euro.", "54 Euro.", "65 Euro."], a: 0,
+            lines: [["F", "Guten Tag, ich rufe wegen dem Tisch an. Kostet er wirklich fünfundsechzig Euro?"], ["M", "Nein, das war der alte Preis. Jetzt möchte ich nur noch vierundfünfzig Euro."], ["F", "Hm, ich kann Ihnen fünfundvierzig Euro geben und ihn heute abholen."], ["M", "Okay, abgemacht: fünfundvierzig Euro!"]] },
+          { q: "Wo liegt das Wörterbuch?", o: ["Auf dem Schreibtisch.", "Im Regal.", "In der Tasche."], a: 2,
+            lines: [["M", "Sara, wo ist mein Wörterbuch? Es liegt nicht auf dem Schreibtisch."], ["F", "Schau mal im Regal neben dem Fenster."], ["M", "Da ist es auch nicht … Ach, warte! Ich hatte es gestern im Kurs dabei. Ja, hier ist es – in meiner Tasche!"]] },
+          { q: "Wann treffen sich Ben und Clara?", o: ["Am Freitag.", "Am Samstag.", "Am Sonntag."], a: 1,
+            lines: [["M", "Clara, wollen wir am Freitagabend ins Konzert gehen?"], ["F", "Am Freitag muss ich leider lange arbeiten. Geht es bei dir auch am Wochenende?"], ["M", "Am Sonntag besuche ich meine Eltern, aber am Samstag habe ich den ganzen Tag Zeit."], ["F", "Super, dann machen wir das am Samstag!"]] }
+        ],
+        teil2: [
+          { q: "Der Bus nach Lübeck fährt heute von Bussteig 4.", a: true,
+            lines: [["D", "Achtung, eine Durchsage für die Fahrgäste nach Lübeck: Der Bus um elf Uhr dreißig fährt heute nicht von Bussteig zwei, sondern von Bussteig vier. Bitte steigen Sie an Bussteig vier ein."]] },
+          { q: "Im Kaufhaus kann man heute bis 20 Uhr einkaufen.", a: false,
+            lines: [["D", "Liebe Kundinnen und Kunden, heute ist Heiligabend. Unser Kaufhaus schließt daher schon um vierzehn Uhr. Ab dem siebenundzwanzigsten Dezember sind wir wieder bis zwanzig Uhr für Sie da."]] },
+          { q: "Herr Bergmann soll zum Empfang kommen.", a: true,
+            lines: [["D", "Achtung, Herr Thomas Bergmann, bitte kommen Sie zum Empfang im Erdgeschoss. Ihre Familie wartet dort auf Sie. Herr Bergmann, bitte zum Empfang."]] },
+          { q: "Im Zug gibt es heute warmes Essen im Bordrestaurant.", a: false,
+            lines: [["D", "Liebe Fahrgäste, herzlich willkommen im ICE nach Frankfurt. Das Bordrestaurant ist heute leider geschlossen. Kalte Getränke und belegte Brötchen bekommen Sie aber am Platz."]] }
+        ],
+        teil3: [
+          { q: "Wie ist die neue Hausnummer von Frau Beck?", o: ["17.", "70.", "71."], a: 0,
+            lines: [["F", "Hallo, hier ist Katja Beck. Ich habe eine neue Adresse und wollte sie Ihnen schnell durchgeben: Ich wohne jetzt in der Gartenstraße siebzehn. Nicht siebzig – siebzehn, eins sieben. Vielen Dank und auf Wiederhören!"]] },
+          { q: "Wann ist das Paket da?", o: ["Am Dienstag.", "Am Mittwoch.", "Am Donnerstag."], a: 1,
+            lines: [["M", "Guten Tag, Herr König, hier ist die Buchhandlung Stern. Das Buch, das Sie am Dienstag bestellt haben, ist heute schon angekommen! Sie können es heute, am Mittwoch, bis achtzehn Uhr abholen, oder natürlich auch am Donnerstag."]] },
+          { q: "Was hat Paul vergessen?", o: ["Seinen Schlüssel.", "Seine Brille.", "Seinen Regenschirm."], a: 1,
+            lines: [["F", "Hi Paul, hier ist Nina. Danke für den schönen Abend gestern! Du hast deinen Regenschirm mitgenommen, aber deine Brille liegt noch hier auf dem Küchentisch. Ich bringe sie dir morgen mit, okay? Tschüss!"]] },
+          { q: "Wo findet der Yogakurs heute statt?", o: ["Im Sportzentrum.", "Im Park.", "In der Schule."], a: 0,
+            lines: [["F", "Liebe Kursteilnehmer, hier ist Jana vom Yogakurs. Eigentlich wollten wir heute im Park üben, aber es ist leider zu kalt. Wir treffen uns deshalb im Sportzentrum, Raum zwei. Nicht in der Schule, da ist heute zu. Bis um sechs!"]] },
+          { q: "Welche Nummer soll Frau Hartmann anrufen?", o: ["28 49 16", "28 94 16", "82 49 16"], a: 0,
+            lines: [["M", "Guten Tag, Frau Hartmann, hier ist die Autowerkstatt Müller. Ihr Auto ist fertig! Bitte rufen Sie uns kurz an, wann Sie es abholen möchten. Unsere Nummer ist: achtundzwanzig, neunundvierzig, sechzehn. Ich wiederhole: achtundzwanzig, neunundvierzig, sechzehn. Danke!"]] }
+        ]
+      },
+      lesen: {
+        teil1: [
+          { title: "E-Mail", text: "Lieber Tom,\nvielen Dank für die schönen Fotos aus Wien! Wir sind jetzt seit drei Tagen wieder zu Hause in München. Der Urlaub in den Bergen war wunderbar, aber leider hat es am letzten Tag viel geregnet. Nächste Woche habe ich noch frei. Hast du am Mittwoch Zeit für ein Abendessen? Ich koche gern etwas für uns!\nLiebe Grüße\nHannah",
+            items: [["Hannah ist im Moment in München.", true], ["Im Urlaub war das Wetter jeden Tag gut.", false]] },
+          { title: "Brief von der Hausverwaltung", text: "Sehr geehrte Mieterinnen und Mieter,\nam Dienstag, 18. November, von 9 bis 12 Uhr haben wir kein Wasser im Haus, denn wir reparieren die Rohre im Keller. Bitte stellen Sie vorher etwas Wasser bereit. Ab 12 Uhr funktioniert wieder alles normal. Bei Fragen rufen Sie uns bitte unter 030 44 55 66 an.\nIhre Hausverwaltung",
+            items: [["Am 18. November gibt es am Vormittag kein Wasser.", true], ["Die Reparatur dauert den ganzen Tag.", false], ["Die Rohre werden im Keller repariert.", true]] }
+        ],
+        teil2: [
+          { q: "Sie möchten am Sonntag günstig frühstücken gehen.",
+            ads: [["Café Morgensonne", "Jeden Sonntag großes Frühstücksbuffet: 9–13 Uhr\nNur 11 € pro Person, Kaffee inklusive!"], ["Restaurant Goldener Löwe", "Warme Küche täglich 12–22 Uhr\nSonntagsmenü (Suppe + Hauptgericht): 24 €"]], a: 0,
+            why: "Nur das Café Morgensonne bietet am Sonntag Frühstück an." },
+          { q: "Sie möchten ein Fahrrad für einen Tag mieten.",
+            ads: [["Rad-Shop Mitte", "Neue Fahrräder und E-Bikes kaufen!\nGroße Auswahl, Beratung Mo–Sa 10–18 Uhr"], ["Stadtrad Verleih", "Fahrräder zum Mieten am Hauptbahnhof\n1 Tag: 12 € · Wochenende: 20 €"]], a: 1,
+            why: "„Verleih“ und „zum Mieten“ bedeuten mieten. Der Rad-Shop verkauft nur Fahrräder." },
+          { q: "Sie suchen eine kleine Wohnung mit Balkon. Sie können maximal 700 Euro bezahlen.",
+            ads: [["Immobilien-Portal", "2-Zimmer-Wohnung, 50 m², Balkon, ruhige Lage.\nMiete: 650 € warm. Ab 1. Mai frei."], ["Wohnen-direkt.de", "3-Zimmer-Wohnung im Zentrum, großer Balkon, 80 m².\nMiete: 920 € kalt."]], a: 0,
+            why: "Die erste Wohnung hat einen Balkon und kostet 650 €, also unter 700 €." },
+          { q: "Sie möchten online Zugtickets nach Hamburg kaufen.",
+            ads: [["www.bahn-reisen-info.de", "Fahrpläne, Tickets und Sparpreise für ganz Deutschland.\nDirekt online buchen und aufs Handy laden."], ["www.hamburg-kultur.de", "Theater, Musicals und Konzerte in Hamburg.\nTickets für Veranstaltungen ab 19 €."]], a: 0,
+            why: "Nur die erste Seite verkauft Zugtickets; die zweite ist für Kultur und Konzerte." },
+          { q: "Ihre Tochter (7 Jahre) möchte schwimmen lernen.",
+            ads: [["Schwimmclub Nord", "Schwimmkurse für Kinder von 5 bis 10 Jahren\nDienstag und Donnerstag, 16–17 Uhr"], ["Aquafit-Studio", "Wassergymnastik und Schwimmtraining für Erwachsene\nAb 18 Jahren, abends ab 19 Uhr"]], a: 0,
+            why: "Der Schwimmclub Nord hat Kurse für Kinder von 5 bis 10 Jahren." }
+        ],
+        teil3: [
+          { place: "An der Tür einer Bäckerei", sign: "Bäckerei Braun\nWir machen Urlaub!\nVom 4. bis 16. August geschlossen.\nAb Montag, 18. August, sind wir wieder da.", q: "Am 10. August können Sie hier Brot kaufen.", a: false,
+            why: "Vom 4. bis 16. August hat die Bäckerei Urlaub und ist geschlossen." },
+          { place: "Im Museum", sign: "Fotografieren ohne Blitz erlaubt.\nEssen und Trinken in den Räumen verboten.", q: "Sie dürfen im Museum Fotos machen, aber ohne Blitz.", a: true,
+            why: "Fotografieren ohne Blitz ist erlaubt." },
+          { place: "An einer Arztpraxis", sign: "Praxis Dr. Sommer\nSprechstunde: Mo–Fr 8–12 Uhr\nMo, Di, Do auch 15–18 Uhr\nMittwochnachmittag geschlossen.", q: "Am Mittwoch um 16 Uhr können Sie zum Arzt gehen.", a: false,
+            why: "Am Mittwochnachmittag ist die Praxis geschlossen." },
+          { place: "Im Parkhaus", sign: "Erste Stunde kostenlos!\nJede weitere Stunde: 2 Euro.\nBitte vor der Ausfahrt am Automaten bezahlen.", q: "Wenn Sie 45 Minuten parken, müssen Sie nichts bezahlen.", a: true,
+            why: "Die erste Stunde ist kostenlos." },
+          { place: "Am Bahnhof", sign: "Aufzug zu Gleis 5 und 6 heute außer Betrieb.\nBitte benutzen Sie die Treppe.", q: "Sie können heute mit dem Aufzug zu Gleis 5 fahren.", a: false,
+            why: "„Außer Betrieb“ bedeutet: der Aufzug funktioniert heute nicht." }
+        ]
+      },
+      schreiben: {
+        teil1: {
+          text: "Ihr Freund Marco Rossi möchte einen Kochkurs an der Volkshochschule besuchen. Er wohnt in der Blumenstraße 22 in 80331 München. Seine E-Mail-Adresse ist m.rossi@mail.de. Marco isst kein Fleisch, darum wählt er den Kurs „Vegetarisch kochen“. Der Kurs beginnt am 14. Oktober.",
+          task: "Helfen Sie Ihrem Freund und tragen Sie die fünf fehlenden Informationen in das Formular ein.",
+          form: "Volkshochschule – Kursanmeldung",
+          fields: [
+            { label: "Familienname", given: "Rossi" },
+            { label: "Vorname", a: ["Marco"] },
+            { label: "Straße, Hausnummer", a: ["Blumenstraße 22", "Blumenstr. 22", "Blumenstrasse 22"] },
+            { label: "PLZ, Wohnort", a: ["80331 München"], loose: ["münchen", "80331"] },
+            { label: "E-Mail", a: ["m.rossi@mail.de"] },
+            { label: "Kurs", choice: ["Italienisch kochen", "Vegetarisch kochen", "Backen für Anfänger"], a: ["Vegetarisch kochen"] },
+            { label: "Kursbeginn", given: "14. Oktober" }
+          ]
+        },
+        teil2: "einladung-geburtstag"
+      },
+      sprechen: {
+        teil2: [
+          { thema: "Wohnen", cards: [
+            ["Zimmer", "Wie viele Zimmer hat deine Wohnung?", "Meine Wohnung hat drei Zimmer."],
+            ["Balkon", "Hast du einen Balkon?", "Ja, ich habe einen kleinen Balkon."],
+            ["Miete", "Wie hoch ist deine Miete?", "Ich zahle 650 Euro im Monat."],
+            ["Küche", "Ist deine Küche groß?", "Nein, sie ist klein, aber sehr hell."],
+            ["Nachbarn", "Wie sind deine Nachbarn?", "Meine Nachbarn sind sehr freundlich."],
+            ["Stock", "In welchem Stock wohnst du?", "Ich wohne im zweiten Stock."]
+          ] },
+          { thema: "Urlaub", cards: [
+            ["Meer", "Fährst du im Urlaub gern ans Meer?", "Ja, ich schwimme sehr gern im Meer."],
+            ["Hotel", "Übernachtest du lieber im Hotel oder in einer Ferienwohnung?", "Ich schlafe lieber im Hotel."],
+            ["Wann", "Wann machst du deinen nächsten Urlaub?", "Im August mache ich zwei Wochen Urlaub."],
+            ["Koffer", "Was nimmst du immer im Koffer mit?", "Ich nehme immer ein gutes Buch und meine Kamera mit."],
+            ["Flugzeug", "Fliegst du gern mit dem Flugzeug?", "Ja, aber für kurze Strecken fahre ich lieber mit dem Zug."],
+            ["Land", "Welches Land möchtest du gern besuchen?", "Ich möchte gern einmal nach Österreich fahren."]
+          ] }
+        ],
+        teil3: [
+          ["☂️", "Regenschirm", "Kannst du mir bitte deinen Regenschirm leihen?", "Ja, natürlich, hier ist er."],
+          ["🥛", "Wasser", "Gib mir bitte ein Glas Wasser.", "Gern, einen Moment."],
+          ["📷", "Kamera", "Können Sie bitte ein Foto von uns machen?", "Ja, sehr gern! Lächeln, bitte."],
+          ["🚪", "Tür", "Mach bitte die Tür zu, es ist kalt.", "Okay, mache ich sofort."],
+          ["🍰", "Kuchen", "Ich hätte gern ein Stück Kuchen, bitte.", "Gern. Möchten Sie auch einen Kaffee dazu?"],
+          ["🔌", "Ladegerät", "Kannst du mir bitte dein Ladegerät geben?", "Ja, klar, es liegt auf dem Tisch."]
+        ]
+      }
     }
   ];
 
@@ -315,6 +439,22 @@ window.A1_EXAM = (() => {
       translation: "The heating in your flat is broken. Write to your landlord, Mr Schulz: describe the problem, say since when, and ask for an appointment with a technician.",
       du: false,
       model: "Sehr geehrter Herr Schulz,\ndie Heizung in meiner Wohnung ist kaputt. Seit Montag ist es sehr kalt. Kann bitte ein Techniker kommen? Ich bin jeden Tag ab 16 Uhr zu Hause.\nMit freundlichen Grüßen\nMotia H."
+    },
+    "einladung-geburtstag": {
+      title: "Einladung zum Geburtstag",
+      task: "Sie haben nächste Woche Geburtstag und machen eine kleine Party. Schreiben Sie Ihrer Freundin Laura eine Nachricht.",
+      points: ["Laden Sie Laura ein.", "Sagen Sie: Wann und wo ist die Party?", "Was soll Laura mitbringen?"],
+      translation: "It is your birthday next week and you are having a small party. Write to your friend Laura: invite her, say when and where the party is, and say what she should bring.",
+      du: true,
+      model: "Liebe Laura,\nnächste Woche habe ich Geburtstag und mache eine kleine Party! Ich möchte dich gern einladen. Die Party ist am Samstag um 19 Uhr bei mir zu Hause. Kannst du bitte einen Salat mitbringen? Ich freue mich auf dich!\nLiebe Grüße\nMotia"
+    },
+    "hotel-buchen": {
+      title: "Zimmer im Hotel buchen",
+      task: "Sie möchten im Juli drei Nächte in Hamburg bleiben. Schreiben Sie eine E-Mail an das Hotel „Alsterblick“.",
+      points: ["Wann kommen Sie und wie lange bleiben Sie?", "Was für ein Zimmer brauchen Sie?", "Fragen Sie nach dem Preis mit Frühstück."],
+      translation: "You want to stay three nights in Hamburg in July. Email Hotel Alsterblick: say when you arrive and how long you are staying, what kind of room you need, and ask for the price with breakfast.",
+      du: false,
+      model: "Sehr geehrte Damen und Herren,\nich möchte gern ein Einzelzimmer in Ihrem Hotel buchen. Ich komme am 10. Juli an und bleibe drei Nächte bis zum 13. Juli. Wie viel kostet das Zimmer pro Nacht mit Frühstück?\nMit freundlichen Grüßen\nMotia H."
     }
   };
 
@@ -351,5 +491,33 @@ window.A1_EXAM = (() => {
     { part: "Sprechen", icon: "👂", title: "Being understood matters most", text: "Examiners score whether you can be understood, not how many mistakes you make. If you don’t understand, ask: <i lang=\"de\">Wie bitte? Können Sie das bitte wiederholen?</i>" }
   ];
 
-  return { sets, letters, teil1, spellWords, letterNames, pitfalls };
+  /* High-frequency vocabulary from Lesen Teil 3 signs and Hören Teil 2 announcements. */
+  const signVocab = [
+    ["Ruhetag", "day closed", "Montag ist Ruhetag."],
+    ["außer Betrieb", "out of order", "Der Aufzug ist heute außer Betrieb."],
+    ["geöffnet", "open", "Mo–Fr von 9 bis 18 Uhr geöffnet."],
+    ["geschlossen", "closed", "Das Schwimmbad ist heute geschlossen."],
+    ["Eintritt frei", "free entry", "Am Sonntag ist der Eintritt frei."],
+    ["kostenlos", "free of charge", "Die erste Stunde im Parkhaus ist kostenlos."],
+    ["ermäßigt", "reduced / discounted", "Kinder und Studierende zahlen ermäßigt."],
+    ["verboten", "forbidden / not allowed", "Essen und Trinken sind hier verboten."],
+    ["erlaubt", "allowed", "Fotografieren ohne Blitz erlaubt."],
+    ["nur Barzahlung", "cash only", "In diesem Café ist leider nur Barzahlung möglich."],
+    ["im Angebot", "on sale / special offer", "Heute sind alle Jacken im Angebot."],
+    ["Verspätung", "delay", "Der Zug nach Kiel hat 20 Minuten Verspätung."],
+    ["fällt aus", "is cancelled", "Der Kurs am Donnerstag fällt leider aus."],
+    ["Gleis / Bussteig", "platform / bus bay", "Der Bus fährt heute von Bussteig 4."],
+    ["Umleitung", "detour / diversion", "Wegen Bauarbeiten gibt es eine Umleitung."],
+    ["Voranmeldung", "advance registration", "Teilnahme nur mit Voranmeldung."],
+    ["Notdienst", "emergency service", "Notdienst: Apotheke am Bahnhof."],
+    ["ab … bis …", "from … until …", "Geöffnet ab 8 Uhr bis 19 Uhr."],
+    ["außer", "except", "Täglich geöffnet außer sonntags."],
+    ["Ausgang / Eingang", "exit / entrance", "Bitte gehen Sie zu Ausgang C 4."],
+    ["Aufzug / Treppe", "elevator / stairs", "Bitte benutzen Sie die Treppe."],
+    ["Kasse", "checkout / ticket office", "Bitte geben Sie die Flaschen an der Kasse ab."],
+    ["Sonderpreis", "special price", "Nur heute zum Sonderpreis: 19 Euro."],
+    ["Ausverkauf", "clearance sale", "Großer Ausverkauf – alles 30 % billiger!"]
+  ];
+
+  return { sets, letters, teil1, spellWords, letterNames, pitfalls, signVocab };
 })();
