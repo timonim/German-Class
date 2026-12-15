@@ -153,9 +153,8 @@ window.A1Exam = (() => {
     if (!canTTS) return `<details class="transcript" open><summary>Audio unavailable in this browser. Read the transcript.</summary><div class="reading-text" lang="de">${item.lines.map(([, t]) => esc(t)).join("<br>")}</div></details>`;
     const active = status === "playing" || status === "paused";
     const label = status === "done" ? (state.train ? "↻ Noch einmal" : "✓ Gehört") : status === "playing" ? "⏸ Pause" : status === "paused" ? "▶ Weiter" : times === 2 ? "▶ Abspielen (2×)" : "▶ Abspielen (1×)";
-    const busy = Object.values(state.plays).some(v => v === "playing" || v === "paused");
-    const disabled = (busy && !active) || (status === "done" && !state.train);
-    const slowBtn = state.train ? `<button class="button small ghost ex-slow" type="button" data-x-play="${esc(key)}" data-times="1" data-rate="0.72" ${busy ? "disabled" : ""}>🐢 0.75×</button>` : "";
+    const disabled = status === "done" && !state.train;
+    const slowBtn = state.train ? `<button class="button small ghost ex-slow" type="button" data-x-play="${esc(key)}" data-times="1" data-rate="0.72">🐢 0.75×</button>` : "";
     return `<button class="button small ex-play ${status === "done" ? "done" : active ? "playing" : ""}" type="button" data-x-play="${esc(key)}" data-times="${times}" ${disabled ? "disabled" : ""}>${label}</button>${slowBtn}`;
   }
 
@@ -1293,27 +1292,26 @@ window.A1Exam = (() => {
       const isSlow = Boolean(hit.dataset.rate);
       const refresh = activeBtn => view().querySelectorAll("[data-x-play]").forEach(btn => {
         const s = state.plays[btn.dataset.xPlay];
-        const busy = Object.values(state.plays).some(v => v === "playing" || v === "paused");
         const isCurrent = (s === "playing" || s === "paused") && (!activeBtn || btn === activeBtn);
         if (btn.dataset.rate) {
-          btn.disabled = busy && !isCurrent;
+          btn.disabled = false;
           btn.textContent = isCurrent ? (s === "paused" ? "▶ Weiter" : "⏸ Pause") : "🐢 0.75×";
           btn.classList.toggle("playing", isCurrent);
           return;
         }
-        btn.disabled = (busy && !isCurrent) || (s === "done" && !state.train);
+        btn.disabled = s === "done" && !state.train;
         btn.textContent = isCurrent ? (s === "paused" ? "▶ Weiter" : "⏸ Pause") : s === "done" ? (state.train ? "↻ Noch einmal" : "✓ Gehört") : Number(btn.dataset.times) === 2 ? "▶ Abspielen (2×)" : "▶ Abspielen (1×)";
         btn.classList.toggle("done", s === "done");
         btn.classList.toggle("playing", isCurrent);
       });
-      if (state.plays[key] === "playing") {
+      if (state.plays[key] === "playing" && hit.classList.contains("playing")) {
         window.TTS?.pause();
         state.plays[key] = "paused";
         if (note) note.textContent = "Pausiert";
         refresh(hit);
         return;
       }
-      if (state.plays[key] === "paused") {
+      if (state.plays[key] === "paused" && hit.classList.contains("playing")) {
         window.TTS?.resume();
         state.plays[key] = "playing";
         if (note) note.textContent = isSlow ? "Langsam (0.75×) …" : "";
@@ -1321,18 +1319,31 @@ window.A1Exam = (() => {
         return;
       }
       if (state.plays[key] === "done" && !state.train) return;
+      // Moving to a different recording (or switching speed): stop & clear any previously playing/paused item first.
+      stopAudio();
+      Object.keys(state.plays).forEach(k => {
+        if (state.plays[k] === "playing" || state.plays[k] === "paused") {
+          delete state.plays[k];
+          const prevNote = view().querySelector(`[data-play-note="${CSS.escape(k)}"]`);
+          if (prevNote) prevNote.textContent = "";
+        }
+      });
       const rate = Number(hit.dataset.rate || 0.9);
       state.plays[key] = "playing";
       refresh(hit);
       if (inExam()) saveRun();
       if (note) note.textContent = isSlow ? "Langsam (0.75×) …" : "";
-      // If playback is stopped or never starts, the text has not really been heard: let the person play it again.
-      const notHeard = message => { delete state.plays[key]; if (note) note.textContent = message; if (inExam()) saveRun(); refresh(null); };
+      const notHeard = message => {
+        if (state.plays[key] === "playing" || state.plays[key] === "paused") delete state.plays[key];
+        if (note) note.textContent = message;
+        if (inExam()) saveRun();
+        refresh(null);
+      };
       playLines(item.lines, Number(hit.dataset.times), {
         rate,
         onRound: () => { if (note) note.textContent = "Noch einmal …"; },
         onDone: () => { state.plays[key] = "done"; if (note) note.textContent = ""; if (inExam()) saveRun(); refresh(null); },
-        onStop: () => notHeard("Stopped before the end. You can play it again."),
+        onStop: () => notHeard(""),
         onFail: () => notHeard("The audio didn't start. Check that the sound is on, then tap again.")
       });
       return;
