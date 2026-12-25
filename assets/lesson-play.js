@@ -1,6 +1,6 @@
-/* Sprechen! — "Üben & verstehen": a short interactive round inside every lesson.
-   Built from the lesson's own material: phrases (listening, meaning, memory game), the dialogue
-   (what comes next?), lesson gaps and the lesson's unit-quiz items (choices, sentence tiles, typing).
+/* Wortbahn — "Üben & verstehen": a short interactive round inside every lesson.
+   Built from the lesson’s own material: phrases (listening, meaning, memory game), the dialogue
+   (what comes next?), lesson gaps and the lesson’s unit-quiz items (choices, sentence tiles, typing).
    Principle: the goal is to understand, not to be right. Every answer shows an explanation,
    a wrong choice also explains what the chosen option means, and missed rounds come back once.
    Relies on globals from index.html: course, grammarTopics, speakGerman, canSpeak, lessonIndex;
@@ -16,7 +16,7 @@ window.LessonPlay = (() => {
   const save = data => { try { localStorage.setItem(STORE, JSON.stringify(data)); } catch { /* storage unavailable */ } };
   const audio = () => typeof canSpeak !== "undefined" && canSpeak;
   const say = text => { if (audio()) speakGerman([plain(text)]); };
-  const sayBtn = text => audio() ? `<button class="icon-btn" type="button" data-lp-say="${esc(text)}" aria-label="Listen: ${esc(text)}">🔊</button>` : "";
+  const sayBtn = text => audio() ? `<button class="icon-btn" type="button" data-lp-say="${esc(text)}" aria-label="Listen: ${esc(text)}">${UI.icon("sound")}</button>` : "";
   const umlauts = () => `<div class="umlaut-bar" aria-label="Special characters">${["ä", "ö", "ü", "ß"].map(ch => `<button type="button" data-insert="${ch}">${ch}</button>`).join("")}</div>`;
 
   /* Where each lesson connects to exam practice elsewhere on the site. */
@@ -34,7 +34,11 @@ window.LessonPlay = (() => {
     20: [["#/test/training", "Listening parts 2 and 3"], ["#/test/zahlen", "Phone numbers by ear"]],
     21: [["#/test/training", "Reading part 3: signs"]],
     22: [["#/test/schreiben", "Writing practice with the rubric"]],
-    23: [["#/test/sprechen", "Speaking parts 2 and 3"]]
+    23: [["#/test/sprechen", "Speaking parts 2 and 3"]],
+    44: [["#/test/a2", "A2 practice set: reading"]],
+    45: [["#/test/a2", "A2 practice set: listening"]],
+    46: [["#/test/a2", "A2 practice set: writing"]],
+    47: [["#/test/a2", "A2 practice set: speaking"]]
   };
 
   let st = null;
@@ -81,10 +85,16 @@ window.LessonPlay = (() => {
       const pool = turns.filter((t, i) => i !== at && i !== at - 1).map(t => t[1]);
       rounds.push({ type: "next", prev: prev[1], prevEn: prev[2], answer: next[1], answerEn: next[2], options: shuffle([next[1], ...shuffle(pool).slice(0, 2)]), meaning });
     }
+    // One noun without its article, and one short phrase written from hearing.
+    const vocab = LESSON_EXTRA[index].words.split("|").map(p => p.split("=")), nouns = vocab.filter(([de]) => /^(der|die|das) /.test(de) && !/^die (Eltern|Geschwister|Großeltern|Augen|Unterlagen|Nachrichten)$/.test(de));
+    const [noun] = shuffle(nouns);
+    if (noun) rounds.push({ type: "choice", prompt: `der, die or das? ___ ${noun[0].slice(4)} (${noun[1]})`, answer: noun[0].slice(0, 3), options: ["der", "die", "das"], explain: `${noun[0]} = ${noun[1]}. Learn the article as part of the word.`, sayRight: noun[0] });
+    const [dictation] = shuffle(phrases.filter(([de]) => de.split(" ").length >= 3 && de.length < 34 && !/[,/…:–—()]|[.!?] ./.test(de)));
+    if (dictation && audio()) rounds.push({ type: "type", heard: true, prompt: "Listen and write what you hear.", answer: dictation[0], explain: `It means “${dictation[1]}”` });
     if (quizRounds[2]) rounds.push(quizRounds[2]);
     if (gapRounds[2]) rounds.push(gapRounds[2]);
 
-    const pairs = shuffle(phrases.filter(([de]) => de.length <= 42)).slice(0, 4);
+    const pairs = [...shuffle(vocab).slice(0, 2), ...shuffle(phrases.filter(([de]) => de.length <= 42)).slice(0, 2)];
     if (pairs.length >= 3) rounds.push({ type: "memory", pairs });
     rounds.forEach((r, i) => { r.id = i; r.meaning = meaning; });
     return rounds;
@@ -98,28 +108,32 @@ window.LessonPlay = (() => {
   }
 
   function renderIntro() {
+    el().style.minHeight = "";
     const lesson = course[st.index];
     const done = load()[st.index];
     const links = EXAM_LINKS[st.index] || [];
     el().innerHTML = `
       <div class="panel-head lp-head">
-        <div><p class="eyebrow">Üben &amp; verstehen</p><h2 id="lessonPlayTitle">Play this lesson</h2></div>
+        <div><h2 id="lessonPlayTitle">Play this lesson</h2></div>
         ${done ? `<span class="lp-badge">Played ${done.times > 1 ? `${done.times}×` : "once"}</span>` : ""}
       </div>
-      <p class="lp-lead">About 5 minutes of listening, choosing, building sentences and a memory game, all with this lesson's German. Every answer is explained, and anything tricky comes back once. Getting it right isn't the point. Understanding is.</p>
-      <ul class="lp-kinds" aria-label="What's inside">
-        <li><span aria-hidden="true">🎧</span>Listen</li><li><span aria-hidden="true">🧩</span>Build sentences</li><li><span aria-hidden="true">✏️</span>Fill gaps</li><li><span aria-hidden="true">💬</span>What comes next?</li><li><span aria-hidden="true">🃏</span>Memory</li>
+      <p class="lp-lead">About 6 minutes of listening, writing, building sentences and a memory game, all with this lesson’s German. Every answer is explained, and anything tricky comes back once. Getting it right isn’t the point. Understanding is.</p>
+      <ul class="lp-kinds" aria-label="What’s inside">
+        <li>Listen</li><li>Build sentences</li><li>Fill gaps</li><li>What comes next?</li><li>der, die, das</li><li>Dictation</li><li>Memory</li>
       </ul>
       <div class="action-row"><button class="button primary" type="button" data-lp-start>Start${done ? " again" : ""}</button><a class="button" href="#/ueben/luecken/stunde-${st.index}">More gap sentences</a>${links.map(([href, label]) => `<a class="button" href="${href}">${esc(label)}</a>`).join("")}</div>`;
   }
 
   function start() {
     const rounds = buildRounds(st.index);
+    keepHeight();
     st = { index: st.index, phase: "play", queue: rounds.map(r => r.id), rounds, retried: new Set(), firstTry: 0, learned: [], answered: false, total: rounds.length };
     renderRound();
     el().scrollIntoView({ block: "start", behavior: "smooth" });
   }
 
+  // The game never gets shorter between rounds, so the rest of the lesson stays where it is.
+  const keepHeight = () => { el().style.minHeight = `${el().offsetHeight}px`; };
   const current = () => st.rounds[st.queue[0]];
   const counter = () => {
     const finished = st.total - st.queue.filter(id => !st.retried.has(id)).length;
@@ -153,7 +167,7 @@ window.LessonPlay = (() => {
         ${umlauts()}
         <div class="action-row"><button class="button primary" type="button" data-lp-check>Check</button><button class="button ghost" type="button" data-lp-hint>Hint</button></div>`;
     } else if (r.type === "type") {
-      body = `<p class="lp-task">${esc(r.prompt)}</p>
+      body = `<p class="lp-task">${esc(r.prompt)}</p>${r.heard ? `<div class="lp-listen"><button class="listen-btn" type="button" data-lp-say="${esc(r.answer)}" aria-label="Play German">▶</button><span class="subtle">Tap to hear it again</span></div>` : ""}
         <form class="lp-gap" data-lp-form lang="de"><input type="text" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Your answer in German" data-lp-input class="wide"></form>
         ${umlauts()}
         <div class="action-row"><button class="button primary" type="button" data-lp-check>Check</button><button class="button ghost" type="button" data-lp-hint>Hint</button></div>`;
@@ -170,7 +184,9 @@ window.LessonPlay = (() => {
         <div class="lp-memory">${cards.map((c, i) => `<button class="lp-card" type="button" data-lp-card="${i}" aria-label="Hidden card"><span class="lp-card-back" aria-hidden="true">?</span><span class="lp-card-face" lang="${c.lang}">${esc(c.text)}</span></button>`).join("")}</div>`;
     }
     el().innerHTML = `${counter()}<div class="lp-round">${body}<div class="lp-feedback" aria-live="polite"></div></div>`;
-    if (r.type === "listen") setTimeout(() => say(r.de), 250);
+    if (r.type === "tiles") UI.reserve(el().querySelector("[data-lp-answer]"), el().querySelector("[data-lp-bank]"));
+    keepHeight();
+    if (r.type === "listen" || r.heard) setTimeout(() => say(r.de || r.answer), 250);
     el().querySelector("[data-lp-input]")?.focus({ preventScroll: true });
   }
 
@@ -193,7 +209,7 @@ window.LessonPlay = (() => {
       if (!ok) parts.push(`<p class="lp-other"><i lang="de">${esc(chosen)}</i> means “${esc(r.meaning(chosen))}”, which doesn’t answer the line before.</p>`);
     } else if (r.type === "gap") {
       parts.push(`<p><b lang="de">${esc(r.before)}<mark>${esc(r.word)}</mark>${esc(r.after)}</b> ${sayBtn(r.full)}</p><p class="subtle">“${esc(r.en)}”</p>`);
-      if (rule) parts.push(`<details class="lp-rule"><summary>The rule behind it: ${esc(rule[0])}</summary><p>${esc(rule[1])}</p></details>`);
+      if (rule) parts.push(`<details class="lp-rule"><summary>The rule behind it: ${esc(rule[0])}</summary><p>${UI.mark(rule[1])}</p></details>`);
     } else {
       if (r.type !== "choice" || !ok) parts.push(`<p><b lang="de">${esc(r.answer)}</b> ${sayBtn(r.answer)}</p>`);
       parts.push(`<p>${esc(r.explain)}</p>`);
@@ -202,6 +218,7 @@ window.LessonPlay = (() => {
   }
 
   function finishRound(ok, chosen, note = "") {
+    UI.hit(1);
     const r = current();
     st.answered = true;
     if (ok && !st.retried.has(r.id) && st.tries === 0) st.firstTry += 1;
@@ -209,9 +226,10 @@ window.LessonPlay = (() => {
     const missedBefore = st.retried.has(r.id);
     const head = ok ? (missedBefore ? "Now you’ve got it." : "Right!") : "Not quite. Here’s why:";
     el().querySelector(".lp-feedback").innerHTML = `
-      <div class="lp-explain ${ok ? "ok" : "learn"}"><b class="lp-verdict">${ok ? "✓" : "💡"} ${head}</b>${note ? `<p>${esc(note)}</p>` : ""}${explainFor(r, ok, chosen)}
+      <div class="lp-explain ${ok ? "ok" : "learn"}"><b class="lp-verdict">${head}</b>${note ? `<p>${esc(note)}</p>` : ""}${explainFor(r, ok, chosen)}
       ${!ok && !missedBefore ? `<p class="lp-again">This one comes back once at the end.</p>` : ""}</div>
       <button class="button primary wide" type="button" data-lp-next>Continue</button>`;
+    keepHeight();
     el().querySelector("[data-lp-next]").focus({ preventScroll: true });
     st.lastOk = ok;
   }
@@ -232,7 +250,7 @@ window.LessonPlay = (() => {
       if (r.options[j] === r.answer) b.classList.add("right");
       else if (j === i) b.classList.add("wrong");
     });
-    if (r.type === "pick-de" || r.type === "next") say(r.answer);
+    if (r.type === "pick-de" || r.type === "next" || r.sayRight) say(r.sayRight || r.answer);
     finishRound(ok, chosen);
   }
 
@@ -269,8 +287,7 @@ window.LessonPlay = (() => {
     if (st.answered) return;
     const answer = el().querySelector("[data-lp-answer]");
     const bank = el().querySelector("[data-lp-bank]");
-    (tile.parentElement === bank ? answer : bank).append(tile);
-    el().querySelector("[data-lp-check]").disabled = bank.childElementCount > 0;
+    el().querySelector("[data-lp-check]").disabled = UI.moveTile(tile, answer, bank) > 0;
   }
   function checkTiles() {
     if (st.answered) return;
@@ -324,15 +341,16 @@ window.LessonPlay = (() => {
   }
 
   function renderEnd() {
+    el().style.minHeight = "";
     const data = load();
     const prev = data[st.index];
     data[st.index] = { times: (prev?.times || 0) + 1, last: new Date().toISOString().slice(0, 10), firstTry: st.firstTry, total: st.total };
     save(data);
+    window.LessonSteps?.nav();
     const learned = st.learned;
     const lesson = course[st.index];
     el().innerHTML = `
       <div class="lp-end">
-        <p class="eyebrow">Üben &amp; verstehen</p>
         <h2>Done, ${st.firstTry === st.total ? "and everything clicked first time." : "and every round is now explained."}</h2>
         <p class="lp-lead">${st.firstTry} of ${st.total} rounds right on the first try. ${learned.length ? "These were new or tricky. Here they are once more, in short:" : "Nothing to repeat. Try the speaking task below next."}</p>
         ${learned.length ? `<ul class="lp-recap">${learned.map(r => `<li>${recap(r)}</li>`).join("")}</ul>` : ""}

@@ -1,4 +1,4 @@
-/* Sprechen! — practice features: dashboard, flashcards (spaced repetition), gap texts,
+/* Wortbahn — practice features: dashboard, flashcards (spaced repetition), gap texts,
    fill-in tables, article trainer, quizzes / A1 mock exam and grammar chapters.
    Relies on globals from index.html: course, usefulWordGroups, speakGerman, canSpeak, state, chooseLesson. */
 (() => {
@@ -15,7 +15,7 @@
   const audioOK = typeof canSpeak !== "undefined" && canSpeak;
   const localDay = (t = Date.now()) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
   const dayKey = () => new Date(localDay()).toISOString().slice(0, 10);
-  const speakBtn = text => audioOK ? `<button class="icon-btn" type="button" data-say="${esc(text)}" aria-label="Listen: ${esc(text)}">🔊</button>` : "";
+  const speakBtn = text => audioOK ? `<button class="icon-btn" type="button" data-say="${esc(text)}" aria-label="Listen: ${esc(text)}">${UI.icon("sound")}</button>` : "";
   const articleClass = text => (/^(der|die|das) /.exec(text) || [])[1] || "";
 
   const progress = load("sprechen-practice-v1", { quiz: {}, mock: [], gaps: {}, tables: {}, artikel: 0 });
@@ -49,34 +49,37 @@
   const judgeNote = { case: "Watch your capital letters (German nouns are capitalised).", umlaut: "Almost! Write ä, ö, ü or ß." };
 
   /* ================================================================ Router */
-  const ROUTES = ["start", "stunden", "karten", "ueben", "test", "grammatik"];
-  const TITLES = { start: "Home", stunden: "Lessons", karten: "Flashcards", ueben: "Practice", test: "Test", grammatik: "Grammar" };
-  let currentView = "";
+  /* Views register themselves here: { title, el, render(sub, id) }. */
+  const VIEWS = {};
+  const register = (name, view) => { VIEWS[name] = view; };
+  let currentView = "", currentKey = "";
   let firstRoute = true;
   function route() {
     const [rawName, sub, id] = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
-    const name = ROUTES.includes(rawName) ? rawName : "start";
-    const changed = name !== currentView;
-    const requestedLesson = name === "stunden" && /^\d+$/.test(sub) ? Number(sub) - 1 : -1;
-    const lessonChanged = requestedLesson >= 0 && requestedLesson < course.length && requestedLesson !== lessonIndex;
-    currentView = name;
-    document.body.dataset.view = name;
+    let name = VIEWS[rawName] ? rawName : "start";
+    const requested = name === "stunden" && /^\d+$/.test(sub) ? Number(sub) - 1 : -1;
+    const lesson = requested >= 0 && requested < course.length;
+    const view = lesson ? { title: course[requested].title, el: "view-lessons" } : VIEWS[name];
+    // Tabs and drills inside one view keep their scroll position; a new page starts at the top.
+    const key = lesson ? `lesson${requested}` : ["ueben", "test", "karten"].includes(name) ? name : [name, sub, id].join("/");
+    const changed = key !== currentKey;
+    currentView = lesson ? "lektion" : name; currentKey = key;
+    document.body.dataset.view = currentView;
+    document.querySelectorAll(".view").forEach(el => el.classList.toggle("is-active", el.id === view.el));
     document.querySelectorAll("[data-route]").forEach(link => {
       const active = link.dataset.route === name;
       link.classList.toggle("active", active);
       if (active) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
     });
-    const title = byId("appbarTitle");
-    if (title) title.textContent = TITLES[name];
+    document.querySelector(".more-btn")?.classList.toggle("active", Boolean(document.querySelector(`#moreMenu [data-route="${name}"]`)));
     if (audioOK && changed) TTS.stop();
-    ({ start: renderStart, karten: renderCards, ueben: () => renderPractice(sub, id), test: () => renderQuizHome(sub), grammatik: () => renderGrammar(sub) })[name]?.();
-    if (lessonChanged) chooseLesson(requestedLesson);
-    document.title = `${name === "stunden" ? course[lessonIndex].title : TITLES[name]} — Sprechen!`;
-    if (changed || lessonChanged) {
+    if (lesson) chooseLesson(requested); else view.render(sub, id);
+    document.title = `${view.title} — Wortbahn`;
+    if (changed) {
       window.scrollTo({ top: 0, behavior: "instant" });
       if (firstRoute) firstRoute = false;
       else {
-        const heading = document.querySelector(name === "stunden" ? "#lessonTitle" : `#view-${{ start: "start", karten: "cards", ueben: "practice", test: "quiz", grammatik: "grammar" }[name]} h1`);
+        const heading = byId(view.el).querySelector("h1");
         if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
       }
     }
@@ -86,11 +89,15 @@
   /* ================================================================ Flashcards (SRS) */
   const MIN = 60e3, DAY = 864e5;
   const srs = load("sprechen-srs-v1", { cards: {}, day: "", newCount: 0, newPerDay: 15, dir: "de", deck: "words" });
+  // The course's second speaker was renamed; cards are stored under their text, so move what was learned to the new text.
+  for (const id of Object.keys(srs.cards)) if (/^p:.*(Motia|M–O–T–I–A)/.test(id)) { srs.cards[id.replace("Motia H.", "Noa Levi.").replace("Motia", "Noa").replace("M–O–T–I–A", "N–O–A")] ??= srs.cards[id]; delete srs.cards[id]; }
   const saveSrs = () => persist("sprechen-srs-v1", srs);
   const resetDay = () => { if (srs.day !== dayKey()) { srs.day = dayKey(); srs.newCount = 0; saveSrs(); } };
 
-  const wordCards = () => usefulWordGroups.flatMap(([, list]) => list.map(([de, en]) => ({ id: "w:" + de, de, en })));
+  const allWordGroups = [...usefulWordGroups, ...(window.EXTRA_WORDS || [])];
+  const wordCards = () => allWordGroups.flatMap(([, list]) => list.map(([de, en]) => ({ id: "w:" + de, de, en })));
   const phraseCards = lessons => uniqBy(lessons.flatMap(lesson => lesson.phrases.map(([de, en]) => ({ id: "p:" + de, de, en }))), c => c.id);
+  const lessonWords = i => LESSON_EXTRA[i].words.split("|").map(p => { const [de, en] = p.split("="); return { id: "w:" + de, de, en }; });
   const tableById = id => D.tables.find(t => t.id === id);
   let decks = [];
   function buildDecks() {
@@ -101,16 +108,17 @@
       return t.head.slice(1).map((verb, col) => ({ id: "v:f:" + verb, de: `du ${t.rows[1][col + 1]} · er ${t.rows[2][col + 1]} · ihr ${t.rows[4][col + 1]}`, en: `${verb}: du / er / ihr`, deFront: verb, hint: "du · er · ihr forms?" }));
     });
     decks = [
-      { key: "words", group: "Vocabulary", label: "All 200 A1 words", cards: wordCards() },
+      { key: "words", group: "Vocabulary", label: `All ${wordCards().length} A1 words`, cards: wordCards() },
+      { key: "lw", group: "Vocabulary", label: "Words from the lessons", cards: uniqBy(course.flatMap((_, i) => lessonWords(i)), c => c.id) },
       { key: "nouns", group: "Vocabulary", label: "60 nouns with articles", cards: nounCards },
-      ...usefulWordGroups.map(([title, list], i) => ({ key: "wg" + i, group: "Vocabulary by topic", label: title, cards: list.map(([de, en]) => ({ id: "w:" + de, de, en })) })),
+      ...allWordGroups.map(([title, list], i) => ({ key: "wg" + i, group: "Vocabulary by topic", label: title, cards: list.map(([de, en]) => ({ id: "w:" + de, de, en })) })),
       { key: "phr-a11", group: "Phrases", label: "A1.1 · Lessons 1–14", cards: phraseCards(course.slice(0, 14)) },
       { key: "phr-a12", group: "Phrases", label: "A1.2 · Lessons 15–20", cards: phraseCards(course.slice(14, 20)) },
       { key: "phr-a1p", group: "Phrases", label: "A1 exam bridge · Lessons 21–24", cards: phraseCards(course.slice(20, 24)) },
-      { key: "phr-a2", group: "Phrases", label: "A2 · Lessons 25–36", cards: phraseCards(course.slice(24)) },
+      { key: "phr-a2", group: "Phrases", label: "A2 · Lessons 25–48", cards: phraseCards(course.slice(24)) },
       { key: "pp", group: "Grammar", label: "Perfect tense: past participles", cards: perfekt },
       { key: "vf", group: "Grammar", label: "Verb forms: du · er · ihr", cards: verbForms },
-      ...course.map((lesson, i) => ({ key: "l" + i, group: "Single lessons", label: `${i + 1}. ${lesson.title}`, cards: phraseCards([lesson]) }))
+      ...course.map((lesson, i) => ({ key: "l" + i, group: "Single lessons", label: `${i + 1}. ${lesson.title}`, cards: [...lessonWords(i), ...phraseCards([lesson])] }))
     ];
   }
   const currentDeck = () => decks.find(d => d.key === srs.deck) || decks[0];
@@ -181,7 +189,7 @@
     const stats = deckStats(deck);
     const groups = [...new Set(decks.map(d => d.group))];
     byId("view-cards").innerHTML = `
-      <header class="view-head"><p class="eyebrow">Flashcards · Spaced repetition</p><h1>Flashcards</h1><p class="lead">Works like Anki: you see a card, try to remember the answer, flip it, and rate yourself honestly. Hard cards come back soon; easy ones only after days.</p></header>
+      <header class="view-head"><h1>Flashcards</h1><p class="lead">Works like Anki: you see a card, try to remember the answer, flip it, and rate yourself honestly. Hard cards come back soon; easy ones only after days.</p></header>
       <div class="cards-layout">
       <div class="toolbar" id="cardsToolbar">
         <label class="field"><span>Deck</span><select id="deckSelect">${groups.map(g => `<optgroup label="${esc(g)}">${decks.filter(d => d.group === g).map(d => `<option value="${d.key}" ${d.key === deck.key ? "selected" : ""}>${esc(d.label)} (${d.cards.length})</option>`).join("")}</optgroup>`).join("")}</select></label>
@@ -201,7 +209,7 @@
     cardFlipped = false;
     if (!activeCard) {
       const stats = deckStats(currentDeck());
-      stage.innerHTML = `<div class="empty-state"><div class="empty-icon">🎉</div><h2>Done for today!</h2><p>${stats.fresh ? `${stats.fresh} new cards are still waiting in this deck.` : "You have seen every card in this deck."}</p><p class="subtle">${nextDueNote()}</p>${stats.fresh ? `<button class="button primary" type="button" data-more-new>Learn 10 more new cards</button>` : ""}</div>`;
+      stage.innerHTML = `<div class="empty-state"><h2>Done for today!</h2><p>${stats.fresh ? `${stats.fresh} new cards are still waiting in this deck.` : "You have seen every card in this deck."}</p><p class="subtle">${nextDueNote()}</p>${stats.fresh ? `<button class="button primary" type="button" data-more-new>Learn 10 more new cards</button>` : ""}</div>`;
       return;
     }
     stage.innerHTML = cardHTML();
@@ -218,10 +226,11 @@
         <div class="flash-top">${tag}${frontIsGerman ? speakBtn(front) : ""}</div>
         <div class="flash-front ${frontIsGerman ? articleClass(front) : ""}">${esc(front)}</div>
         ${c.hint && frontIsGerman ? `<div class="flash-hint">${esc(c.hint)}</div>` : ""}
-        ${cardFlipped ? `<div class="flash-divider"></div><div class="flash-back ${frontIsGerman ? "" : articleClass(c.de)}">${esc(frontIsGerman ? c.en : c.de)} ${frontIsGerman ? "" : speakBtn(c.de)}</div>${frontIsGerman && c.deFront ? `<div class="flash-sub">${esc(c.de)} ${speakBtn(c.de)}</div>` : ""}` : `<div class="flash-tap">Tap to flip</div>`}
+        <div class="flash-answer ${cardFlipped ? "" : "ghost"}" ${cardFlipped ? "" : 'aria-hidden="true" inert'}><div class="flash-divider"></div><div class="flash-back ${frontIsGerman ? "" : articleClass(c.de)}">${esc(frontIsGerman ? c.en : c.de)} ${frontIsGerman ? "" : speakBtn(c.de)}</div>${frontIsGerman && c.deFront ? `<div class="flash-sub">${esc(c.de)} ${speakBtn(c.de)}</div>` : ""}</div>
+        ${cardFlipped ? "" : `<div class="flash-tap">Tap to flip</div>`}
       </div>
       ${cardFlipped ? `<div class="rate-row">${[[1, "Again", "again"], [2, "Hard", "hard"], [3, "Good", "good"], [4, "Easy", "easy"]].map(([r, label, cls]) => `<button class="rate ${cls}" type="button" data-rate="${r}"><b>${label}</b><small>${intervalLabel(s, r)}</small></button>`).join("")}</div>` : `<button class="button primary wide" type="button" data-flip>Show answer</button>`}
-      <p class="kbd-hint">Space: flip · 1 – 4: rate</p>`;
+      <p class="kbd-hint">Space flips the card, 1 to 4 rate it</p>`;
   }
   function flipCard() {
     if (!activeCard || cardFlipped) return;
@@ -236,6 +245,7 @@
     srs.cards[activeCard.id] = schedule(prev, rating);
     lastCardId = activeCard.id;
     saveSrs();
+    UI.hit(1);
     renderCards();
   }
 
@@ -257,8 +267,8 @@
     practiceState.tab = tab;
     const el = byId("view-practice");
     el.innerHTML = `
-      <header class="view-head"><p class="eyebrow">Write · Remember · Check</p><h1>Practice</h1><p class="lead">Type the missing words in sentences, complete the case and verb tables, and train der / die / das. Press <b>Check</b> to see your score — your best result for each exercise is saved.</p></header>
-      <div class="tabs" role="tablist">${[["luecken", "✏️ Gaps"], ["tabellen", "▦ Tables"], ["artikel", "🎨 Articles"]].map(([k, l]) => `<a class="tab ${k === tab ? "active" : ""}" role="tab" aria-selected="${k === tab}" href="#/ueben/${k}">${l}</a>`).join("")}</div>
+      <header class="view-head"><h1>Practice</h1><p class="lead">Type the missing words in sentences, complete the case and verb tables, and train der / die / das. Press <b>Check</b> to see your score — your best result for each exercise is saved.</p></header>
+      <div class="tabs" role="tablist">${[["luecken", "Gaps"], ["tabellen", "Tables"], ["artikel", "Articles"]].map(([k, l]) => `<a class="tab ${k === tab ? "active" : ""}" role="tab" aria-selected="${k === tab}" href="#/ueben/${k}">${l}</a>`).join("")}</div>
       <div id="practiceBody"></div>`;
     if (tab === "luecken") renderGapHome(id);
     if (tab === "tabellen") renderTableHome(id);
@@ -278,7 +288,7 @@
     body.innerHTML = `
       <div class="chooser">
         <p class="chooser-label">Grammar topics</p>
-        <div class="chip-grid">${D.gaps.map(g => `<a class="chip-card ${g.id === id ? "active" : ""}" href="#/ueben/luecken/${g.id}"><span class="chip-icon">${g.icon}</span><span class="chip-title">${esc(g.title)}</span>${scoreBadge(progress.gaps[g.id])}</a>`).join("")}</div>
+        <div class="chip-grid">${D.gaps.map(g => `<a class="chip-card ${g.id === id ? "active" : ""}" href="#/ueben/luecken/${g.id}"><span class="chip-title">${esc(g.title)}</span>${scoreBadge(progress.gaps[g.id])}</a>`).join("")}</div>
         <p class="chooser-label">From your lessons (with a word bank)</p>
         <label class="field inline"><select id="gapLessonSelect"><option value="">Choose a lesson …</option>${course.map((l, i) => `<option value="${i}" ${isLesson && Number(id.slice(7)) === i ? "selected" : ""}>${i + 1}. ${esc(l.title)} ${progress.gaps["stunde-" + i] ? `· ${progress.gaps["stunde-" + i]}%` : ""}</option>`).join("")}</select></label>
       </div>
@@ -286,7 +296,7 @@
     body.querySelectorAll(".chip-grid").forEach(centerActiveChip);
     if (cat) startGapExercise(cat.id, cat.title, sample(cat.items, Math.min(10, cat.items.length)).map(([s, hint]) => ({ s, hint })), false);
     else if (isLesson) startLessonGaps(Number(id.slice(7)));
-    else byId("gapExercise").innerHTML = `<div class="empty-state small"><div class="empty-icon">✏️</div><p><b>How it works:</b> pick a grammar topic above. You get about 10 sentences with a missing word — type the correct German form. Tip: start with <b>sein &amp; haben</b> and <b>Präsens</b>.</p></div>`;
+    else byId("gapExercise").innerHTML = `<div class="empty-state small"><p><b>How it works:</b> pick a grammar topic above. You get about 10 sentences with a missing word — type the correct German form. Tip: start with <b>sein &amp; haben</b> and <b>Präsens</b>.</p></div>`;
   }
   function startLessonGaps(index) {
     const lesson = course[index];
@@ -298,7 +308,7 @@
     const bank = withBank ? shuffle(items.map(i => i.word)) : [];
     byId("gapExercise").innerHTML = `
       <section class="exercise" data-gap-key="${esc(key)}">
-        <div class="exercise-head"><h2>${esc(title)}</h2><button class="button small" type="button" data-gap-new>🔀 New round</button></div>
+        <div class="exercise-head"><h2>${esc(title)}</h2><button class="button small" type="button" data-gap-new>New round</button></div>
         ${withBank ? `<div class="word-bank" aria-label="Word bank">${bank.map(w => `<button type="button" class="bank-word" data-bank="${esc(w)}">${esc(w)}</button>`).join("")}</div>` : `<p class="subtle"><b>Task:</b> type the missing German word in each gap. The hint in brackets shows the base verb, the rule, or what the gap asks for.</p>`}
         <ol class="gap-list">${items.map(item => `<li class="gap-item"><div class="gap-line">${gapSentence(item.s)}</div><div class="gap-hint">${withBank ? `<span class="english-hint">${esc(item.hint)}</span>` : `(${esc(item.hint)})`}</div><div class="gap-feedback"></div></li>`).join("")}</ol>
         <div class="sticky-actions">${umlautBar()}<div class="action-row"><button class="button primary" type="button" data-gap-check>Check</button><button class="button" type="button" data-gap-reveal>Show answers</button></div><p class="result-line" role="status" aria-live="polite"></p></div>
@@ -330,6 +340,7 @@
       if (fb) fb.innerHTML = notes.join(" ");
     });
     const score = pct(right, total);
+    UI.hit(total);
     if (key) {
       const [bucket, id] = key.startsWith("table:") ? ["tables", key.slice(6)] : ["gaps", key];
       progress[bucket][id] = Math.max(score, progress[bucket][id] || 0);
@@ -337,7 +348,7 @@
     }
     const line = container.querySelector(".result-line");
     if (line) line.setAttribute("role", "status");
-    if (line) line.innerHTML = `<b>${right} / ${total}</b> correct · ${score}% ${score === 100 ? "🎉 Perfect!" : score >= 80 ? "👍 Very good!" : score >= 50 ? "Keep going!" : "Study the corrections, then try a new round."}`;
+    if (line) line.innerHTML = `<b>${right} / ${total}</b> correct · ${score}% ${score === 100 ? "Perfect!" : score >= 80 ? "Very good!" : score >= 50 ? "Keep going!" : "Study the corrections, then try a new round."}`;
   }
   function revealGaps(container) {
     container.querySelectorAll("input[data-answers]").forEach(input => {
@@ -354,7 +365,7 @@
     const groups = [...new Set(D.tables.map(t => t.group))];
     byId("practiceBody").innerHTML = `
       <div class="chooser">${groups.map(g => `<p class="chooser-label">${g === "Kasus" ? "Cases &amp; articles" : "Verb conjugation"}</p><div class="chip-grid">${D.tables.filter(t => t.group === g).map(t => `<a class="chip-card ${t.id === id ? "active" : ""}" href="#/ueben/tabellen/${t.id}"><span class="chip-title">${esc(t.title)}</span>${scoreBadge(progress.tables[t.id])}</a>`).join("")}</div>`).join("")}</div>
-      <div id="tableExercise">${table ? "" : `<div class="empty-state small"><div class="empty-icon">▦</div><p><b>How it works:</b> pick a table above and type the missing forms into the empty cells. Choose <b>Easy</b> (a few blanks), <b>Medium</b>, or <b>All</b> (everything blank). The case tables are the heart of A1 grammar.</p></div>`}</div>`;
+      <div id="tableExercise">${table ? "" : `<div class="empty-state small"><p><b>How it works:</b> pick a table above and type the missing forms into the empty cells. Choose <b>Easy</b> (a few blanks), <b>Medium</b>, or <b>All</b> (everything blank). The case tables are the heart of A1 grammar.</p></div>`}</div>`;
     byId("practiceBody").querySelectorAll(".chip-grid").forEach(centerActiveChip);
     if (table) renderFillTable(table);
   }
@@ -366,24 +377,24 @@
       <section class="exercise" data-gap-key="table:${t.id}">
         <div class="exercise-head"><div><h2>${esc(t.title)}</h2><p class="subtle">${esc(t.note)}</p></div><div class="seg" role="group" aria-label="Difficulty">${["easy", "medium", "all"].map(l => `<button type="button" data-level="${l}" class="${practiceState.level === l ? "active" : ""}">${l[0].toUpperCase() + l.slice(1)}</button>`).join("")}</div></div>
         <div class="table-wrap"><table class="fill-table"><thead><tr>${t.head.map(h => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>${t.rows.map((row, r) => `<tr><th scope="row">${esc(row[0])}</th>${row.slice(1).map((cell, c) => blanks.has(`${r}:${c + 1}`) ? `<td class="blank"><input type="text" data-answers="${esc(cell)}" aria-label="${esc(row[0])}, ${esc(t.head[c + 1])}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></td>` : `<td>${esc(cell.split("|")[0])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
-        <div class="sticky-actions">${umlautBar()}<div class="action-row"><button class="button primary" type="button" data-gap-check>Check</button><button class="button" type="button" data-gap-reveal>Show answers</button><button class="button" type="button" data-table-new>🔀 New blanks</button></div><p class="result-line" aria-live="polite"></p></div>
+        <div class="sticky-actions">${umlautBar()}<div class="action-row"><button class="button primary" type="button" data-gap-check>Check</button><button class="button" type="button" data-gap-reveal>Show answers</button><button class="button" type="button" data-table-new>New blanks</button></div><p class="result-line" aria-live="polite"></p></div>
       </section>`;
   }
 
   function nounPool() {
-    const fromWords = usefulWordGroups.flatMap(([, list]) => list).filter(([de]) => /^(der|die|das) [A-ZÄÖÜ]/.test(de)).map(([de, en]) => [de.split(" ")[0], de.slice(4), en]);
+    const fromWords = allWordGroups.flatMap(([, list]) => list).filter(([de]) => /^(der|die|das) [A-ZÄÖÜ]/.test(de)).map(([de, en]) => [de.split(" ")[0], de.slice(4), en]);
     return uniqBy([...fromWords, ...D.nouns], ([a, n]) => a + n);
   }
   function renderArtikel() {
     const body = byId("practiceBody");
     if (!practiceState.artikel) {
-      body.innerHTML = `<section class="exercise artikel-intro"><div class="empty-icon">🎨</div><h2>Article trainer</h2><p>You will see 20 nouns from the A1 vocabulary list. Tap the correct article — <b class="art-der">der</b>, <b class="art-die">die</b> or <b class="art-das">das</b> — as quickly as you can. Nouns you get wrong are listed at the end so you can review them.</p><p class="subtle">Best score: ${progress.artikel ? progress.artikel + " / 20" : "none yet"}</p><button class="button primary" type="button" data-artikel-start>Start</button></section>`;
+      body.innerHTML = `<section class="exercise artikel-intro"><h2>Article trainer</h2><p>You will see 20 nouns from the A1 vocabulary list. Tap the correct article — <b class="art-der">der</b>, <b class="art-die">die</b> or <b class="art-das">das</b> — as quickly as you can. Nouns you get wrong are listed at the end so you can review them.</p><p class="subtle">Best score: ${progress.artikel ? progress.artikel + " / 20" : "none yet"}</p><button class="button primary" type="button" data-artikel-start>Start</button></section>`;
       return;
     }
     const s = practiceState.artikel;
     if (s.i >= s.items.length) {
       progress.artikel = Math.max(progress.artikel || 0, s.right); saveProgress();
-      body.innerHTML = `<section class="exercise artikel-intro"><div class="empty-icon">${s.right >= 17 ? "🏆" : s.right >= 12 ? "👍" : "💪"}</div><h2>${s.right} / ${s.items.length} correct</h2>${s.wrong.length ? `<p>Review these nouns:</p><div class="word-bank">${s.wrong.map(([art, n]) => `<span class="bank-word static art-${art}">${art} ${esc(n)}</span>`).join("")}</div>` : `<p>All correct — excellent!</p>`}<button class="button primary" type="button" data-artikel-start>Play again</button></section>`;
+      body.innerHTML = `<section class="exercise artikel-intro"><h2>${s.right} / ${s.items.length} correct</h2>${s.wrong.length ? `<p>Review these nouns:</p><div class="word-bank">${s.wrong.map(([art, n]) => `<span class="bank-word static art-${art}">${art} ${esc(n)}</span>`).join("")}</div>` : `<p>All correct — excellent!</p>`}<button class="button primary" type="button" data-artikel-start>Play again</button></section>`;
       return;
     }
     const [art, noun, en] = s.items[s.i];
@@ -394,7 +405,7 @@
         <div class="artikel-noun">${s.answered ? `<span class="art-${art}">${art}</span> ` : "___ "}${esc(noun)}</div>
         <p class="artikel-en">${esc(en)}</p>
         <div class="artikel-buttons">${["der", "die", "das"].map(x => `<button type="button" class="art-btn art-${x} ${s.answered ? (x === art ? "correct" : x === s.answered ? "wrong" : "dim") : ""}" data-artikel="${x}" ${s.answered ? "disabled" : ""}>${x}</button>`).join("")}</div>
-        ${s.answered ? `<button class="button primary wide" type="button" data-artikel-next>Next →</button>` : ""}
+        ${s.answered ? `<button class="button primary wide" type="button" data-artikel-next>Next</button>` : ""}
       </section>`;
     byId("practiceBody").querySelector(s.answered ? "[data-artikel-next]" : ".art-btn")?.focus({ preventScroll: true });
   }
@@ -431,7 +442,7 @@
   }
 
   function vocabQuestions() {
-    const groups = usefulWordGroups;
+    const groups = allWordGroups;
     return Array.from({ length: 20 }, (_, i) => {
       const [, list] = groups[Math.floor(Math.random() * groups.length)];
       const [de, en] = list[Math.floor(Math.random() * list.length)];
@@ -452,27 +463,35 @@
     renderQuizQuestion();
   }
   function renderQuizHome(sub) {
+    if (sub === "a2" && window.A2Exam) { quiz = null; A2Exam.render(location.hash.split("/")[3]); return; }
+    if (sub === "tastatur" && window.Keyboard) { quiz = null; Keyboard.render(); return; }
     if (window.A1Exam?.render(sub)) { quiz = null; return; }
     if (quiz && sub === "laufend") return renderQuizQuestion();
     quiz = null;
     const best = k => progress.quiz[k];
     const examBest = window.A1Exam?.best() || 0;
+    const days = UI.daysToExam();
+    const score = (n, sub) => `<span class="feature-score">${n ? `Best: ${n} / 100` : sub}</span>`;
     byId("view-quiz").innerHTML = `
-      <header class="view-head"><p class="eyebrow">Test · Review · Exam prep</p><h1>Test &amp; A1 exam</h1><p class="lead">Prepare for Goethe-Zertifikat A1: Start Deutsch 1 with full mock exams and targeted training, or review four lessons at a time.</p>
-        <div class="action-row"><button class="button" type="button" data-jump-to-units>Jump to unit quizzes ↓</button></div>
-      </header>
-      <section class="feature-grid">
-        <a class="feature-card accent" href="#/test/pruefung"><span class="feature-icon">🎓</span><b>A1 mock exam</b><span>All four modules, built and scored like Goethe Start Deutsch 1: 15 listening items, 15 reading items, a form, a message and speaking.</span>${examBest ? `<span class="feature-score">Best: ${examBest} / 100</span>` : `<span class="feature-score">Not taken yet</span>`}</a>
-        <a class="feature-card" href="#/test/training"><span class="feature-icon">🎯</span><b>Train single parts</b><span>One exam part at a time, such as Hören Teil 2 or Lesen Teil 3, with instant feedback and transcripts.</span></a>
-        <a class="feature-card" href="#/test/zahlen"><span class="feature-icon">🔢</span><b>Numbers &amp; spelling</b><span>Phone numbers, prices, times like <i lang="de">halb acht</i>, and the German alphabet. These are where most points get lost.</span></a>
-        <a class="feature-card" href="#/test/a1"><span class="feature-icon">📘</span><b>Exam guide</b><span>How the exam works, how it’s scored and where candidates lose points.</span></a>
-        <a class="feature-card" href="#/test/sprechen"><span class="feature-icon">🗣️</span><b>Speaking practice</b><span>Self-introduction, topic cards, picture cards and partner questions. Record yourself and compare.</span></a>
-        <a class="feature-card" href="#/test/schreiben"><span class="feature-icon">✉️</span><b>Writing practice</b><span>Eight short-message tasks, formal and informal, with clickable phrases and the official rubric.</span></a>
+      <header class="view-head"><h1>Exam</h1><p class="lead">Goethe-Zertifikat A1: Start Deutsch 1. Four parts, 100 points, 60 to pass. ${days > 0 ? `<b>${days} ${days === 1 ? "day" : "days"} to go.</b>` : `<button class="link" type="button" data-open-settings>Set your exam date</button>`}</p></header>
+      <section class="feature-grid exam-top">
+        <a class="feature-card accent" href="#/test/pruefung"><b>A1 mock exam</b><span>Three complete exams, timed and scored like the real one.</span>${score(examBest, "Not taken yet")}</a>
+        <a class="feature-card" href="#/test/mini"><b>Mini exam</b><span>All four skills in 15 minutes, with a projected score.</span></a>
+        <a class="feature-card" href="#/test/training"><b>Train single parts</b><span>One Teil at a time, with instant feedback and transcripts.</span></a>
       </section>
-      <div class="action-row"><a class="button primary" href="#/test/mini">⚡ 15-min Mini-Prüfung</a><a class="button" href="#/test/uhrzeit">🕐 What’s the hour?</a><button class="button" type="button" data-start-vocab>Vocabulary sprint${best("vocab") ? ` · ${best("vocab")}%` : ""}</button><button class="button" type="button" data-start-grammar>Grammar drill</button><a class="button" href="${goetheSamples}" target="_blank" rel="noopener">Official Goethe sample exams ↗</a></div>
+      <h2 class="section-title">Get ready</h2>
+      <section class="feature-grid three">
+        <a class="feature-card" href="#/test/zahlen"><b>Numbers, times, spelling</b><span>Phone numbers, prices, <i lang="de">halb acht</i> and the alphabet.</span></a>
+        <a class="feature-card" href="#/test/uhrzeit"><b>What’s the time?</b><span>Read a clock aloud, the everyday and the official way.</span></a>
+        <a class="feature-card" href="#/test/tastatur"><b>German keyboard</b><span>Some centres run the exam on a laptop. Find ä, ß, @ and the swapped Y and Z before the day.</span></a>
+        <a class="feature-card" href="#/test/sprechen"><b>Speaking</b><span>Introduction, word cards, picture cards, live examiner.</span></a>
+        <a class="feature-card" href="#/test/schreiben"><b>Writing</b><span>Eight short messages, scored with the official rubric.</span></a>
+        <a class="feature-card" href="#/test/a1"><b>Exam guide</b><span>What happens in each part and where points get lost.</span></a>
+      </section>
+      <section class="next-level"><div><h2>After A1: the A2 exam</h2><p>Lessons 25–48 are A2 level, and 45–48 prepare you for this exam. Try a full A2 practice set, with all four skills, to see how far you’ve come.</p></div><a class="button primary" href="#/test/a2">Open A2 practice</a></section>
       <h2 class="section-title" id="unitQuizzes" tabindex="-1">Unit quizzes</h2>
-      <p class="subtle">Choose replies, tap words to build German sentences, and type short missing words. Each quiz covers all four lessons. For the A1 exam, units 1–6 matter most.</p>
-      <div class="unit-grid">${UNITS.map(({ u, from, to, level }) => `<button class="unit-card ${level.startsWith("A2") ? "a2" : ""}" type="button" data-start-unit="${u}"><span class="unit-level">${level}</span><b>Unit ${u + 1}</b><span class="unit-range">Lessons ${from + 1}–${to + 1}</span><span class="unit-titles">${course.slice(from, to + 1).map(l => l.icon).join(" ")}</span>${scoreBadge(best(unitQuizKey(u)))}${best("unit" + u) != null ? `<span class="unit-range">Previous format: ${esc(best("unit" + u))}%</span>` : ""}</button>`).join("")}</div>`;
+      <p class="subtle">One quiz for every four lessons. Units 1–6 matter most for A1. <button class="link" type="button" data-start-vocab>Vocabulary sprint${best("vocab") ? ` (${best("vocab")}%)` : ""}</button> · <button class="link" type="button" data-start-grammar>Grammar drill</button> · <a href="${goetheSamples}" target="_blank" rel="noopener">Official Goethe samples</a></p>
+      <div class="unit-grid">${UNITS.map(({ u, from, to, level }) => `<button class="unit-card" style="${UI.skin(u)}" type="button" data-start-unit="${u}"><span class="line-no">${UI.lineName(u)}</span><b>Lessons ${from + 1}–${to + 1}</b><span class="unit-range">${level}</span>${scoreBadge(best(unitQuizKey(u)))}${best("unit" + u) != null ? `<span class="unit-range">Previous format: ${esc(best("unit" + u))}%</span>` : ""}</button>`).join("")}</div>`;
   }
   function renderQuizQuestion() {
     const el = byId("view-quiz");
@@ -505,6 +524,7 @@
           <div class="quiz-feedback" aria-live="polite"></div>
         </div>
       </section>`;
+    if (q.type === "tiles") UI.reserve(document.querySelector("#view-quiz [data-tile-answer]"), document.querySelector("#view-quiz [data-tile-bank]"));
   }
   function sentenceTiles(q) {
     return `
@@ -526,10 +546,9 @@
     const answer = group.querySelector("[data-tile-answer]");
     const bank = group.querySelector("[data-tile-bank]");
     const adding = tile.parentElement === bank;
-    const next = tile.nextElementSibling || tile.previousElementSibling;
-    (adding ? answer : bank).append(tile);
+    const left = UI.moveTile(tile, answer, bank), next = (adding ? bank : answer).querySelector("button");
     const check = group.querySelector("[data-tile-check]");
-    check.disabled = bank.childElementCount > 0;
+    check.disabled = left > 0;
     group.querySelector("[data-tile-status]").textContent = [...answer.children].map(button => button.textContent).join(" ");
     (next || (adding && !check.disabled ? check : tile)).focus({ preventScroll: true });
   }
@@ -664,6 +683,7 @@
     showQuizFeedback(ok, message, explain);
   }
   function showQuizFeedback(ok, message, explain) {
+    UI.hit(1);
     const last = quiz.i === quiz.questions.length - 1;
     document.querySelector("#view-quiz .quiz-feedback").innerHTML = `<div class="feedback ${ok ? "ok" : "bad"}"><b>${ok ? "✓" : "✗"} ${message}</b>${explain ? `<p>${explain}</p>` : ""}</div><button class="button primary wide" type="button" data-quiz-next>${last ? "Show results" : "Next →"}</button>`;
     document.querySelector("#view-quiz [data-quiz-next]").focus({ preventScroll: true });
@@ -694,71 +714,22 @@
     const table = t => `<div class="table-wrap"><table class="g-table"><thead><tr>${t.head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r => `<tr>${r.map((cell, i) => i ? `<td>${cell}</td>` : `<th scope="row">${cell}</th>`).join("")}</tr>`).join("")}</tbody></table></div>`;
     const prev = chapters[index - 1], next = chapters[index + 1];
     byId("view-grammar").innerHTML = `
-      <header class="view-head"><p class="eyebrow">A1 grammar · explained simply</p><h1>Grammar</h1><p class="lead">16 short chapters with rules, tables, example sentences you can listen to, and typical mistakes. Each chapter ends with buttons that take you straight to matching exercises.</p>
-        <div class="action-row"><button class="button" type="button" data-open-revision>📚 Reference: all tables, sentence lab &amp; 200 words</button></div></header>
+      <header class="view-head"><h1>Grammar</h1><p class="lead">16 short chapters with rules, tables, example sentences you can listen to, and typical mistakes. Each chapter ends with buttons that take you straight to matching exercises.</p>
+        <div class="action-row"><button class="button" type="button" data-open-revision>Reference: all tables, sentence lab &amp; 200 words</button></div></header>
       <div class="grammar-layout">
         <nav class="chapter-list" aria-label="Chapters">${chapters.map((ch, i) => `<a class="chapter-link ${i === index ? "active" : ""}" href="#/grammatik/${ch.id}" ${i === index ? 'aria-current="true"' : ""}><span class="chapter-num">${i + 1}</span><span>${esc(ch.title)}</span></a>`).join("")}</nav>
         <article class="chapter">
-          <header class="chapter-head"><span class="chapter-icon">${c.icon}</span><div><p class="eyebrow">Chapter ${index + 1} · ${c.level}</p><h2>${c.title}</h2></div></header>
+          <header class="chapter-head"><div><p class="eyebrow">Chapter ${index + 1}, ${c.level}</p><h2>${c.title}</h2></div></header>
           <div class="callout key"><b>In short</b><p>${c.summary}</p></div>
           ${c.sections.map(s => `<section class="g-section"><h3>${s.h}</h3>${s.p ? `<p>${s.p}</p>` : ""}${s.table ? table(s.table) : ""}${s.examples ? `<ul class="example-list">${s.examples.map(([de, en]) => `<li><div><b>${esc(de)}</b><span>${esc(en)}</span></div>${speakBtn(de)}</li>`).join("")}</ul>` : ""}</section>`).join("")}
           ${c.mistakes ? `<section class="g-section"><h3>Common mistakes</h3><ul class="mistake-list">${c.mistakes.map(([wrong, right, why]) => `<li><span class="wrong">✗ ${esc(wrong)}</span><span class="right">✔ ${esc(right)}</span><span class="why">${esc(why)}</span></li>`).join("")}</ul></section>` : ""}
-          ${c.tip ? `<div class="callout tip"><b>💡 Tip</b><p>${c.tip}</p></div>` : ""}
-          <div class="practice-links"><p class="eyebrow">Practise this now</p><div class="action-row">${c.practice?.gaps ? `<a class="button primary" href="#/ueben/luecken/${c.practice.gaps}">✏️ Gap sentences</a>` : ""}${c.practice?.table ? `<a class="button" href="#/ueben/tabellen/${c.practice.table}">▦ Fill in the table</a>` : ""}${c.practice?.artikel ? `<a class="button" href="#/ueben/artikel">🎨 Article trainer</a>` : ""}</div></div>
-          <nav class="pager">${prev ? `<a href="#/grammatik/${prev.id}">← ${esc(prev.title)}</a>` : "<span></span>"}${next ? `<a href="#/grammatik/${next.id}">${esc(next.title)} →</a>` : "<span></span>"}</nav>
+          ${c.tip ? `<div class="callout tip"><b>Tip</b><p>${c.tip}</p></div>` : ""}
+          <div class="practice-links"><p class="eyebrow">Practise this now</p><div class="action-row">${c.practice?.gaps ? `<a class="button primary" href="#/ueben/luecken/${c.practice.gaps}">Gap sentences</a>` : ""}${c.practice?.table ? `<a class="button" href="#/ueben/tabellen/${c.practice.table}">Fill in the table</a>` : ""}${c.practice?.artikel ? `<a class="button" href="#/ueben/artikel">Article trainer</a>` : ""}</div></div>
+          <nav class="pager">${prev ? `<a href="#/grammatik/${prev.id}">${esc(prev.title)}</a>` : "<span></span>"}${next ? `<a href="#/grammatik/${next.id}">${esc(next.title)}</a>` : "<span></span>"}</nav>
         </article>
       </div>`;
     centerActiveChip(byId("view-grammar").querySelector(".chapter-list"));
     if (id) window.scrollTo({ top: 0 });
-  }
-
-  /* ================================================================ Start / dashboard */
-  let homeShown = false;
-  function renderStart() {
-    if (!decks.length) buildDecks();
-    const a1Done = state.complete.filter(i => i < A1_LESSONS).length;
-    const words = decks[0].cards;
-    const learned = words.filter(c => { const s = srs.cards[c.id]; return s && !s.learning; }).length;
-    const dueAll = uniqBy(decks.flatMap(d => d.cards), c => c.id).filter(c => { const s = srs.cards[c.id]; return s && s.due <= Date.now(); }).length;
-    const gapAvg = Math.round(D.gaps.reduce((sum, g) => sum + (progress.gaps[g.id] || 0), 0) / D.gaps.length);
-    const tableAvg = Math.round(D.tables.reduce((sum, t) => sum + (progress.tables[t.id] || 0), 0) / D.tables.length);
-    // Older saves may hold scores from the previous short skills check.
-    const mockBest = Math.max(window.A1Exam?.best() || 0, ...progress.mock.filter(m => m.format === "skills").map(m => m.pct));
-    const parts = [pct(a1Done, A1_LESSONS), pct(learned, words.length), Math.round((gapAvg + tableAvg) / 2), mockBest];
-    const readiness = Math.round(parts[0] * 0.25 + parts[1] * 0.25 + parts[2] * 0.25 + parts[3] * 0.25);
-    const nextLesson = course.findIndex((_, i) => !state.complete.includes(i)) >= 0 ? course.findIndex((_, i) => !state.complete.includes(i)) : 0;
-    const weakest = [...D.gaps].sort((a, b) => (progress.gaps[a.id] || 0) - (progress.gaps[b.id] || 0))[0];
-    const tile = (icon, label, value, sub, p, href) => `<a class="stat-tile" href="${href}"><span class="stat-icon">${icon}</span><span class="stat-label">${label}</span><b class="stat-value">${value}</b><span class="stat-sub">${sub}</span><span class="meter"><span style="width:${p}%"></span></span></a>`;
-    byId("view-start").innerHTML = `
-      <section class="start-hero" aria-labelledby="startTitle">
-        <div class="sign">
-          <div class="sign-copy"><h1 id="startTitle">Hallo, Motia!</h1><p class="sign-sub" lang="de">Ziel: Goethe-Zertifikat A1</p></div>
-          <div class="readiness" aria-label="A1 study progress ${readiness}%"><div class="ring big" style="--p:${readiness}"><span>${readiness}%</span></div><p>on the way to A1</p></div>
-        </div>
-        <div class="start-actions">
-          <p>A little every day: one speaking lesson, a few flashcards, one exercise.</p>
-          <div class="action-row"><a class="button primary" href="#/karten">Review flashcards${dueAll ? ` (${dueAll} due)` : ""}</a><button class="button" type="button" data-go-lesson="${nextLesson}">Continue with lesson ${nextLesson + 1}</button></div>
-        </div>
-      </section>
-      <section class="stat-grid">
-        ${tile("🗣️", `A1 lessons (1–${A1_LESSONS})`, `${a1Done}/${A1_LESSONS}`, "conversation lessons completed", parts[0], "#/stunden")}
-        ${tile("🃏", "Words learned", `${learned}/${words.length}`, `${dueAll} cards due today`, parts[1], "#/karten")}
-        ${tile("✏️", "Exercises", `${parts[2]}%`, "average of gap sentences &amp; tables", parts[2], "#/ueben")}
-        ${tile("🎓", "A1 mock exam", mockBest ? `${mockBest}` : "–", "best score of 100 · pass = 60", parts[3], "#/test/pruefung")}
-      </section>
-      <h2 class="section-title">Your plan for today</h2>
-      <ol class="today-plan">
-        <li><a href="#/karten"><span>1</span><div><b>10 minutes of flashcards</b><small>Due cards first, then new words.</small></div></a></li>
-        <li><button type="button" data-go-lesson="${nextLesson}"><span>2</span><div><b>Lesson ${nextLesson + 1}: ${esc(course[nextLesson].title)}</b><small>Read the phrases out loud and act out the dialogue.</small></div></button></li>
-        <li><a href="#/ueben/luecken/${weakest.id}"><span>3</span><div><b>Gap sentences: ${esc(weakest.title)}</b><small>Your weakest grammar topic so far.</small></div></a></li>
-        <li><a href="#/test/zahlen"><span>4</span><div><b>5 minutes: numbers, times &amp; spelling</b><small>The most common source of lost points in Hören.</small></div></a></li>
-        <li><a href="#/test/pruefung"><span>5</span><div><b>Once a week: A1 mock exam or one exam part</b><small>Measure your progress against the 60-point pass mark.</small></div></a></li>
-      </ol>
-      <h2 class="section-title">What the A1 exam looks like</h2>
-      <section class="exam-grid">${D.examInfo.map(([icon, title, time, text]) => `<article class="exam-part"><span class="exam-icon">${icon}</span><div><b>${title}</b> <span class="subtle">${time}</span><p>${text}</p></div></article>`).join("")}</section>
-      <p class="subtle center">Each module counts 25 points. You pass with 60 of 100 points and must take all four modules. <a href="#/test/a1">Read the exam guide</a>. Your practice progress is saved in this browser.</p>`;
-    byId("view-start").classList.toggle("start-anim", !homeShown);
-    homeShown = true;
   }
 
   /* ================================================================ Events */
@@ -810,6 +781,7 @@
       const s = practiceState.artikel, [correct, noun] = s.items[s.i];
       s.answered = art.dataset.artikel;
       if (s.answered === correct) s.right += 1; else s.wrong.push(s.items[s.i]);
+      UI.hit(1);
       speak(`${correct} ${noun}`);
       renderArtikel();
       return;
@@ -883,10 +855,10 @@
   });
 
   /* ================================================================ In-page picker
-     Replaces the browser's native <select> popup (which some browsers draw in the wrong place,
+     Replaces the browser’s native <select> popup (which some browsers draw in the wrong place,
      unstyled) with a sheet inside the page. The <select> stays in the DOM as the source of truth. */
-  const PICKABLE = "#mobileSelect, #deckSelect, #newPerDay, #gapLessonSelect";
-  const iosNativePicker = "ongesturestart" in window; // Safari's wheel picker is already good: leave it alone
+  const PICKABLE = "#deckSelect, #newPerDay, #gapLessonSelect";
+  const iosNativePicker = "ongesturestart" in window; // Safari’s wheel picker is already good: leave it alone
   let pickerDialog = null, pickerSelect = null;
   function ensurePicker() {
     if (pickerDialog) return;
@@ -937,5 +909,18 @@
 
   window.addEventListener("hashchange", route);
   buildDecks();
-  route();
+  register("karten", { title: "Flashcards", el: "view-cards", render: renderCards });
+  register("ueben", { title: "Practice", el: "view-practice", render: renderPractice });
+  register("test", { title: "Exam", el: "view-quiz", render: renderQuizHome });
+  register("grammatik", { title: "Grammar", el: "view-grammar", render: renderGrammar });
+
+  /* Used by the other views (today, speak, stories). boot() runs once every view has registered. */
+  const allCards = uniqBy(decks.flatMap(d => d.cards), c => c.id);
+  window.Practice = {
+    register, boot: route, go, judge, judgeNote, gapParts, speakBtn, speak, pct, uniqBy, nounPool, tileWords, progress, saveProgress, srs,
+    wordCards: () => decks[0].cards, lessonWords, phraseCards, UNITS, unitScore: u => progress.quiz[unitQuizKey(u)],
+    dueCards: () => allCards.filter(c => { const s = srs.cards[c.id]; return s && s.due <= Date.now(); }).sort((a, b) => srs.cards[a.id].due - srs.cards[b.id].due),
+    rate(id, rating) { resetDay(); if (!srs.cards[id]) srs.newCount += 1; srs.cards[id] = schedule(srs.cards[id], rating); saveSrs(); },
+    nextLesson: () => { const i = course.findIndex((_, n) => !state.complete.includes(n)); return i < 0 ? course.length - 1 : i; }
+  };
 })();

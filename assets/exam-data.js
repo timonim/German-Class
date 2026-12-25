@@ -1,4 +1,4 @@
-/* Sprechen! — original material for the Goethe-Zertifikat A1: Start Deutsch 1 mock exams.
+/* Wortbahn — original material for the Goethe-Zertifikat A1: Start Deutsch 1 mock exams.
    Every set follows the official structure (Übungssatz 01, 6th edition 2024):
      Hören    Teil 1: 6 short dialogues, a/b/c, played twice
               Teil 2: 4 announcements, richtig/falsch, played once
@@ -176,7 +176,7 @@ window.A1_EXAM = (() => {
           { q: "Wie viel kostet der Kochkurs?", o: ["120 Euro.", "150 Euro.", "210 Euro."], a: 1,
             lines: [["F", "Guten Tag, hier ist die Volkshochschule. Sie haben nach dem Kochkurs gefragt. Letztes Jahr hat der Kurs hundertzwanzig Euro gekostet. Jetzt kostet er hundertfünfzig Euro. Das Essen ist im Preis. Bitte melden Sie sich bis Freitag an."]] },
           { q: "Wo ist der Schlüssel?", o: ["Im Briefkasten.", "Bei der Nachbarin.", "Im Auto."], a: 1,
-            lines: [["F", "Hallo Schatz, ich bin's. Ich komme heute erst um acht nach Hause. Der Schlüssel ist nicht im Briefkasten. Ich habe ihn Frau Klein gegeben, unserer Nachbarin im ersten Stock. Bis heute Abend!"]] },
+            lines: [["F", "Hallo Schatz, ich bin’s. Ich komme heute erst um acht nach Hause. Der Schlüssel ist nicht im Briefkasten. Ich habe ihn Frau Klein gegeben, unserer Nachbarin im ersten Stock. Bis heute Abend!"]] },
           { q: "Wann soll Herr Novak in die Praxis kommen?", o: ["Um 8.30 Uhr.", "Um 9.30 Uhr.", "Um 10.30 Uhr."], a: 0,
             lines: [["F", "Guten Morgen, Herr Novak, hier ist die Praxis Doktor Hoffmann. Sie haben heute um halb zehn einen Termin. Können Sie eine Stunde früher kommen, also um halb neun? Bitte bringen Sie Ihre Versichertenkarte mit. Danke!"]] }
         ]
@@ -398,7 +398,7 @@ window.A1_EXAM = (() => {
       points: ["Warum schreiben Sie?", "Fragen Sie nach den Hausaufgaben.", "Wann kommen Sie wieder?"],
       translation: "You are ill and can’t go to your German class tomorrow. Email your teacher, Ms Wagner: say why you are writing, ask about the homework, and say when you will be back.",
       du: false,
-      model: "Liebe Frau Wagner,\nleider bin ich krank und kann morgen nicht zum Deutschkurs kommen. Ich habe Fieber. Welche Hausaufgaben haben wir? Können Sie mir bitte schreiben? Am Montag komme ich wieder.\nViele Grüße\nMotia"
+      model: "Liebe Frau Wagner,\nleider bin ich krank und kann morgen nicht zum Deutschkurs kommen. Ich habe Fieber. Welche Hausaufgaben haben wir? Können Sie mir bitte schreiben? Am Montag komme ich wieder.\nViele Grüße\nNoa"
     },
     "umzug": {
       title: "Umzug – Hilfe gesucht",
@@ -406,7 +406,7 @@ window.A1_EXAM = (() => {
       points: ["Erzählen Sie von der Wohnung.", "Bitten Sie Max um Hilfe.", "Sagen Sie: Wann und wo?"],
       translation: "You have a new flat and are moving on Saturday. Write to your friend Max: tell him about the flat, ask him for help, and say when and where.",
       du: true,
-      model: "Lieber Max,\nich habe eine neue Wohnung! Sie hat drei Zimmer und einen Balkon. Am Samstag ziehe ich um. Kannst du mir bitte helfen? Komm bitte um zehn Uhr in die Gartenstraße 5. Danke!\nViele Grüße\nMotia"
+      model: "Lieber Max,\nich habe eine neue Wohnung! Sie hat drei Zimmer und einen Balkon. Am Samstag ziehe ich um. Kannst du mir bitte helfen? Komm bitte um zehn Uhr in die Gartenstraße 5. Danke!\nViele Grüße\nNoa"
     },
     "arzt": {
       title: "Termin beim Arzt absagen",
@@ -414,7 +414,7 @@ window.A1_EXAM = (() => {
       points: ["Entschuldigen Sie sich.", "Nennen Sie einen Grund.", "Bitten Sie um einen neuen Termin."],
       translation: "You have a doctor’s appointment on Friday but can’t go. Write to the practice: apologise, give a reason, and ask for a new appointment.",
       du: false,
-      model: "Sehr geehrte Damen und Herren,\nleider kann ich am Freitag nicht zum Termin kommen, denn ich muss arbeiten. Entschuldigung! Können Sie mir bitte einen neuen Termin geben? Am Montag oder Dienstag habe ich Zeit.\nMit freundlichen Grüßen\nMotia H."
+      model: "Sehr geehrte Damen und Herren,\nleider kann ich am Freitag nicht zum Termin kommen, denn ich muss arbeiten. Entschuldigung! Können Sie mir bitte einen neuen Termin geben? Am Montag oder Dienstag habe ich Zeit.\nMit freundlichen Grüßen\nNoa Levi"
     },
     "kino-absagen": {
       title: "Kino absagen",
@@ -422,7 +422,7 @@ window.A1_EXAM = (() => {
       points: ["Entschuldigen Sie sich.", "Warum können Sie nicht?", "Machen Sie einen neuen Vorschlag."],
       translation: "You planned to go to the cinema with your friend Julia on Saturday but can’t. Write to Julia: apologise, say why, and suggest another time.",
       du: true,
-      model: "Liebe Julia,\nes tut mir leid, aber ich kann am Samstag nicht ins Kino gehen. Meine Mutter hat Geburtstag und ich fahre zu meinen Eltern. Hast du am Sonntagabend Zeit? Dann gehen wir zusammen!\nLiebe Grüße\nMotia"
+      model: "Liebe Julia,\nes tut mir leid, aber ich kann am Samstag nicht ins Kino gehen. Meine Mutter hat Geburtstag und ich fahre zu meinen Eltern. Hast du am Sonntagabend Zeit? Dann gehen wir zusammen!\nLiebe Grüße\nNoa"
     },
     "sprachschule": {
       title: "Fragen an die Sprachschule",
@@ -430,7 +430,7 @@ window.A1_EXAM = (() => {
       points: ["Sagen Sie, warum Sie schreiben.", "Fragen Sie nach Kursen am Abend.", "Fragen Sie nach dem Preis."],
       translation: "You want to take a beginners’ German course. Email the language school: say why you are writing, ask about evening classes, and ask about the price.",
       du: false,
-      model: "Sehr geehrte Damen und Herren,\nich möchte gern einen Deutschkurs für Anfänger machen. Ich arbeite bis 17 Uhr. Haben Sie auch Kurse am Abend? Und was kostet ein Kurs?\nMit freundlichen Grüßen\nMotia H."
+      model: "Sehr geehrte Damen und Herren,\nich möchte gern einen Deutschkurs für Anfänger machen. Ich arbeite bis 17 Uhr. Haben Sie auch Kurse am Abend? Und was kostet ein Kurs?\nMit freundlichen Grüßen\nNoa Levi"
     },
     "heizung": {
       title: "Heizung kaputt",
@@ -438,7 +438,7 @@ window.A1_EXAM = (() => {
       points: ["Was ist das Problem?", "Seit wann?", "Bitten Sie um einen Termin mit einem Techniker."],
       translation: "The heating in your flat is broken. Write to your landlord, Mr Schulz: describe the problem, say since when, and ask for an appointment with a technician.",
       du: false,
-      model: "Sehr geehrter Herr Schulz,\ndie Heizung in meiner Wohnung ist kaputt. Seit Montag ist es sehr kalt. Kann bitte ein Techniker kommen? Ich bin jeden Tag ab 16 Uhr zu Hause.\nMit freundlichen Grüßen\nMotia H."
+      model: "Sehr geehrter Herr Schulz,\ndie Heizung in meiner Wohnung ist kaputt. Seit Montag ist es sehr kalt. Kann bitte ein Techniker kommen? Ich bin jeden Tag ab 16 Uhr zu Hause.\nMit freundlichen Grüßen\nNoa Levi"
     },
     "einladung-geburtstag": {
       title: "Einladung zum Geburtstag",
@@ -446,7 +446,7 @@ window.A1_EXAM = (() => {
       points: ["Laden Sie Laura ein.", "Sagen Sie: Wann und wo ist die Party?", "Was soll Laura mitbringen?"],
       translation: "It is your birthday next week and you are having a small party. Write to your friend Laura: invite her, say when and where the party is, and say what she should bring.",
       du: true,
-      model: "Liebe Laura,\nnächste Woche habe ich Geburtstag und mache eine kleine Party! Ich möchte dich gern einladen. Die Party ist am Samstag um 19 Uhr bei mir zu Hause. Kannst du bitte einen Salat mitbringen? Ich freue mich auf dich!\nLiebe Grüße\nMotia"
+      model: "Liebe Laura,\nnächste Woche habe ich Geburtstag und mache eine kleine Party! Ich möchte dich gern einladen. Die Party ist am Samstag um 19 Uhr bei mir zu Hause. Kannst du bitte einen Salat mitbringen? Ich freue mich auf dich!\nLiebe Grüße\nNoa"
     },
     "hotel-buchen": {
       title: "Zimmer im Hotel buchen",
@@ -454,7 +454,7 @@ window.A1_EXAM = (() => {
       points: ["Wann kommen Sie und wie lange bleiben Sie?", "Was für ein Zimmer brauchen Sie?", "Fragen Sie nach dem Preis mit Frühstück."],
       translation: "You want to stay three nights in Hamburg in July. Email Hotel Alsterblick: say when you arrive and how long you are staying, what kind of room you need, and ask for the price with breakfast.",
       du: false,
-      model: "Sehr geehrte Damen und Herren,\nich möchte gern ein Einzelzimmer in Ihrem Hotel buchen. Ich komme am 10. Juli an und bleibe drei Nächte bis zum 13. Juli. Wie viel kostet das Zimmer pro Nacht mit Frühstück?\nMit freundlichen Grüßen\nMotia H."
+      model: "Sehr geehrte Damen und Herren,\nich möchte gern ein Einzelzimmer in Ihrem Hotel buchen. Ich komme am 10. Juli an und bleibe drei Nächte bis zum 13. Juli. Wie viel kostet das Zimmer pro Nacht mit Frühstück?\nMit freundlichen Grüßen\nNoa Levi"
     }
   };
 
@@ -462,13 +462,13 @@ window.A1_EXAM = (() => {
   const teil1 = {
     keywords: ["Name?", "Alter?", "Land?", "Wohnort?", "Sprachen?", "Beruf?", "Hobby?"],
     intro: "Wir möchten uns kennenlernen. Erzählen Sie uns: Wer sind Sie?",
-    model: "Mein Name ist Motia. Ich bin dreißig Jahre alt. Ich komme aus Israel und wohne in Haifa. Ich spreche Hebräisch, Englisch und ein bisschen Deutsch. Ich bin Ingenieurin von Beruf. Mein Hobby ist Lesen.",
+    model: "Mein Name ist Noa. Ich bin dreißig Jahre alt. Ich komme aus Israel und wohne in Haifa. Ich spreche Hebräisch, Englisch und ein bisschen Deutsch. Ich bin Ingenieurin von Beruf. Mein Hobby ist Lesen.",
     spell: ["Wie ist Ihr Familienname? Können Sie das bitte buchstabieren?", "Woher kommen Sie? Können Sie das bitte buchstabieren?", "Wo wohnen Sie? Können Sie das bitte buchstabieren?"],
     number: ["Haben Sie ein Handy? Wie ist bitte Ihre Nummer?", "Wie ist Ihre Hausnummer?", "Wie ist die Postleitzahl von Ihrem Wohnort?", "Wie viele Personen sind in Ihrem Deutschkurs?"]
   };
 
   /* Words for the spelling trainer: names, streets and places that the exam asks for. */
-  const spellWords = ["Müller", "Schmidt", "Wagner", "Becker", "Schulz", "Hoffmann", "Krüger", "Weiß", "Yilmaz", "Novak", "Jansen", "Vogel", "Quast", "Zimmermann", "Köln", "Jena", "Würzburg", "Zwickau", "Bayreuth", "Hauptstraße", "Haifa", "Israel", "Motia", "Fischer", "Schäfer", "Voigt", "Kowalski", "Petersen", "Ludwig", "Gruber"];
+  const spellWords = ["Müller", "Schmidt", "Wagner", "Becker", "Schulz", "Hoffmann", "Krüger", "Weiß", "Yilmaz", "Novak", "Jansen", "Vogel", "Quast", "Zimmermann", "Köln", "Jena", "Würzburg", "Zwickau", "Bayreuth", "Hauptstraße", "Haifa", "Israel", "Amelie", "Fischer", "Schäfer", "Voigt", "Kowalski", "Petersen", "Ludwig", "Gruber"];
 
   /* How German letter names sound, so speech synthesis reads them like an examiner would. */
   const letterNames = { a: "A", b: "Be", c: "Ze", d: "De", e: "E", f: "Eff", g: "Ge", h: "Ha", i: "I", j: "Jott", k: "Ka", l: "Ell", m: "Emm", n: "Enn", o: "O", p: "Pe", q: "Ku", r: "Err", s: "Ess", t: "Te", u: "U", v: "Fau", w: "We", x: "Ix", y: "Üpsilon", z: "Zett", "ä": "Ä", "ö": "Ö", "ü": "Ü", "ß": "Eszett" };

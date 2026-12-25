@@ -3,19 +3,19 @@
    Use null for distractors when adding alternate word orders to a sentence. */
 const unitQuizLessons = [
   [ // First meetings
-    ["You introduce yourself at the start of class. Use sein: Ich ___ Motia H.", "bin", "With ich, sein becomes bin."],
+    ["You introduce yourself at the start of class. Use sein: Ich ___ Noa Levi.", "bin", "With ich, sein becomes bin."],
     ["Ask someone their name informally.", "Wie heißt du?", "In a W-question, heißt comes between Wie and du."],
     ["Introduce yourself as Lena using heißen, then check if your partner is Tim using du. Which pair works?", "Ich heiße Lena. Du bist Tim, oder?", "Heißt is the du form of heißen. Here you need heiße for ich and bist for du.", ["Ich heißt Lena. Du bist Tim, oder?", "Ich heiße Lena. Du bin Tim, oder?", "Ich heißt Lena. Du bin Tim, oder?"]]
   ],
   [ // Classroom German
     ["Say you have no question. Fill in the negative article: Ich habe ___ Frage.", "keine", "Frage is feminine: eine Frage becomes keine Frage."],
-    ["Say ‘I don't understand that.’", "Ich verstehe das nicht.", "Nicht goes after das when you're saying you don't understand it.", null, ["Das verstehe ich nicht."]],
-    ["Your teacher says: ‘Heute sprechen wir über die Familie.’ You heard the sentence clearly but don't know what Familie means. What do you ask?", "Was bedeutet das Wort Familie?", "Bedeuten asks about meaning. The other replies ask for spelling, pronunciation, or repetition.", ["Wie schreibt man das Wort Familie?", "Wie spricht man das Wort Familie aus?", "Können Sie den Satz bitte wiederholen?"]]
+    ["Say ‘I don’t understand that.’", "Ich verstehe das nicht.", "Nicht goes after das when you’re saying you don’t understand it.", null, ["Das verstehe ich nicht."]],
+    ["Your teacher says: ‘Heute sprechen wir über die Familie.’ You heard the sentence clearly but don’t know what Familie means. What do you ask?", "Was bedeutet das Wort Familie?", "Bedeuten asks about meaning. The other replies ask for spelling, pronunciation, or repetition.", ["Wie schreibt man das Wort Familie?", "Wie spricht man das Wort Familie aus?", "Können Sie den Satz bitte wiederholen?"]]
   ],
   [ // Names and numbers
     ["A clerk needs to spell a surname for a form. Complete their question with schreiben: Wie ___ man den Nachnamen?", "schreibt", "Man uses the same form as er or sie."],
     ["Ask your partner how old they are. Use informal German.", "Wie alt bist du?", "The conjugated verb bist follows the question phrase Wie alt."],
-    ["Motia dictates the first six digits of her phone number: ‘null fünf vier, drei zwei eins’. Which number should the receptionist write down?", "054 321", "Null fünf vier is 054. Drei zwei eins is 321.", ["045 321", "054 312", "054 231"]]
+    ["Noa dictates the first six digits of a phone number: ‘null fünf vier, drei zwei eins’. Which number should the receptionist write down?", "054 321", "Null fünf vier is 054. Drei zwei eins is 321.", ["045 321", "054 312", "054 231"]]
   ],
   [ // Home and languages
     ["Complete with a preposition: Ich komme ___ Israel, aber ich wohne in Berlin.", "aus", "Use aus for where someone comes from."],
@@ -34,7 +34,7 @@ const unitQuizLessons = [
   ],
   [
     ["Use the comparative of gern: Ich esse gern Reis, aber ich esse ___ Nudeln.", "lieber", "Lieber means you prefer the second option."],
-    ["Say ‘I don't like eating fish.’", "Ich esse nicht gern Fisch.", "Nicht gern stays together to express that you dislike doing something.", null, ["Ich esse Fisch nicht gern.", "Fisch esse ich nicht gern."]],
+    ["Say ‘I don’t like eating fish.’", "Ich esse nicht gern Fisch.", "Nicht gern stays together to express that you dislike doing something.", null, ["Ich esse Fisch nicht gern.", "Fisch esse ich nicht gern."]],
     ["You enjoy both tea and coffee, but prefer tea. Which reply says both?", "Ich trinke Kaffee gern, aber Tee lieber.", "Gern says you like coffee. Lieber says you prefer tea.", ["Ich trinke Tee gern, aber Kaffee lieber.", "Ich trinke Kaffee und Tee gleich gern.", "Ich trinke Tee gern, aber Kaffee nicht gern."]]
   ],
   [
@@ -44,13 +44,13 @@ const unitQuizLessons = [
   ],
   [
     ["The book is already on the table. Complete with the definite article: Das Buch liegt auf ___ Tisch.", "dem", "Wo? asks for a fixed location, so der Tisch becomes dem Tisch."],
-    ["You're putting it on the table. Complete with the definite article: Ich lege das Buch auf ___ Tisch.", "den", "Wohin? asks for the destination, so der Tisch becomes den Tisch."],
-    ["Which pair first says where the chair is, then where you're moving it?", "Der Stuhl steht neben dem Fenster. Ich stelle ihn neben das Sofa.", "The position uses dative dem. The destination uses accusative das.", ["Der Stuhl steht neben das Fenster. Ich stelle ihn neben das Sofa.", "Der Stuhl steht neben dem Fenster. Ich stelle ihn neben dem Sofa.", "Der Stuhl steht neben das Fenster. Ich stelle ihn neben dem Sofa."]]
+    ["You’re putting it on the table. Complete with the definite article: Ich lege das Buch auf ___ Tisch.", "den", "Wohin? asks for the destination, so der Tisch becomes den Tisch."],
+    ["Which pair first says where the chair is, then where you’re moving it?", "Der Stuhl steht neben dem Fenster. Ich stelle ihn neben das Sofa.", "The position uses dative dem. The destination uses accusative das.", ["Der Stuhl steht neben das Fenster. Ich stelle ihn neben das Sofa.", "Der Stuhl steht neben dem Fenster. Ich stelle ihn neben dem Sofa.", "Der Stuhl steht neben das Fenster. Ich stelle ihn neben dem Sofa."]]
   ],
   [
     ["You tell a friend it will get colder this evening. Use werden: Heute Abend ___ es kälter.", "wird", "Wird expresses change and agrees with es."],
-    ["Say ‘It's raining today.’", "Heute regnet es.", "Regnet stays in position two. The weather expression needs es.", null, ["Es regnet heute."]],
-    ["It's cold now and the forecast says it will get warmer tomorrow. Which forecast matches?", "Heute ist es kalt, aber morgen wird es wärmer.", "Ist describes a state. Wird describes the change to warmer weather.", ["Heute wird es wärmer, aber morgen ist es kalt.", "Heute ist es warm, aber morgen wird es kälter.", "Heute ist es kalt, aber morgen wird es kälter."]]
+    ["Say ‘It’s raining today.’", "Heute regnet es.", "Regnet stays in position two. The weather expression needs es.", null, ["Es regnet heute."]],
+    ["It’s cold now and the forecast says it will get warmer tomorrow. Which forecast matches?", "Heute ist es kalt, aber morgen wird es wärmer.", "Ist describes a state. Wird describes the change to warmer weather.", ["Heute wird es wärmer, aber morgen ist es kalt.", "Heute ist es warm, aber morgen wird es kälter.", "Heute ist es kalt, aber morgen wird es kälter."]]
   ],
   [
     ["Complete with ein in the correct form: Ich brauche ___ Apfel.", "einen", "Apfel is masculine and the direct object."],
@@ -69,7 +69,7 @@ const unitQuizLessons = [
   ],
   [
     ["Say ‘Then I go home.’", "Dann fahre ich nach Hause.", "If dann comes first, fahre comes before ich. Either way, fahre stays in position two.", null, ["Ich fahre dann nach Hause."]],
-    ["Say ‘I like cooking, but I don't like baking.’", "Ich koche gern, aber ich backe nicht gern.", "Aber connects the clauses and the second clause keeps subject + verb order."],
+    ["Say ‘I like cooking, but I don’t like baking.’", "Ich koche gern, aber ich backe nicht gern.", "Aber connects the clauses and the second clause keeps subject + verb order."],
     ["Which sentence keeps both verbs in position two within their clause?", "Ich wohne in Haifa, aber heute arbeite ich in Tel Aviv.", "Heute fills the first slot after aber, so arbeite goes before ich.", ["Ich wohne in Haifa, aber heute ich arbeite in Tel Aviv.", "Ich in Haifa wohne, aber heute arbeite ich in Tel Aviv.", "Ich wohne in Haifa, aber heute in Tel Aviv ich arbeite."]]
   ],
   [
@@ -94,18 +94,18 @@ const unitQuizLessons = [
   ],
   [
     ["Complete with ein in the correct form: Ich hätte gern ___ Kaffee.", "einen", "Kaffee is a masculine direct object, so use einen."],
-    ["Say ‘We'd like the bill.’", "Wir hätten gern die Rechnung.", "Wir takes hätten. The expression hätten gern makes the request polite.", null, ["Wir hätten die Rechnung gern."]],
+    ["Say ‘We’d like the bill.’", "Wir hätten gern die Rechnung.", "Wir takes hätten. The expression hätten gern makes the request polite.", null, ["Wir hätten die Rechnung gern."]],
     ["The server brings tea. You ordered coffee. Which reply corrects the order politely?", "Entschuldigung, ich hatte einen Kaffee bestellt.", "Entschuldigung softens the correction. Einen Kaffee is what you ordered.", ["Entschuldigung, ich hatte einen Tee bestellt.", "Entschuldigung, ich hatte einen Kaffee und einen Tee bestellt.", "Entschuldigung, ich hatte einen Kaffee abbestellt."]]
   ],
   [
     ["The shop assistant shows you a scarf (der Schal). Say you are taking it: Danke, ich nehme ___.", "ihn", "Der Schal is masculine. As a direct object, its pronoun is ihn."],
-    ["You're holding up a jacket (die Jacke). Ask ‘May I try it on?’", "Darf ich sie anprobieren?", "Die Jacke becomes sie, and the infinitive anprobieren stays together at the end."],
+    ["You’re holding up a jacket (die Jacke). Ask ‘May I try it on?’", "Darf ich sie anprobieren?", "Die Jacke becomes sie, and the infinitive anprobieren stays together at the end."],
     ["The seller shows you das Hemd, den Pullover and die Jacke. Which reply says you are taking the sweater and trying on the shirt?", "Ich nehme ihn. Darf ich es anprobieren?", "Der Pullover becomes ihn, and das Hemd becomes es.", ["Ich nehme es. Darf ich ihn anprobieren?", "Ich nehme ihn. Darf ich sie anprobieren?", "Ich nehme sie. Darf ich es anprobieren?"]]
   ],
   [ // Messages and announcements
     ["A message says: ‘Wir treffen uns nicht um sieben, sondern um halb acht.’ When do you meet?", "um halb acht (7:30)", "The part after sondern is the correct information. Halb acht means half an hour before eight.", ["um sieben (7:00)", "um halb sieben (6:30)", "um acht (8:00)"]],
     ["Ask Ms Weber formally to call you back.", "Rufen Sie mich bitte zurück.", "zurückrufen is separable: in a Sie request the verb comes first and zurück goes to the end.", null, ["Bitte rufen Sie mich zurück."]],
-    ["Complete the announcement: Der Zug nach Köln hat zwanzig Minuten ___.", "Verspätung", "Verspätung means delay. It's a noun, so it starts with a capital letter."]
+    ["Complete the announcement: Der Zug nach Köln hat zwanzig Minuten ___.", "Verspätung", "Verspätung means delay. It’s a noun, so it starts with a capital letter."]
   ],
   [ // Signs and opening hours
     ["A sign says: ‘Mo–Fr 9–18 Uhr, Sa 9–13 Uhr’. You want to go on Saturday at 3 pm. What is true?", "Am Samstag um 15 Uhr ist es geschlossen.", "On Saturday it is only open until 13 Uhr (1 pm), so at 15 Uhr it is closed.", ["Am Samstag um 15 Uhr ist es geöffnet.", "Am Samstag ist es den ganzen Tag geöffnet.", "Am Samstag ist Ruhetag."]],
@@ -113,8 +113,8 @@ const unitQuizLessons = [
     ["Ask whether the pharmacy is still open today: Ist die Apotheke heute noch ___?", "offen", "offen and geöffnet both mean open. In speech, offen is shorter and very common."]
   ],
   [ // Forms and short messages
-    ["You write to a doctor's office for the first time. Which opening fits?", "Sehr geehrte Damen und Herren,", "For an office you don't know, use the formal greeting. Hallo and Liebe … are for people you know.", ["Hallo Leute,", "Liebe Praxis,", "Hi,"]],
-    ["Give your reason with denn: I can't come because I'm working.", "Ich kann nicht kommen, denn ich arbeite.", "After denn the word order stays normal: subject first, then the verb."],
+    ["You write to a doctor’s office for the first time. Which opening fits?", "Sehr geehrte Damen und Herren,", "For an office you don’t know, use the formal greeting. Hallo and Liebe … are for people you know.", ["Hallo Leute,", "Liebe Praxis,", "Hi,"]],
+    ["Give your reason with denn: I can’t come because I’m working.", "Ich kann nicht kommen, denn ich arbeite.", "After denn the word order stays normal: subject first, then the verb."],
     ["You write to your friend Max: Kannst du mir am Samstag helfen? Danke für ___ Hilfe!", "deine", "With du the possessive is dein. Hilfe is feminine, so it becomes deine."]
   ],
   [ // Requests and questions
@@ -178,8 +178,10 @@ const unitQuizLessons = [
     ["Your partner proposes driving. You suggest the train as your first choice. What do you say?", "Lass uns lieber den Zug nehmen.", "Lass uns plus infinitive makes a suggestion, and lieber signals a preference.", ["Lass uns lieber zum Bahnhof fahren und dort ein Auto mieten.", "Wir hätten lieber den Zug nehmen sollen.", "Wie wäre es mit dem Zug, falls wir kein Auto finden?"]]
   ],
   [
-    ["Say ‘We're meeting at eleven on Sunday.’", "Am Sonntag treffen wir uns um elf.", "You can start with the time or with wir. Treffen remains in position two.", null, ["Wir treffen uns am Sonntag um elf.", "Wir treffen uns um elf am Sonntag.", "Um elf treffen wir uns am Sonntag.", "Am Sonntag um elf treffen wir uns."]],
-    ["Finish ‘We decided …’ with ‘that we're taking the train.’", "dass wir den Zug nehmen", "In the dass clause, nehmen goes last."],
+    ["Say ‘We’re meeting at eleven on Sunday.’", "Am Sonntag treffen wir uns um elf.", "You can start with the time or with wir. Treffen remains in position two.", null, ["Wir treffen uns am Sonntag um elf.", "Wir treffen uns um elf am Sonntag.", "Um elf treffen wir uns am Sonntag.", "Am Sonntag um elf treffen wir uns."]],
+    ["Finish ‘We decided …’ with ‘that we’re taking the train.’", "dass wir den Zug nehmen", "In the dass clause, nehmen goes last."],
     ["Your partner heard Saturday, but you meant Sunday. Which reply repairs the misunderstanding?", "Was ich sagen wollte, ist: Sonntag passt besser.", "This restarts the statement and clearly supplies the intended day.", ["Was ich sagen wollte, ist: Samstag passt doch.", "Ich meinte Sonntag, aber Samstag passt mir besser.", "Ich dachte, du meinst Sonntag. Samstag passt mir besser."]]
   ]
 ];
+
+unitQuizLessons.push(...MORE_LESSONS.map(lesson => lesson.quiz));

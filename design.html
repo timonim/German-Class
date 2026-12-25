@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Design system, Wortbahn</title>
+  <meta name="description" content="Colours, signs, tile walls, trains and controls used on Wortbahn, with live examples and the Berlin originals behind them.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="preload" href="assets/fonts/fira-sans-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/base.css">
+  <link rel="stylesheet" href="assets/practice.css">
+  <link rel="stylesheet" href="assets/theme.css">
+  <link rel="stylesheet" href="assets/pages.css">
+  <script>try { const t = JSON.parse(localStorage.getItem("sprechen-settings-v1"))?.theme; if (t && t !== "system") document.documentElement.dataset.theme = t; } catch { /* storage unavailable */ }</script>
+</head>
+<body class="page">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topnav">
+    <a class="brand" href="welcome.html" aria-label="Wortbahn Welcome"><img class="brand-mark" src="assets/icon.svg" alt="" width="32" height="32"><b>Wortbahn</b></a>
+    <nav aria-label="Pages"><a class="active" aria-current="page" href="design.html">Design system</a><a href="welcome.html">Welcome</a></nav>
+    <a class="button lime" href="./#/start">Open the course</a>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="ds-hero"><div class="station home-station"><canvas class="wall" id="dsWall" aria-hidden="true"></canvas>
+      <div class="station-in"><div class="sign" style="--lc:#009bd5;--on-lc:#000"><div class="sign-bar"><span class="sign-no" aria-hidden="true">U7</span><span class="sign-to"><i aria-hidden="true"></i>Everything on the line</span></div><h1>Design system</h1><p>How Wortbahn looks and why, with the real components on the page.</p></div></div>
+      <div class="train-run" id="dsRun"></div></div></div>
+
+    <div class="wrap ds">
+      <nav class="ds-nav" aria-label="Sections"><ol><li><a href="#idea">Idea</a></li><li><a href="#colour">Colour</a></li><li><a href="#lines">Lines</a></li><li><a href="#walls">Stations</a></li><li><a href="#type">Type</a></li><li><a href="#signs">Signs</a></li><li><a href="#train">The train</a></li><li><a href="#display">Displays</a></li><li><a href="#controls">Controls</a></li><li><a href="#shape">Shape</a></li><li><a href="#motion">Motion</a></li><li><a href="#writing">Writing</a></li><li><a href="#sources">Sources</a></li></ol>
+        <div class="seg" role="group" aria-label="Appearance"><button type="button" data-mode="light">Light</button><button type="button" data-mode="dark">Dark</button></div></nav>
+
+      <div class="ds-body">
+        <section id="idea"><h2>A course you ride</h2>
+          <p>Learning a language is a long trip with many stops, and it’s easier when you can see where you are. Berlin’s U-Bahn solves that problem every day with a small set of parts, so the site uses the same ones for the same jobs.</p>
+          <ul class="rules"><li><b>Signs say where you are.</b> White panel, line colour on top, name in black. One main sign per page.</li><li><b>Yellow is the way on.</b> The train, the exit strip and the button to the next step are yellow. While someone is answering, it steps back: controls are black, and only the button to the next step is yellow.</li><li><b>Displays say what’s next.</b> Black, with light coming out of them. Plans, times and scores go here.</li><li><b>Stations give a place its face.</b> Tiles, light and mosaics carry the colour, so the reading area can stay plain.</li></ul></section>
+
+        <section id="colour"><h2>Colour</h2>
+          <p>Neutral grey like a platform, black like a cab window, one yellow. The values below are read from the stylesheet, so they change when you switch the appearance.</p>
+          <h3>Platform</h3><ul class="swatches" data-swatches="paper:Page background|card:Raised surface|field:Quiet fill|chip:Track, inactive|line:Divider|line-strong:Control border|muted:Secondary text|ink:Text"></ul>
+          <h3>Train</h3><p>These stay the same in light and dark, because signs and trains do too.</p><ul class="swatches" data-swatches="yellow:Main action, train|yellow-deep:Train in shade|cab:Displays, train windows|led:Times on displays"></ul>
+          <h3>Answers and articles</h3><p>Colour never works alone here. Right and wrong also get words, and every noun shows its article.</p><ul class="swatches" data-swatches="ok:Right|ok-bg:Right, fill|bad:Wrong|bad-bg:Wrong, fill|note-bg:Hint|accent:Links, chosen|der:der|die:die|das:das"></ul></section>
+
+        <section id="lines"><h2>Lines</h2>
+          <p>Twelve units, twelve lines. Units one to nine take the colours of Berlin’s U1 to U9. Berlin has no U10, so the last three change to the S-Bahn: S1, S2 and S3, with an ochre and red train. Use the line colour for badges, strips and routes. For text on a filled area use the deep version, which keeps white text readable.</p>
+          <table class="lines-table"><thead><tr><th scope="col">Line</th><th scope="col">Unit</th><th scope="col" class="hide-s">Line colour</th><th scope="col">Badge contrast</th><th scope="col">Deep</th></tr></thead><tbody id="linesBody"></tbody></table>
+          <p style="margin-top:20px">Two departures from the original: U2 and U6 are slightly darker, and U1, U7 and U9 carry black numbers instead of white. The originals are made for signs a metre wide; ours have to work at 16 pixels.</p></section>
+
+        <section id="walls"><h2>Stations</h2>
+          <p>Alfred Grenander gave Berlin stations their own identifying colour, so regular riders knew their stop without reading the sign. We do the same: <b>the stop picks the colour, the line picks the kind of station</b>. Neighbouring lessons never share a wall.</p>
+          <h3>Twelve glazes</h3><ul class="wall-grid" id="glazes"></ul>
+          <h3>Three kinds of station</h3><p>U1 to U4 stop in halls from the 1920s, with riveted steel and opal lamps. U5 to U9 use stations of the 1970s, with big panels, aluminium and rows of light. The S-Bahn stops on a brick viaduct under a timber roof.</p><ul class="wall-grid" id="bonds"></ul>
+          <h3>Mosaics</h3><p>Every lesson and every story has its own picture, 32 stones high, in one shared set of glazes. Each one is laid from about 1,400 glass stones, every one tilted a little differently: diagonal edges get cut stones, a lighter row follows the outline, and some of the yellow ones are gold. Choose one large motif with a clear outline and keep the background to one or two colours.</p><ul class="wall-grid" id="mosaics"></ul></section>
+
+        <section id="type"><h2>Type</h2>
+          <p>Fira Sans comes from Erik Spiekermann, whose studio MetaDesign also created the lettering for Berlin’s transit signs around 1990. Its open shapes keep <span lang="de">ä, ö, ü</span> and <span lang="de">ß</span> easy to tell apart. The Condensed cut is for names and headings, where German words get long. It never sets a paragraph.</p>
+          <dl class="spec"><dt><b>Display</b><br>Condensed 700, 38 to 60<br><code>--text-display</code></dt><dd style="font:700 var(--text-display)/1.05 var(--sign-type)" lang="de">Wo ist der Supermarkt?</dd><dt><b>Headline</b><br>Condensed 700, 34 to 44<br><code>--text-headline</code></dt><dd style="font:700 var(--text-headline)/1.05 var(--sign-type)">Twelve lines, 48 stops</dd><dt><b>Heading</b><br>Condensed 700, 32<br><code>--text-heading</code></dt><dd style="font:700 var(--text-heading)/1.12 var(--sign-type)">Did you get it?</dd><dt><b>Title</b><br>Condensed 700, 26<br><code>--text-title</code></dt><dd style="font:700 var(--text-title)/1.2 var(--sign-type)" lang="de">Eine Fahrkarte nach Berlin</dd><dt><b>Large</b><br>Regular, 21. German to read or say aloud, first explanations<br><code>--text-large</code></dt><dd style="font-size:var(--text-large);line-height:1.5" lang="de">Ich esse gern Äpfel, aber lieber Käsekuchen.</dd><dt><b>Body</b><br>Regular, 18. Everything you read<br><code>--text-body</code></dt><dd style="">Place <b class="de" lang="de">gern</b> after the verb to say you enjoy something. <b class="de" lang="de">lieber</b> compares two preferences.</dd><dt><b>Small</b><br>Regular, 16. Translations, buttons, captions<br><code>--text-small</code></dt><dd style="font-size:var(--text-small)">I like eating apples, but I prefer cheesecake.</dd><dt><b>Label</b><br>Regular or medium, 14. Badges and the phone’s tab bar only<br><code>--text-label</code></dt><dd style="font-size:var(--text-label);font-weight:500">You’re here</dd></dl>
+          <ul class="rules"><li><b>Explanations are never grey.</b> Text you came to read is full strength and 18 pixels. Grey is for captions and translations.</li><li><b>Mark German inside English.</b> It’s set in blue semibold and tagged as German, so <b class="de" lang="de">die</b> can’t be misread as the English word.</li><li><b>Lines stop at about 70 characters.</b> That’s the <code>--measure</code> token.</li><li><b>Three weights.</b> Regular for text, medium for controls, semibold for emphasis. Bold exists only in the Condensed cut.</li><li><b>Sizes follow the reader.</b> They’re set in <code>rem</code>, so a larger text size in the browser makes everything larger.</li></ul></section>
+
+        <section id="signs"><h2>Signs</h2>
+          <p>The strip runs in the line colour. The number box is taller than the strip and drops into the white panel, as it does in every Berlin station. After the triangle comes the direction or the position. The exit strip under the sign is optional and holds one link.</p>
+          <div class="demo on-wall"><canvas class="wall" id="signWall" aria-hidden="true"></canvas><div style="position:relative" id="signDemo"></div></div>
+          <ul class="rules"><li><b>Do</b> put the name of the place on it: a lesson, an episode, a greeting.</li><li><b>Don’t</b> use it as a card, or recolour the panel in dark mode.</li></ul></section>
+
+        <section id="train"><h2>The train</h2>
+          <p>Modelled from photos of the JK series, running in Berlin since September 2025: yellow sides, tall black doors, a black glass front and a thin strip of light. The destination on the train is always the learner’s next lesson.</p>
+          <div class="demo-train" tabindex="0" role="group" aria-label="Side view of the train, scrolls sideways"><div id="dsTrain"></div></div>
+          <p>The train is scenery. It keeps its real proportions, it’s always seen from the platform, and it carries nothing but the name of the next lesson. Questions, answers and results go on the page itself.</p>
+          <ul class="rules" style="margin-top:24px"><li><b>Do</b> let it arrive once, when a journey starts.</li><li><b>Don’t</b> add the operator’s logo, and don’t copy the seat fabric. The old pattern was at the centre of a copyright case between its designer and the operator, which ended in a settlement.</li></ul></section>
+
+        <section id="display"><h2>Displays</h2>
+          <p>For plans and departures. The task is on the left, the time on the right in amber. Only one row may have a yellow button.</p>
+          <div class="board" style="max-width:600px"><header><h3 style="margin:0">Today</h3><span>14 answers, 5 min</span></header><a class="board-main" href="./#/heute"><span class="to"><b>Daily session</b><small>Words, grammar, listening and speaking</small></span><span class="gate">Start</span><span class="min">10 min</span></a><a href="./#/karten"><span class="to"><b>Flashcards</b><small>18 cards are due</small></span><span></span><span class="min">5 min</span></a></div></section>
+
+        <section id="controls"><h2>Controls</h2>
+          <h3>Buttons</h3><p>One yellow button per screen. Black is for the main step inside an exercise, outlined for everything else. Labels say what happens: “Check answers”, never “Submit”.</p>
+          <div class="demo"><div class="action-row"><button class="button lime" type="button">Start session</button><button class="button primary" type="button">Check answers</button><button class="button" type="button">Show English</button><button class="button small" type="button">Print</button><button class="button" type="button" disabled>Next</button></div></div>
+          <h3>Answers</h3><div class="demo"><div class="options"><button class="option" type="button" lang="de"><span>Ich komme aus Israel.</span></button><button class="option chosen" type="button" lang="de"><span>Ich wohne in Haifa.</span></button><button class="option correct" type="button" lang="de"><span>Ich spreche Deutsch.</span></button><button class="option wrong" type="button" lang="de"><span>Ich heiße Kaffee.</span></button></div><p style="margin:16px 0 0;color:var(--muted);font-size:var(--text-small)">Open, chosen, right, wrong. A sentence below always explains why.</p></div>
+          <h3>Progress</h3><div class="demo"><ol class="track" aria-label="Task 4 of 8" style="margin-bottom:26px"><li class="ok"></li><li class="ok"></li><li class="miss"></li><li class="now"></li><li></li><li></li><li></li><li></li></ol><div class="meter has-pass"><span style="width:72%"></span></div><p style="margin:14px 0 0;color:var(--muted);font-size:var(--text-small)">The train moves from task to task. On exam scores, a mark shows the 60 points you need.</p></div>
+          <h3>Icons</h3><p>Drawn on a 24-pixel grid with 2-pixel lines and round ends. They take the colour of the text.</p><div class="demo"><div class="action-row" id="icons" style="font-size:24px;gap:22px"></div></div></section>
+
+        <section id="shape"><h2>Shape</h2>
+          <p>Three corner sizes, chosen by the size of the thing. Every button has the same corners, wherever it is.</p>
+          <ul class="shapes"><li><i style="border-radius:var(--r-s)"></i><b>6 px, <code>--r-s</code></b><small>Badges, line numbers, small marks</small></li><li><i style="border-radius:var(--r-control)"></i><b>12 px, <code>--r-control</code></b><small>Everything you press or type in, and the signs</small></li><li><i style="border-radius:var(--r-panel)"></i><b>18 px, <code>--r-panel</code></b><small>Cards, displays, dialogs</small></li></ul>
+          <p style="margin-top:26px">Content is 1080 pixels wide at most and aligned left. Main buttons are at least 48 pixels high, small ones 38.</p></section>
+
+        <section id="motion"><h2>Motion</h2>
+          <p>Things move because the train moves. It arrives in 2.4 seconds, slowing down the way a train does, and then the doors open. Everything else answers a tap within 0.2 seconds. With reduced motion turned on, the train is simply there.</p>
+          <div class="demo-train" style="overflow:hidden"><div id="motionTrain"></div></div><button class="button" type="button" id="replay">Let the train arrive</button></section>
+
+        <section id="writing"><h2>Writing</h2>
+          <ul class="rules"><li><b>English explains, German is the material.</b> German text is marked as German, so screen readers and voices pronounce it properly.</li><li><b>Short sentences, everyday words.</b> Many readers are learning in their second or third language.</li><li><b>Say what a mistake means.</b> “That says where you’re from” teaches more than “Wrong”.</li><li><b>No guilt.</b> A missed day is an empty box, not a broken streak.</li></ul></section>
+
+        <section id="sources"><h2>Sources</h2>
+          <p>What we looked at. The photos are on Wikimedia Commons; the stations, trains and mosaics here are our own 3D models, rendered in Blender.</p>
+          <ul class="rules"><li><a href="https://commons.wikimedia.org/wiki/File:BVG_Baureihe_JK_im_Fahrgasteinsatz_Olympia-Stadion2.jpg">JK train at Olympia-Stadion</a> and <a href="https://commons.wikimedia.org/wiki/File:Technikmuseum_Berlin_BVG_Baureihe_JK_0052.jpg">its interior</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Berlin_-_U-Bahnhof_Alexanderplatz_-_Bahnsteig_der_U5_(6904234629).jpg">Alexanderplatz platform</a>: green columns, hanging sign, train behind</li><li><a href="https://commons.wikimedia.org/wiki/File:U-Bahn_station_Seestra%C3%9Fe,_Berlin.jpg">Seestraße</a>: glazed tiles, lamp reflections, dark plinth</li><li><a href="https://unternehmen.bvg.de/wp-content/uploads/2024/01/20240125_PM_Alles_muss_man_gelber_machen.pdf">BVG on its yellow</a>, RAL 1023. Ours is a screen match, not an official value.</li><li><a href="https://en.wikipedia.org/wiki/Module:Adjacent_stations/Berlin_U-Bahn">Line colours</a> as listed on Wikipedia</li><li><a href="https://www.visitberlin.de/en/Architektur-Berliner-U-Bahnhoefe">Station architecture</a> and <a href="https://luc.devroye.org/fonts-45016.html">the transit lettering</a></li><li><a href="https://www.bloomberg.com/news/articles/2022-11-22/berlin-s-wriggling-worm-subway-seat-pattern-escapes-legal-bind">The seat pattern dispute</a></li></ul></section>
+      </div>
+    </div>
+  </main>
+  <footer class="wrap foot"><p>The look borrows from Berlin’s underground; the site has no connection to its operator.</p><nav aria-label="More"><a href="./#/start">The course</a><a href="welcome.html">Welcome</a></nav></footer>
+  <script src="assets/ui.js"></script>
+  <script src="assets/design.js"></script>
+</body>
+</html>

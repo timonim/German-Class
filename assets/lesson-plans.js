@@ -2,7 +2,7 @@
    chunks. Wrap the part being taught in |bars| to highlight it. */
 const lessonPlans = [
   {
-    visual: [["ich", "Ich |heiße| Motia H."], ["du", "Wie |heißt| du?"], ["sein", "Ich |bin| Motia. Du |bist| Tim."]],
+    visual: [["ich", "Ich |heiße| Noa Levi."], ["du", "Wie |heißt| du?"], ["sein", "Ich |bin| Noa. Du |bist| Tim."]],
     activity: ["Meet twice", "Do two 20-second first meetings. In the second, swap who starts and use an imaginary name. Ask your partner’s name without looking at the dialogue."]
   },
   {
@@ -87,7 +87,7 @@ const lessonPlans = [
   },
   {
     visual: [["From … to", "|von| 8 |bis| 18 Uhr"], ["Permission", "Hier |darf| man nicht |parken|."], ["Only", "Samstag |nur| bis 13 Uhr"]],
-    activity: ["True or false signs", "Each of you writes two signs with opening hours or a rule. Swap, and make one true and one false statement about your partner's sign. Your partner says richtig or falsch and explains why."]
+    activity: ["True or false signs", "Each of you writes two signs with opening hours or a rule. Swap, and make one true and one false statement about your partner’s sign. Your partner says richtig or falsch and explains why."]
   },
   {
     visual: [["Friend", "|Liebe| Anna, … |Viele Grüße|"], ["Office", "|Sehr geehrte| Damen und Herren, … |Mit freundlichen Grüßen|"], ["Reason", "Ich kann nicht kommen, |denn| ich bin krank."]],

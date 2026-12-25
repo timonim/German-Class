@@ -1,4 +1,4 @@
-/* Sprechen! — one robust text-to-speech helper for the whole site (window.TTS).
+/* Wortbahn — one robust text-to-speech helper for the whole site (window.TTS).
    Works around the Web Speech quirks that break audio on iPhone and iPad:
    - iOS drops an utterance spoken right after cancel(): we only cancel when something is playing,
      and then start the new speech a moment later.

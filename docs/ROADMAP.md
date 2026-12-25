@@ -1,0 +1,111 @@
+# Wortbahn: decisions, plan and how to continue
+
+Start here when you come back to the project. It says what was decided and why, what comes next, and how to turn the course into another language. How the code works is in the [README](../README.md); how it looks is in [design.html](../design.html).
+
+Last updated: 25 December 2026. When something is decided or finished, change it here in the same piece of work.
+
+## Where it stands
+
+Wortbahn is a free German course from A1 to A2 that runs in the browser, without an account. It has 48 lessons, a daily session, role-plays, a 12-episode story, 400 words, grammar practice, three A1 mock exams and one A2 practice set.
+
+It began as a course for one learner, under the name "Sprechen!". Since December 2026 it is written for anyone.
+
+Not checked yet:
+
+- the German, by a native speaker
+- Safari, a real iPhone and a real Android phone
+- speech recognition with a real microphone
+
+## Decisions
+
+| Date | Decision | Why |
+|---|---|---|
+| 25 Dec 2026 | The German course is called **Wortbahn** (word + railway). | "Sprechen!" is an everyday verb, and other German apps already use it. English speakers know "-bahn" from Autobahn, and there is no umlaut to type. |
+| 25 Dec 2026 | The icon is a carriage that is also a speech bubble. | It shows trains and talking in one shape, and it doesn't depend on the name, so other languages can use it too. |
+| 25 Dec 2026 | **Every language gets its own name.** Wortbahn stays German. | A German name on a Spanish course would suggest that it teaches German. |
+| 25 Dec 2026 | The train is scenery, seen from the platform. No task goes in it, and it is never drawn head-on. | Head-on, it looked as if it would run you over. With a quiz inside, it became far too tall. |
+| 25 Dec 2026 | Stations, trains and mosaics are rendered from our own 3D models (`tools/render`). | Flat drawings looked like clip art. Another language can reuse the scripts with its own train, walls and lamps. |
+| 25 Dec 2026 | Three corner sizes for the whole site. | Some buttons were round and others sharp. |
+| 25 Dec 2026 | Yellow marks the way to the next step. Controls used while answering are dark. | So much yellow distracted from the task. |
+| 25 Dec 2026 | Nothing on the page moves when an answer appears. | Jumping content makes people lose their place or tap the wrong thing. |
+| 25 Dec 2026 | The people in the lessons are fictional: Tim and Noa Levi. The learner's own name appears only in the greeting and in letter sign-offs. | The lessons used the first learner's real name. A learner's name inside every sentence would break spelling exercises, endings and audio. |
+| 25 Dec 2026 | Storage keys and backups keep the old `sprechen` name. | Renaming them would lose people's progress. |
+
+Names ruled out for German, because German courses already use them: Linie 1, Bitte einsteigen!, Einstieg Deutsch. Hallohalt and Zugvogel were the runners-up.
+
+## Plan
+
+### 1. Before advertising Wortbahn
+
+- [ ] Search the trademark registers (DPMA, EUIPO, TMview) for Wortbahn. Get a lawyer's check before spending real money on ads.
+- [ ] Register wortbahn.com, wortbahn.app and wortbahn.de. All three looked free on 25 December 2026.
+- [ ] Have a native speaker read the lessons, stories and exams.
+- [ ] Test on a real iPhone and Android phone, including the microphone.
+- [ ] Move to the new domain. **Progress belongs to the web address**, so learners must save a backup on the old address and restore it on the new one. Tell them before the switch.
+- [ ] Add an imprint and a privacy page. A German site that is advertised usually needs both; check what applies.
+- [ ] Say on the site that it has no connection to BVG, Deutsche Bahn or the Goethe-Institut. Keep their logos and the BVG seat pattern out.
+- [ ] Add a link preview image.
+- [ ] Decide whether to rename the GitHub repository. That changes the GitHub Pages address, with the same effect on progress as a new domain.
+
+### 2. After launch
+
+- [ ] Find out whether people come back and where they stop. Nothing is measured today, so this first needs a decision on a privacy-friendly way to do it.
+- [ ] Improve the lessons people leave.
+- [ ] Decide between B1 for German and a second language. Do one, not both.
+
+### 3. A second language
+
+Start only when the language is chosen and Wortbahn has real users. The next section says how.
+
+## Making another language
+
+### Name
+
+Build it like Wortbahn: a word for *word* plus a word for *line* or *way*. These are ideas, not decisions. Their .com and .app addresses looked free on 25 December 2026; trademarks and existing apps haven't been checked.
+
+| Language | Name idea | Built from | City to borrow from | Common exam |
+|---|---|---|---|---|
+| French | Motligne | mot + ligne | Paris | DELF |
+| Italian | Parolinea | parola + linea | Milan or Rome | CILS or CELI |
+| Spanish | Palabravía | palabra + vía | Madrid or Mexico City | DELE |
+
+Before choosing one, ask a native speaker how it sounds, search for apps with that name, then check trademarks and domains.
+
+### What stays and what changes
+
+| Stays the same | Changes with the language |
+|---|---|
+| Carriage icon and its shape | Icon background colour |
+| Station sign, type, layout | Train, line colours, wall pictures |
+| Seven-step lesson, daily session, flashcards, games | Lessons, words, dialogues, stories, notes about the country |
+| "One stop at a time" | Grammar topics, keyboard letters, voice, exam |
+
+Draw the city's trains and signs yourself and leave out transport companies' logos.
+
+### Fork or shared app?
+
+**Recommended, not decided: one shared app with a folder of content per language.** With a fork per language, every bug fix has to be made in every copy. A fork is only quicker for a throwaway trial.
+
+German is still mixed into the code. To separate it:
+
+1. Move the 36 lessons, the grammar and the word list out of `index.html` into data files. Lessons 37 to 48 in `assets/lessons-s-bahn.js` already have the right shape.
+2. Put everything about the language in one settings file: name, `de-DE` voice, `lang="de"`, articles, special letters, line names, colours, people in the lessons, storage name.
+3. Make these read from it: `practice.js`, `lesson-play.js`, `today.js` (der/die/das), `exam.js` and `keyboard.js` (umlauts), `tts.js` and `speak.js` (voice, numbers, names).
+4. Treat the exam as separate for each language. `exam.js`, `a2.js` and their data follow the Goethe exam closely, so a DELF or DELE needs its own.
+5. Check that Wortbahn works exactly as before, with old progress. Only then add the second language.
+
+Two rules:
+
+- **Give each language its own storage name.** Two courses on the same web address with `sprechen-` keys would overwrite each other's progress and offline copy (`sw.js`).
+- **Write new lessons; don't translate the German ones.** Grammar, order and everyday situations differ. This is most of the work.
+
+Build one unit of four lessons first, show it to a few learners, and continue only if it works.
+
+## How to continue working
+
+- Preview: serve this folder with any static web server, such as `python3 -m http.server`, and open `index.html`. There is no build step.
+- After changing files that people may have saved offline, raise the number in `CACHE` in `sw.js`.
+- Add new lessons at the end, four at a time (see "Lessons and quizzes" in the README). Then saved progress stays correct.
+- Flashcards are stored under their German text. If you change the text of a lesson phrase, move the saved card too, as `practice.js` does for the renamed speaker.
+- One line in `ui.js` gives the first learner's greeting to anyone with progress from before names existed. Remove it, with the matching line in `practice.js`, once that learner has opened the new version on every device.
+- Pushing to `main` publishes the site. The repository is public, and so is this file.

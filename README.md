@@ -1,19 +1,65 @@
-# Sprechen!
+# Wortbahn
 
-A static German speaking course for Motia H. Open `index.html` to use the course. Your lesson progress is saved in the browser.
+A static German speaking course from A1 to A2. **[docs/ROADMAP.md](docs/ROADMAP.md) has the decisions, the plan and how to continue.** Open `index.html` to use the course. Your lesson progress is saved in the browser.
 
-Each lesson opens with a grammar explanation and a visual showing what changes in the German examples. A speaking task applies the lesson topic. After the grammar, **Üben & verstehen** offers a short game built from that lesson's material: listening, choosing the meaning, building sentences from tiles, filling gaps, picking the next dialogue line and a memory game. Every answer is explained, a wrong choice also explains what the chosen option means, and missed rounds come back once at the end. The code is in `assets/lesson-play.js`, and it needs no extra data: it reads the lesson's phrases and dialogue, `lesson-gaps.js` and `unit-quiz-data.js`. The phrase bank, pronunciation tips, model dialogue, and listening cards are available as optional support.
+## What's on the site
 
-The course and grammar explanations are in `index.html`. The visual examples and speaking tasks are in `assets/lesson-plans.js`, in the same order as the course. Highlight the part of a German example being taught by surrounding it with vertical bars. When you add or move a lesson, keep the plans and grammar topics aligned with it. Lesson order also matters for existing saved progress. The course has 36 lessons: lessons 21–24 (level "A1 · Prüfung") bridge the course to the A1 exam. When they were inserted after lesson 20, older saves were migrated: lesson indexes from 20 on shift by 4 in `index.html`, and lesson-gap and unit-quiz scores move along in `practice.js`. If you insert lessons again, add a similar migration.
+- **Today** (`#/start`): one plan for the day, the study week, how ready you are for A1, and a countdown once an exam date is set in Settings.
+- **Daily session** (`#/heute`): up to twelve mixed tasks from recent lessons, words and weak grammar. Missed tasks come back at the end. Code: `assets/today.js`.
+- **Lessons** (`#/stunden`): 48 lessons in twelve units, drawn as nine U-Bahn and three S-Bahn lines.
+- **Speak** (`#/sprechen`): role-play of every lesson dialogue, Echo (listen and repeat) and Antworte! (questions without a script). Uses the browser's speech recognition where it exists; elsewhere the learner checks themselves. Code: `assets/speak.js`, questions in `assets/speak-data.js`.
+- **Stories** (`#/geschichten`): "Nächster Halt", twelve episodes that follow the course order. Text in `assets/stories-data.js`. Every key in `gloss` must appear in the episode text exactly as written.
+- **Flashcards**, **Practice**, **Grammar**: `assets/practice.js`. The 400 words are the 200 in `index.html` plus `assets/vocab-extra.js`. Don't repeat a word across the two.
+- **Exam** (`#/test`): A1 mock exams and drills, a German keyboard trainer (`assets/keyboard.js`) and one A2 practice set (`assets/a2.js`, `assets/a2-data.js`).
+
+The start page asks for a first name once (optional, `settings.name`) and uses it in the greeting and in the sign-off phrases of the writing trainer. The two people in the lessons are fictional: Tim and Noa Levi.
+
+Settings holds the name, the exam date, light or dark appearance, and backup. Progress lives only in the browser under keys that start with `sprechen-`; the backup file contains all of them. The course used to be called Sprechen!; those keys and the `sprechen` marker in backups keep the old name on purpose, so nobody loses progress.
+
+## Design
+
+The look comes from the Berlin U-Bahn. **[design.html](design.html) is the design system**: it explains the rules and shows every colour, sign, wall, train and control live, using the site's own code. In short:
+
+- Units are lines U1 to U9, then S1 to S3, in the real line colours (`LINES` in `assets/ui.js`). `UI.skin(unit)` sets `--lc` (badges, strips, routes), `--on-lc` (text on it) and `--glaze` (a darker version that is safe behind white text).
+- **Stations, trains and mosaics are 3D renders**, made by the scripts in [tools/render](tools/render/README.md) and stored in `assets/scenes/`. Lines U1 to U4 use the 1920s hall, U5 to U9 the 1970s station, S1 to S3 the viaduct. Each lesson has its own tile colour (`GLAZES` in `assets/ui.js`) and its own mosaic, rendered from a drawing in `tools/render/mosaics.js`. A new lesson needs a new one; without it the wall stays plain.
+- `UI.wall()` paints the station and hangs the mosaic. `UI.sign()` and `UI.train()` add the hanging sign and the train. The train is scenery: never show it head-on, and never put a task in it.
+- Corners come in three sizes: `--r-s` for badges, `--r-control` for everything you press or type in, `--r-panel` for cards and displays. Don't write a radius in pixels.
+- Nothing moves when an answer appears. Give late text its space from the start with `.hold` and `.ghost`, and use `UI.moveTile()` and `UI.reserve()` for word tiles. Don't add the BVG logo or its seat pattern.
+- Yellow means "this way on": the train, the exit strip, the main button.
+- Tokens are at the top of `assets/theme.css`, which loads after the other shared styles. Use them so dark mode keeps working.
+
+- Text sizes come from the `--text-*` scale. Body text is 18px, nothing is smaller than 14px, and lines stop at `--measure`.
+
+Fonts are Fira Sans (400, 500, 600) and Fira Sans Condensed (600, 700), both SIL Open Font License, stored in `assets/fonts/`.
+
+The icon is a carriage that is also a speech bubble (`assets/icon.svg`). The PNGs are made from it: 192 and 512 have the rounded corners, 180 (iPhone) fills the square, and `icon-maskable-512.png` draws it smaller so Android can crop it.
+
+## Welcome page
+
+`welcome.html` introduces the course (`assets/welcome.js`, `assets/pages.css`). Someone who opens the site for the first time, without a section link, is sent there; anyone with saved progress goes straight to Today. The unit names and lesson titles on its route map are copied from the course, so update them there when a lesson title changes.
+
+`sw.js` keeps the site usable offline. It asks the network first, so a new version shows up on the next visit. It reads the file list from `index.html`, so a new script or stylesheet needs no change there. Files used only by `welcome.html` and `design.html` are listed in `sw.js` itself.
+
+## Lessons and quizzes
+
+A lesson is a route of seven steps, with a tick for each one done: **warm-up** (three phrases from earlier lessons, said from memory), **words** (eight, plus the lesson's phrases), **scene** (listen first, then three questions; the text is hidden until asked for), **grammar** (rule, visual, and two "which one is right?" pairs built from common mistakes), **game**, **speaking** and **writing** (a task with a model text; the learner's text is saved in the browser). A short note about life in Germany follows. The page is in `index.html`, the steps in `assets/lesson-steps.js`.
+
+The texts for these steps are in `assets/lesson-extra.js`, one entry per lesson in course order; the comment at the top explains each field. Scene questions are in English up to lesson 14 and in German after that.
+
+Lessons 37 to 48 (lines S1 to S3) are in `assets/lessons-s-bahn.js`, with everything about a lesson in one place. **Add new lessons there**, four at a time, at the end: then saved progress needs no migration. Also add a mosaic (`tools/render/mosaics.js`, then render it), a line colour (`LINES` in `assets/ui.js`), a unit name in `today.js` and `design.js`, and the stops in `welcome.js`.
+
+The game in `assets/lesson-play.js` needs no data of its own: it uses the lesson's phrases, words, dialogue, gaps and quiz items for listening, meaning, sentence tiles, gaps, articles, dictation, the next dialogue line and a memory game. Every answer is explained, and missed rounds come back once.
+
+The course and grammar explanations are in `index.html`. Put asterisks around German words inside an English explanation (`Place *gern* after the verb`), so they stand out and are marked as German. The visual examples and speaking tasks are in `assets/lesson-plans.js`, in the same order as the course. Highlight the part of a German example being taught by surrounding it with vertical bars. When you add or move a lesson, keep the plans and grammar topics aligned with it. Lesson order also matters for existing saved progress. The course has 48 lessons: lessons 21–24 (level "A1 · Prüfung") bridge the course to the A1 exam. When they were inserted after lesson 20, older saves were migrated: lesson indexes from 20 on shift by 4 in `index.html`, and lesson-gap and unit-quiz scores move along in `practice.js`. If you insert lessons again, add a similar migration.
 
 Each unit quiz covers four lessons. It starts with four contextual multiple-choice questions, then moves to building sentences with word tiles and typing single words into gaps. Edit `assets/unit-quiz-data.js` alongside the lessons it covers. Previous unit scores stay visible alongside scores for the current quizzes.
 
 Lesson gap practice uses the sentences in `assets/lesson-gaps.js`, in course order. Each item pairs a complete German sentence with a bracketed missing word and an English cue.
 
-The Test page prepares for the Goethe-Zertifikat A1: Start Deutsch 1. Its structure and scoring follow the official test description and Übungssatz 01 (2024 edition):
+The Exam page prepares for the Goethe-Zertifikat A1: Start Deutsch 1. Its structure and scoring follow the official test description and Übungssatz 01 (2024 edition):
 
-- **A1 mock exam** (`#/test/pruefung`): two complete original exams. Each has Hören (3 parts, 15 items, played once or twice as in the exam), Lesen (3 parts, 15 items, 25-minute timer), Schreiben (a 5-gap form and a short message, 20-minute timer) and a guided Sprechen simulation. Schreiben Teil 2 and Sprechen are self-scored with the official rubric. Each module's 15 raw points scale to 25, and the result shows points out of 100, a grade and every mistake with its transcript. An unfinished exam is saved, so you can resume it.
-- **Train single parts** (`#/test/training`): one Teil at a time with instant feedback, mixing items from both exams.
+- **A1 mock exam** (`#/test/pruefung`): three complete original exams. Each has Hören (3 parts, 15 items, played once or twice as in the exam), Lesen (3 parts, 15 items, 25-minute timer), Schreiben (a 5-gap form and a short message, 20-minute timer) and a guided Sprechen simulation. Schreiben Teil 2 and Sprechen are self-scored with the official rubric. Each module's 15 raw points scale to 25, and the result shows points out of 100, a grade and every mistake with its transcript. An unfinished exam is saved, so you can resume it.
+- **Train single parts** (`#/test/training`): one Teil at a time with instant feedback, mixing items from all three exams.
 - **Numbers & spelling** (`#/test/zahlen`): listening drills for numbers, phone numbers, prices, dates, everyday and official times, and the German alphabet.
 - **Speaking** and **writing** practice, and an **exam guide** (`#/test/a1`) covering the format, scoring and common mistakes.
 

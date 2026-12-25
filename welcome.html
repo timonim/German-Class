@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wortbahn: Learn to speak German, one stop at a time</title>
+  <meta name="description" content="A free German speaking course from A1 to A2: 48 lessons, role-plays, a graded story and full A1 mock exams. No account needed.">
+  <meta property="og:title" content="Wortbahn: Learn to speak German, one stop at a time">
+  <meta property="og:description" content="48 lessons from your first Hallo to everyday conversations, with role-plays, a story and A1 mock exams.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="preload" href="assets/fonts/fira-sans-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/base.css">
+  <link rel="stylesheet" href="assets/practice.css">
+  <link rel="stylesheet" href="assets/theme.css">
+  <link rel="stylesheet" href="assets/pages.css">
+  <script>try { const t = JSON.parse(localStorage.getItem("sprechen-settings-v1"))?.theme; if (t && t !== "system") document.documentElement.dataset.theme = t; } catch { /* storage unavailable */ }</script>
+</head>
+<body class="page">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topnav">
+    <a class="brand" href="welcome.html" aria-label="Wortbahn Welcome"><img class="brand-mark" src="assets/icon.svg" alt="" width="32" height="32"><b>Wortbahn</b></a>
+    <nav aria-label="On this page"><a href="#route">The route</a><a href="#try">Try it</a><a href="#onboard">On board</a><a href="#exam">Exam</a></nav>
+    <a class="button lime" href="./#/start">Open the course</a>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="platform arriving" id="platform">
+      <canvas class="wall" id="heroWall" aria-hidden="true"></canvas>
+      <div class="train-run" id="heroTrain" aria-hidden="true"></div>
+      <div class="beam"><div class="sign" style="--lc:#7dad4c;--on-lc:#000"><div class="sign-bar"><span class="sign-no" aria-hidden="true">U1</span><span class="sign-to"><i aria-hidden="true"></i>From A1 to A2</span></div><h1>Learn to speak German, one stop at a time</h1></div></div>
+    </div>
+    <div class="wrap on-platform">
+      <p>48 lessons, from your first <span lang="de">Hallo</span> to opinions, plans and phone calls. You speak out loud in every one of them. It’s free, and you don’t need an account.</p>
+      <div class="go"><a class="exit" href="./#/stunden/1">Start with lesson 1<svg class="ic" aria-hidden="true"><use href="#i-exit"/></svg></a><a href="./#/stunden">I already know some German</a></div>
+    </div>
+
+    <section class="section" id="route" aria-labelledby="routeTitle"><div class="wrap">
+      <h2 id="routeTitle">Twelve lines, 48 stops</h2>
+      <p class="lead">Each line is a unit of four lessons. After the U9 you change to the S-Bahn for the rest of A2. Ride them in order, or change trains wherever you need to. Pick a line to see where it goes.</p>
+      <div class="net" id="net"></div>
+      <div class="unit" id="unit" aria-live="polite"></div>
+    </div></section>
+
+    <section class="section tunnel" id="try" aria-labelledby="tryTitle"><div class="wrap try">
+      <div><h2 id="tryTitle">Someone asks. You answer.</h2><p class="lead">Three questions you’ll hear in your first weeks. Guess if you have to: you find out what every answer means, including the wrong ones.</p></div>
+      <div id="tryTask"></div>
+    </div></section>
+
+    <section class="section" id="onboard" aria-label="What you get"><div class="wrap">
+      <div class="row">
+        <div class="copy"><h2>Say it before you need it</h2><p>Every lesson ends in a conversation you can act out. The other person speaks, you answer into the microphone, and the site shows which words came through. Do it once reading, then once from memory.</p><a class="link-out" href="./#/sprechen">See the speaking exercises</a></div>
+        <ul class="talk" style="--glaze:#b8300f"><li class="bubble"><small>Waiter</small><p lang="de">Was möchten Sie trinken?</p></li><li class="bubble me now"><small>You</small><p lang="de">Ich möchte einen Tee, bitte.</p></li><li class="bubble"><small>Waiter</small><p lang="de">Gern. Und etwas zu essen?</p></li></ul>
+      </div>
+      <div class="row flip">
+        <div class="copy"><h2>Follow Lina to Leipzig</h2><p>She gets off a train with two suitcases and very little German. The story runs over twelve short episodes, and each one uses what you’ve covered so far. Tap a word for its meaning, or have the whole episode read to you.</p><a class="link-out" href="./#/geschichten">Read the first episode</a></div>
+        <ul class="covers" id="covers"></ul>
+      </div>
+      <div class="row">
+        <div class="copy"><h2>Ten minutes a day is a real plan</h2><p>The daily session mixes words, grammar, listening and speaking from your recent lessons. What you miss comes back at the end. 400 flashcards come back at growing intervals.</p><a class="link-out" href="./#/heute">Do today’s session</a></div>
+        <div class="board" aria-hidden="true"><header><b>Today</b><span>24 min</span></header>
+          <a class="board-main"><span class="to"><b>Daily session</b><small>Words, grammar, listening, speaking</small></span><span></span><span class="min">10 min</span></a><a><span class="to"><b>Flashcards</b><small>18 cards are due</small></span><span></span><span class="min">5 min</span></a><a><span class="to"><b>Role-play</b><small>Ordering at a café</small></span><span></span><span class="min">5 min</span></a><a><span class="to"><b>Story</b><small lang="de">Auf dem Markt</small></span><span></span><span class="min">4 min</span></a></div>
+      </div>
+      <div class="row flip" id="exam">
+        <div class="copy"><h2>Arrive ready for the A1 exam</h2><p>Three full mock exams follow the format of the Goethe-Zertifikat A1: Start Deutsch 1, with timers and the official scoring. Some centres now test on laptops with a German keyboard, so there’s a trainer for that too. A practice set for A2 is waiting further down the line.</p><a class="link-out" href="./#/test">See the exam section</a></div>
+        <div class="panel-sign"><div class="sign" style="--lc:#8464a6;--on-lc:#fff"><div class="sign-bar"><span class="sign-no">A1</span><span class="sign-to"><i aria-hidden="true"></i>Start Deutsch 1</span></div><h3>The exam in numbers</h3>
+          <dl class="facts"><dt>65 min</dt><dd>listening, reading and writing</dd><dt>15 min</dt><dd>speaking, in a small group</dd><dt>60 of 100</dt><dd>points to pass</dd></dl></div></div>
+      </div>
+    </div></section>
+
+    <section class="last wrap" aria-labelledby="lastTitle">
+      <h2 id="lastTitle">Next departures</h2>
+      <div class="board">
+        <a class="board-main" href="./#/stunden/1"><span class="line-no" style="--lc:#7dad4c;--on-lc:#000">U1</span><span class="to"><b lang="de">Hallo, ich bin …</b><small>Lesson 1, for complete beginners</small></span><span class="min">now</span></a>
+        <a href="./#/stunden/21"><span class="line-no" style="--lc:#8464a6;--on-lc:#fff">U6</span><span class="to"><b>A1 exam bridge</b><small>You have a test date</small></span><span class="min">4 stops</span></a>
+        <a href="./#/stunden/25"><span class="line-no" style="--lc:#009bd5;--on-lc:#000">U7</span><span class="to"><b>Getting around</b><small>You’ve finished A1 and want to go on</small></span><span class="min">24 stops</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap foot"><p>Your progress stays in your browser. Once opened, the course also works offline. The look borrows from Berlin’s underground; the site has no connection to its operator.</p><nav aria-label="More"><a href="./#/start">The course</a><a href="design.html">Design system</a></nav></footer>
+
+  <script src="assets/ui.js"></script>
+  <script src="assets/tts.js"></script>
+  <script src="assets/stories-data.js"></script>
+  <script src="assets/welcome.js"></script>
+  <script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});</script>
+</body>
+</html>

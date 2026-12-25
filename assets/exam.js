@@ -1,4 +1,4 @@
-/* Sprechen! — Goethe-Zertifikat A1 (Start Deutsch 1) preparation:
+/* Wortbahn — Goethe-Zertifikat A1 (Start Deutsch 1) preparation:
    full mock exams, part-by-part training, spelling and number listening, speaking and writing trainers,
    and an exam guide. Uses window.A1_EXAM (exam-data.js) and window.PRACTICE_DATA (practice-data.js).
    practice.js hands sub-routes of #/test to A1Exam.render(sub). */
@@ -18,7 +18,7 @@ window.A1Exam = (() => {
   const fmt = n => (Math.round(n * 10) / 10).toLocaleString("de-DE");
   const LETTERS = ["a", "b", "c"];
   const umlautBar = () => `<div class="umlaut-bar" aria-label="Special characters">${["ä", "ö", "ü", "ß", "Ä", "Ö", "Ü"].map(ch => `<button type="button" data-insert="${ch}">${ch}</button>`).join("")}</div>`;
-  const sayBtn = text => canTTS ? `<button class="icon-btn" type="button" data-say="${esc(text)}" aria-label="Listen: ${esc(text)}">🔊</button>` : "";
+  const sayBtn = text => canTTS ? `<button class="icon-btn" type="button" data-say="${esc(text)}" aria-label="Listen: ${esc(text)}">${UI.icon("sound")}</button>` : "";
   function copyText(text, btn) {
     const done = () => {
       if (!btn) return;
@@ -55,7 +55,7 @@ window.A1Exam = (() => {
   const recorderHTML = key => !canRecord ? "" : `<div class="ex-rec" data-rec="${esc(key)}">${recorderInner(key)}</div>`;
   function recorderInner(key) {
     const active = recordingKey === key;
-    return `<button class="button small ${active ? "ex-rec-on" : ""}" type="button" data-x-rec="${esc(key)}">${active ? "⏹ Stop recording" : clips[key] ? "🎙 Record again" : "🎙 Record yourself"}</button>${clips[key] && !active ? `<audio controls src="${clips[key]}" aria-label="Your recording"></audio>` : ""}${active ? `<span class="ex-rec-dot" role="status">Recording…</span>` : ""}`;
+    return `<button class="button small ${active ? "ex-rec-on" : ""}" type="button" data-x-rec="${esc(key)}">${active ? "⏹ Stop recording" : clips[key] ? "Record again" : "Record yourself"}</button>${clips[key] && !active ? `<audio controls src="${clips[key]}" aria-label="Your recording"></audio>` : ""}${active ? `<span class="ex-rec-dot" role="status">Recording…</span>` : ""}`;
   }
   function paintRecorders() { document.querySelectorAll("[data-rec]").forEach(el => { el.innerHTML = recorderInner(el.dataset.rec); }); }
   async function toggleRecord(key) {
@@ -89,14 +89,14 @@ window.A1Exam = (() => {
     tick = setInterval(() => {
       document.querySelectorAll("[data-deadline]").forEach(el => {
         const left = Math.round((Number(el.dataset.deadline) - Date.now()) / 1000);
-        el.textContent = left > 0 ? `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` : "⏰ Zeit ist um";
+        el.textContent = left > 0 ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` : "Zeit ist um";
         el.classList.toggle("over", left <= 0);
         el.classList.toggle("low", left > 0 && left <= 120);
       });
       document.querySelectorAll("[data-countup]").forEach(el => {
         const s = Math.round((Date.now() - Number(el.dataset.countup)) / 1000);
         const limit = Number(el.dataset.limit || 0);
-        el.textContent = `⏱ ${s} s${limit ? ` / ca. ${limit} s` : ""}`;
+        el.textContent = `${s} s${limit ? ` / ca. ${limit} s` : ""}`;
         el.classList.toggle("over", limit > 0 && s > limit);
       });
     }, 500);
@@ -154,7 +154,7 @@ window.A1Exam = (() => {
     const active = status === "playing" || status === "paused";
     const label = status === "done" ? (state.train ? "↻ Noch einmal" : "✓ Gehört") : status === "playing" ? "⏸ Pause" : status === "paused" ? "▶ Weiter" : times === 2 ? "▶ Abspielen (2×)" : "▶ Abspielen (1×)";
     const disabled = status === "done" && !state.train;
-    const slowBtn = state.train ? `<button class="button small ghost ex-slow" type="button" data-x-play="${esc(key)}" data-times="1" data-rate="0.72">🐢 0.75×</button>` : "";
+    const slowBtn = state.train ? `<button class="button small ghost ex-slow" type="button" data-x-play="${esc(key)}" data-times="1" data-rate="0.72">0.75×</button>` : "";
     return `<button class="button small ex-play ${status === "done" ? "done" : active ? "playing" : ""}" type="button" data-x-play="${esc(key)}" data-times="${times}" ${disabled ? "disabled" : ""}>${label}</button>${slowBtn}`;
   }
 
@@ -170,7 +170,7 @@ window.A1Exam = (() => {
 
   function explain(teil, item) {
     if (teil[0] === "h") return `<details class="transcript"><summary>Transkript</summary><div class="reading-text" lang="de">${item.lines.map(([who, t]) => `${who === "D" ? "" : `<b>${who === "F" ? "Frau" : "Mann"}:</b> `}${highlightTraps(t)}`).join("<br>")}</div><p class="ex-trap-note">Highlighted words often signal a correction or trap.</p></details>`;
-    if (item.why) return `<p class="ex-why" lang="de">💡 ${esc(item.why)}</p>`;
+    if (item.why) return `<p class="ex-why" lang="de">${esc(item.why)}</p>`;
     return "";
   }
 
@@ -349,19 +349,18 @@ window.A1Exam = (() => {
       <section class="ex-shell">
         ${examBar(run.step)}
         <header class="ex-teil-head">
-          <p class="eyebrow">${esc(meta.module)} · Teil ${meta.n}</p>
           <h1>${esc(teilName(key))}</h1>
           ${meta.de ? `<p class="ex-instruction" lang="de">${esc(meta.de)}</p>` : ""}
           <p class="subtle">${esc(meta.en)}</p>
-          ${key === "h1" ? `<p class="ex-tip">🎧 Turn the sound on. In the real exam the recording runs by itself, with time to read each question first. Here you start each text yourself.</p>` : ""}
-          ${key === "l1" ? `<p class="ex-tip">⏱ Lesen: 25 minutes for all three parts. No dictionary.</p>` : ""}
-          ${key === "s1" ? `<p class="ex-tip">⏱ Schreiben: 20 minutes for both parts.</p>` : ""}
+          ${key === "h1" ? `<p class="ex-tip">Turn the sound on. In the real exam the recording runs by itself, with time to read each question first. Here you start each text yourself.</p>` : ""}
+          ${key === "l1" ? `<p class="ex-tip">Lesen: 25 minutes for all three parts. No dictionary.</p>` : ""}
+          ${key === "s1" ? `<p class="ex-tip">Schreiben: 20 minutes for both parts.</p>` : ""}
         </header>
         <div class="ex-body">${body}</div>
         <div class="ex-nav">
-          ${run.step > 0 && key[0] !== "h" && STEPS[run.step - 1][0] === key[0] ? `<button class="button" type="button" data-x-step="-1">← Zurück</button>` : "<span></span>"}
+          ${run.step > 0 && key[0] !== "h" && STEPS[run.step - 1][0] === key[0] ? `<button class="button" type="button" data-x-step="-1">Zurück</button>` : "<span></span>"}
           <span class="subtle" data-open-count>${open ? `${open} unanswered` : ""}</span>
-          <button class="button primary" type="button" data-x-step="1">${isLastOfModule ? `${meta.module} beenden →` : "Weiter →"}</button>
+          <button class="button primary" type="button" data-x-step="1">${isLastOfModule ? `${meta.module} beenden` : "Weiter"}</button>
         </div>
       </section>`;
     startTicker();
@@ -390,14 +389,14 @@ window.A1Exam = (() => {
       intro = "Introduce yourself using the keywords, then spell and say a number. 1 point each.";
       body = `
         <div class="ex-speak">
-          <div class="ex-examiner"><span class="ex-avatar">🧑‍🏫</span><p lang="de">„${esc(T1.intro)}“</p>${canTTS ? `<button class="button small" type="button" data-x-say="${esc(T1.intro)}">▶ Hören</button>` : ""}</div>
+          <div class="ex-examiner"><span class="ex-avatar">${UI.icon("person")}</span><p lang="de">„${esc(T1.intro)}“</p>${canTTS ? `<button class="button small" type="button" data-x-say="${esc(T1.intro)}">▶ Hören</button>` : ""}</div>
           <div class="word-bank">${T1.keywords.map(k => `<span class="bank-word static" lang="de">${esc(k)}</span>`).join("")}</div>
           <div class="ex-speak-tools"><span class="ex-timer" data-countup="${Date.now()}" data-limit="80"></span>${recorderHTML("p1-intro")}</div>
           <details class="help-box"><summary>Model answer</summary><p lang="de">${esc(T1.model)} ${sayBtn(T1.model)}</p></details>
           <h3>1 · Vorstellung</h3>${scorePick("t1.0", 1, run.speak.t1[0], ["I used most keywords in sentences", "Only a few keywords / hard to follow", "Not done"])}
-          <div class="ex-examiner"><span class="ex-avatar">🧑‍🏫</span><p lang="de">„${esc(run.draw.spell)}“</p>${canTTS ? `<button class="button small" type="button" data-x-say="${esc(run.draw.spell)}">▶ Hören</button>` : ""}</div>
+          <div class="ex-examiner"><span class="ex-avatar">${UI.icon("person")}</span><p lang="de">„${esc(run.draw.spell)}“</p>${canTTS ? `<button class="button small" type="button" data-x-say="${esc(run.draw.spell)}">▶ Hören</button>` : ""}</div>
           <h3>2 · Buchstabieren</h3>${scorePick("t1.1", 1, run.speak.t1[1], ["Spelled with German letter names", "Some letters in English / unclear", "Not done"])}
-          <div class="ex-examiner"><span class="ex-avatar">🧑‍🏫</span><p lang="de">„${esc(run.draw.number)}“</p>${canTTS ? `<button class="button small" type="button" data-x-say="${esc(run.draw.number)}">▶ Hören</button>` : ""}</div>
+          <div class="ex-examiner"><span class="ex-avatar">${UI.icon("person")}</span><p lang="de">„${esc(run.draw.number)}“</p>${canTTS ? `<button class="button small" type="button" data-x-say="${esc(run.draw.number)}">▶ Hören</button>` : ""}</div>
           <h3>3 · Nummer</h3>${scorePick("t1.2", 1, run.speak.t1[2], ["Said the number in German", "Hesitant / some digits wrong", "Not done"])}
         </div>`;
     } else if (key === "p2") {
@@ -413,7 +412,7 @@ window.A1Exam = (() => {
             <div class="ex-card-row"><div class="ex-card" lang="de"><small>Start Deutsch 1 · Sprechen Teil 2</small><span class="ex-card-topic">Thema: ${esc(topic.thema)}</span><b>${esc(word)}</b></div>
               <div><p><b>Your turn:</b> ask your partner a question with <i lang="de">${esc(word)}</i>.</p>${recorderHTML(`p2-q${t}`)}<details class="help-box"><summary>Model question</summary><p lang="de">${esc(q)} ${sayBtn(q)}</p></details></div></div>
             ${scorePick(`t2.${t * 2}`, 2, run.speak.t2[t * 2], SCORE_Q)}
-            <div class="ex-examiner"><span class="ex-avatar">🙋</span><p><b>Your partner asks</b> (card: <i lang="de">${esc(pWord)}</i>)</p>${canTTS ? `<button class="button small" type="button" data-x-say="${esc(pq)}">▶ Frage hören</button>` : `<p lang="de">„${esc(pq)}“</p>`}</div>
+            <div class="ex-examiner"><span class="ex-avatar">${UI.icon("person")}</span><p><b>Your partner asks</b> (card: <i lang="de">${esc(pWord)}</i>)</p>${canTTS ? `<button class="button small" type="button" data-x-say="${esc(pq)}">▶ Frage hören</button>` : `<p lang="de">„${esc(pq)}“</p>`}</div>
             <details class="help-box"><summary>Show the question and a model answer</summary><p lang="de"><b>${esc(pq)}</b><br>${esc(pa)} ${sayBtn(pa)}</p></details>
             ${recorderHTML(`p2-a${t}`)}
             ${scorePick(`t2.${t * 2 + 1}`, 1, run.speak.t2[t * 2 + 1], ["Answered in a sentence", "Short or partly wrong", "No answer"])}
@@ -431,7 +430,7 @@ window.A1Exam = (() => {
             <div class="ex-card-row"><div class="ex-card picture"><small>Start Deutsch 1 · Sprechen Teil 3</small><span class="ex-emoji" role="img" aria-label="Picture card">${emoji}</span></div>
               <div><p><b>Your turn:</b> ask your partner for something, using the picture.</p>${recorderHTML(`p3-r${r}`)}<details class="help-box"><summary>Word and model request</summary><p lang="de"><b>${esc(word)}</b> — ${esc(request)} ${sayBtn(request)}</p></details></div></div>
             ${scorePick(`t3.${r * 2}`, 2, run.speak.t3[r * 2], ["Clear polite request", "Understandable, but a question or unclear", "Not done"])}
-            <div class="ex-examiner"><span class="ex-avatar">🙋</span><p><b>Your partner asks you</b> <span class="ex-emoji small" aria-hidden="true">${pEmoji}</span></p>${canTTS ? `<button class="button small" type="button" data-x-say="${esc(pRequest)}">▶ Bitte hören</button>` : `<p lang="de">„${esc(pRequest)}“</p>`}</div>
+            <div class="ex-examiner"><span class="ex-avatar">${UI.icon("person")}</span><p><b>Your partner asks you</b> <span class="ex-emoji small" aria-hidden="true">${pEmoji}</span></p>${canTTS ? `<button class="button small" type="button" data-x-say="${esc(pRequest)}">▶ Bitte hören</button>` : `<p lang="de">„${esc(pRequest)}“</p>`}</div>
             <details class="help-box"><summary>Show the request and a model reaction</summary><p lang="de"><b>${esc(pRequest)}</b><br>${esc(pReaction)} ${sayBtn(pReaction)}</p></details>
             ${scorePick(`t3.${r * 2 + 1}`, 1, run.speak.t3[r * 2 + 1], ["Reacted in words or with a gesture", "Partly fitting", "No reaction"])}
           </div>`;
@@ -442,14 +441,14 @@ window.A1Exam = (() => {
     view().innerHTML = `
       <section class="ex-shell">
         ${examBar(run.step)}
-        <header class="ex-teil-head"><p class="eyebrow">Sprechen · Teil ${key[1]}</p><h1>${esc(title)}</h1><p class="subtle">${esc(intro)}</p>
-          ${key === "p1" ? `<p class="ex-tip">🗣️ The real exam is a group of up to four candidates with two examiners and no preparation time. Speak out loud here, record yourself if you can, and score yourself honestly. Examiners score whether they understand you, not every mistake.</p>` : ""}
+        <header class="ex-teil-head"><h1>${esc(title)}</h1><p class="subtle">${esc(intro)}</p>
+          ${key === "p1" ? `<p class="ex-tip">The real exam is a group of up to four candidates with two examiners and no preparation time. Speak out loud here, record yourself if you can, and score yourself honestly. Examiners score whether they understand you, not every mistake.</p>` : ""}
         </header>
         <div class="ex-body">${body}</div>
         <div class="ex-nav">
-          ${key === "p1" ? `<button class="button" type="button" data-x-skip-speaking>Skip speaking</button>` : `<button class="button" type="button" data-x-step="-1">← Zurück</button>`}
+          ${key === "p1" ? `<button class="button" type="button" data-x-skip-speaking>Skip speaking</button>` : `<button class="button" type="button" data-x-step="-1">Zurück</button>`}
           <span class="subtle">${missing ? `${missing} still to score` : ""}</span>
-          <button class="button primary" type="button" data-x-step="1">${key === "p3" ? "Sprechen beenden →" : "Weiter →"}</button>
+          <button class="button primary" type="button" data-x-step="1">${key === "p3" ? "Sprechen beenden" : "Weiter"}</button>
         </div>
       </section>`;
     startTicker();
@@ -474,7 +473,7 @@ window.A1Exam = (() => {
     notes.push(n < 20 ? { bad: true, text: `Only ${n} words. Each of the three points needs at least one full sentence.` } : { ok: true, text: `${n} words.` });
     return notes;
   }
-  const notesHTML = notes => `<ul class="ex-notes">${notes.map(note => `<li class="${note.bad ? "bad" : "ok"}">${note.bad ? "⚠️" : "✓"} ${esc(note.text)}</li>`).join("")}</ul>`;
+  const notesHTML = notes => `<ul class="ex-notes">${notes.map(note => `<li class="${note.bad ? "bad" : "ok"}">${note.bad ? "" : "✓"} ${esc(note.text)}</li>`).join("")}</ul>`;
 
   function rubricHTML(letter, scores, prefix) {
     return `
@@ -491,14 +490,14 @@ window.A1Exam = (() => {
     view().innerHTML = `
       <section class="ex-shell">
         ${examBar(run.step)}
-        <header class="ex-teil-head"><p class="eyebrow">Bewertung</p><h1>Score your message</h1><p class="subtle">Examiners score Schreiben Teil 2 like this: 3 points for each content point and 1 point for the form. Compare your text with the model, then be honest.</p></header>
+        <header class="ex-teil-head"><h1>Score your message</h1><p class="subtle">Examiners score Schreiben Teil 2 like this: 3 points for each content point and 1 point for the form. Compare your text with the model, then be honest.</p></header>
         ${letterTask(letter)}
         <div class="ex-compare">
           <div><h3>Your text</h3><div class="ex-letter-text mine" lang="de">${run.writing.trim() ? br(run.writing) : "<i>(empty)</i>"}</div>${notesHTML(analyseLetter(run.writing, letter))}</div>
           <div><h3>Model answer</h3><div class="ex-letter-text" lang="de">${br(letter.model)}</div></div>
         </div>
         ${rubricHTML(letter, run.letter, "letter")}
-        <div class="ex-nav"><button class="button" type="button" data-x-step="-1">← Zurück</button><span class="subtle">${missing ? `${missing} still to score` : ""}</span><button class="button primary" type="button" data-x-step="1">Show my result →</button></div>
+        <div class="ex-nav"><button class="button" type="button" data-x-step="-1">Zurück</button><span class="subtle">${missing ? `${missing} still to score` : ""}</span><button class="button primary" type="button" data-x-step="1">Show my result</button></div>
       </section>`;
   }
 
@@ -508,15 +507,15 @@ window.A1Exam = (() => {
     if (!run.saved) {
       const entry = { set: run.set, date: new Date().toISOString().slice(0, 10), h: s.scaled.hoeren, l: s.scaled.lesen, w: s.scaled.schreiben, p: s.scaled.sprechen, total: s.total, written: Math.round(s.written) };
       store.set(HISTORY_KEY, [...examHistory(), entry].slice(-20));
-      run.saved = true;
+      run.saved = true; UI.hit(30);
       saveRun();
     }
     const pass = s.total !== null && s.total >= 60;
     const modules = [
-      ["🎧", "Hören", "hoeren", [["Teil 1", s.teil.h1, 6], ["Teil 2", s.teil.h2, 4], ["Teil 3", s.teil.h3, 5]]],
-      ["📖", "Lesen", "lesen", [["Teil 1", s.teil.l1, 5], ["Teil 2", s.teil.l2, 5], ["Teil 3", s.teil.l3, 5]]],
-      ["✍️", "Schreiben", "schreiben", [["Formular", s.teil.s1, 5], ["Text", s.teil.s2, 10]]],
-      ["🗣️", "Sprechen", "sprechen", [["Teil 1", s.teil.p1, 3], ["Teil 2", s.teil.p2, 6], ["Teil 3", s.teil.p3, 6]]]
+      ["", "Hören", "hoeren", [["Teil 1", s.teil.h1, 6], ["Teil 2", s.teil.h2, 4], ["Teil 3", s.teil.h3, 5]]],
+      ["", "Lesen", "lesen", [["Teil 1", s.teil.l1, 5], ["Teil 2", s.teil.l2, 5], ["Teil 3", s.teil.l3, 5]]],
+      ["", "Schreiben", "schreiben", [["Formular", s.teil.s1, 5], ["Text", s.teil.s2, 10]]],
+      ["", "Sprechen", "sprechen", [["Teil 1", s.teil.p1, 3], ["Teil 2", s.teil.p2, 6], ["Teil 3", s.teil.p3, 6]]]
     ];
     const weakest = modules.filter(m => s.scaled[m[2]] !== null).sort((a, b) => s.scaled[a[2]] - s.scaled[b[2]])[0];
     const review = [];
@@ -559,14 +558,14 @@ window.A1Exam = (() => {
         </div>
         <div class="ex-modules">${modules.map(([icon, name, k, parts]) => `
           <article class="ex-module ${s.scaled[k] === null ? "empty" : ""}">
-            <header><span>${icon}</span><b>${name}</b><span class="ex-module-score">${s.scaled[k] === null ? "not taken" : `${fmt(s.scaled[k])} / 25`}</span></header>
+            <header><b>${name}</b><span class="ex-module-score">${s.scaled[k] === null ? "not taken" : `${fmt(s.scaled[k])} / 25`}</span></header>
             <div class="meter"><span style="width:${s.scaled[k] === null ? 0 : s.scaled[k] / 25 * 100}%"></span></div>
             <ul>${parts.map(([label, v, max]) => `<li><span>${label}</span><span>${s.scaled[k] === null ? "–" : `${fmt(v)} / ${max}`}</span></li>`).join("")}</ul>
           </article>`).join("")}</div>
         <p class="subtle">Each module has 15 raw points, converted to 25. Schreiben Teil 2 and Sprechen are your own estimates. In the real exam, trained examiners score them.</p>
         ${tips.length ? `<h3 class="section-title">Focus next: ${esc(weakest[1])}</h3><div class="ex-pitfalls">${tips.map(pitfallCard).join("")}</div>` : ""}
-        ${review.length ? `<h3 class="section-title">Review your mistakes (${review.length})</h3><ul class="review-list">${review.join("")}</ul>` : `<p class="feedback ok">No mistakes in Hören, Lesen or the form. 🎉</p>`}
-        <div class="action-row"><a class="button primary" href="#/test/pruefung" data-x-finish>Done</a><button class="button" type="button" data-x-copy="exam">📋 Copy class summary</button>${loadMistakes().length ? `<a class="button" href="#/test/fehler">Practice my mistakes (${loadMistakes().length})</a>` : ""}<a class="button" href="#/test/training">Train single parts</a><a class="button" href="#/test/a1">Exam guide</a></div>
+        ${review.length ? `<h3 class="section-title">Review your mistakes (${review.length})</h3><ul class="review-list">${review.join("")}</ul>` : `<p class="feedback ok">No mistakes in Hören, Lesen or the form. </p>`}
+        <div class="action-row"><a class="button primary" href="#/test/pruefung" data-x-finish>Done</a><button class="button" type="button" data-x-copy="exam">Copy class summary</button>${loadMistakes().length ? `<a class="button" href="#/test/fehler">Practice my mistakes (${loadMistakes().length})</a>` : ""}<a class="button" href="#/test/training">Train single parts</a><a class="button" href="#/test/a1">Exam guide</a></div>
       </section>`;
   }
 
@@ -575,10 +574,10 @@ window.A1Exam = (() => {
     const hist = examHistory();
     const best = id => { const list = hist.filter(h => h.set === id); return list.length ? Math.max(...list.map(h => h.total ?? h.written)) : null; };
     view().innerHTML = `
-      <header class="view-head"><a class="back-link" href="#/test">← Test</a><p class="eyebrow">Goethe-Zertifikat A1 · Start Deutsch 1</p><h1>A1 mock exam</h1>
-        <p class="lead">A complete practice exam built like the real one: Hören (15 items), Lesen (15), Schreiben (form + short message) and Sprechen (3 parts). It takes about 90 minutes. You can pause and come back. Your answers are saved on this device.</p></header>
+      <header class="view-head"><a class="back-link" href="#/test">Exam</a><h1>A1 mock exam</h1>
+        <p class="lead">A complete practice exam built like the Goethe A1, Start Deutsch 1: Hören (15 items), Lesen (15), Schreiben (form + short message) and Sprechen (3 parts). It takes about 90 minutes. You can pause and come back. Your answers are saved on this device.</p></header>
       ${run ? `<div class="ex-resume"><div><b>Unfinished: ${esc(setById(run.set).title)}</b><span class="subtle">${STEPS[run.step] === "result" ? "Finished. Your result is ready." : `Stopped at ${esc(STEP_LABEL[STEPS[run.step]])}`}</span></div><button class="button primary" type="button" data-x-resume>Continue</button><button class="button ghost" type="button" data-x-discard>Discard</button></div>` : ""}
-      <div class="ex-mini-banner"><div><b>⚡ 15-Minute Mini-Prüfung</b><span class="subtle">Short on time in class? Do a fresh 4-skill rehearsal (3 Hören, 3 Lesen, 1 Form, 2 Speaking cards) with a projected /100 score.</span></div><a class="button primary" href="#/test/mini">Start Mini-Prüfung →</a></div>
+      <div class="ex-mini-banner"><div><b>15-Minute Mini-Prüfung</b><span class="subtle">Short on time in class? Do a fresh 4-skill rehearsal (3 Hören, 3 Lesen, 1 Form, 2 Speaking cards) with a projected /100 score.</span></div><a class="button primary" href="#/test/mini">Start Mini-Prüfung</a></div>
       <div class="ex-set-grid">${X.sets.map(set => `
         <article class="ex-set">
           <h2>${esc(set.title)}</h2>
@@ -620,26 +619,26 @@ window.A1Exam = (() => {
     const right = train.checked ? (teil === "s1" ? flat.filter(f => formFieldRight(f, train.answers[`${train.items[0].key}-${train.items[0].fields.indexOf(f)}`])).length : flat.filter(item => isRight(teil, item, train.answers[item.key])).length) : 0;
     view().innerHTML = `
       <section class="ex-shell">
-        <header class="ex-teil-head"><a class="back-link" href="#/test/training">← Training</a><p class="eyebrow">Training · ${esc(meta.module)}</p><h1>${esc(teilName(teil))}</h1>
+        <header class="ex-teil-head"><a class="back-link" href="#/test/training">Single parts</a><h1>${esc(teilName(teil))}</h1>
           ${meta.de ? `<p class="ex-instruction" lang="de">${esc(meta.de)}</p>` : ""}<p class="subtle">${esc(meta.en)} Check your answers whenever you’re ready${teil[0] === "h" ? ". After checking, you can replay the texts and read the transcripts" : ""}.</p></header>
         ${train.checked ? `<div class="feedback ${right === flat.length ? "ok" : right >= flat.length * 0.6 ? "ok" : "bad"}"><b>${right} of ${flat.length} correct</b></div>` : ""}
         <div class="ex-body">${teilBody(teil, train.items, train)}</div>
-        <div class="ex-nav"><a class="button" href="#/test/training">All parts</a><span></span>${train.checked ? `<button class="button primary" type="button" data-x-train="${teil}">New set →</button>` : `<button class="button primary" type="button" data-x-check>Check answers</button>`}</div>
+        <div class="ex-nav"><a class="button" href="#/test/training">All parts</a><span></span>${train.checked ? `<button class="button primary" type="button" data-x-train="${teil}">New set</button>` : `<button class="button primary" type="button" data-x-check>Check answers</button>`}</div>
       </section>`;
   }
   function renderTrainingHome() {
-    const card = (teil, icon, what) => `<button class="feature-card" type="button" data-x-train="${teil}"><span class="feature-icon">${icon}</span><b>${esc(teilName(teil))}</b><span>${what}</span></button>`;
+    const card = (teil, icon, what) => `<button class="feature-card" type="button" data-x-train="${teil}"><b>${esc(teilName(teil))}</b><span>${what}</span></button>`;
     const mCount = loadMistakes().length;
     view().innerHTML = `
-      <header class="view-head"><a class="back-link" href="#/test">← Test</a><p class="eyebrow">A1 exam · Part by part</p><h1>Train single parts</h1><p class="lead">Practise one exam part at a time with instant feedback, transcripts, slow replay and explanations. Items are mixed from all ${X.sets.length} mock exams.</p></header>
-      ${mCount ? `<div class="ex-mistakes-banner"><div><b>Practice your mistakes (${mCount})</b><span class="subtle">Missed Hören and Lesen items are saved here until you answer them right.</span></div><a class="button primary" href="#/test/fehler">Retry mistakes →</a></div>` : ""}
-      <h2 class="section-title">🎧 Hören</h2>
-      <div class="feature-grid three">${card("h1", "💬", "6 short dialogues, a/b/c, heard twice. Watch for options that are mentioned but wrong.")}${card("h2", "📢", "4 announcements, true/false, heard <b>once</b>.")}${card("h3", "📞", "5 phone messages, a/b/c, heard twice. Times, numbers and places.")}</div>
-      <h2 class="section-title">📖 Lesen</h2>
-      <div class="feature-grid three">${card("l1", "✉️", "2 short emails or letters, 5 true/false statements.")}${card("l2", "🌐", "5 situations: choose the website or ad that fits, a or b.")}${card("l3", "🪧", "5 signs and notices, true/false.")}</div>
-      <h2 class="section-title">✍️ Schreiben and 🗣️ Sprechen</h2>
-      <div class="feature-grid three">${card("s1", "📋", "Fill in a form with five details from a short text.")}<a class="feature-card" href="#/test/schreiben"><span class="feature-icon">✉️</span><b>Schreiben Teil 2</b><span>Write a short message and score it with the official rubric.</span></a><a class="feature-card" href="#/test/sprechen"><span class="feature-icon">🗣️</span><b>Sprechen Teil 1–3</b><span>Introduce yourself, topic cards, picture cards, plus Live Examiner Mode.</span></a></div>
-      <div class="action-row"><a class="button" href="#/test/zahlen">🔢 Numbers &amp; spelling trainer</a><a class="button" href="#/test/a1">📘 Exam guide</a></div>`;
+      <header class="view-head"><a class="back-link" href="#/test">Exam</a><h1>Train single parts</h1><p class="lead">Practise one exam part at a time with instant feedback, transcripts, slow replay and explanations. Items are mixed from all ${X.sets.length} mock exams.</p></header>
+      ${mCount ? `<div class="ex-mistakes-banner"><div><b>Practice your mistakes (${mCount})</b><span class="subtle">Missed Hören and Lesen items are saved here until you answer them right.</span></div><a class="button primary" href="#/test/fehler">Retry mistakes</a></div>` : ""}
+      <h2 class="section-title">Hören</h2>
+      <div class="feature-grid three">${card("h1", "", "6 short dialogues, a/b/c, heard twice. Watch for options that are mentioned but wrong.")}${card("h2", "", "4 announcements, true/false, heard <b>once</b>.")}${card("h3", "", "5 phone messages, a/b/c, heard twice. Times, numbers and places.")}</div>
+      <h2 class="section-title">Lesen</h2>
+      <div class="feature-grid three">${card("l1", "", "2 short emails or letters, 5 true/false statements.")}${card("l2", "", "5 situations: choose the website or ad that fits, a or b.")}${card("l3", "", "5 signs and notices, true/false.")}</div>
+      <h2 class="section-title">Schreiben and Sprechen</h2>
+      <div class="feature-grid three">${card("s1", "", "Fill in a form with five details from a short text.")}<a class="feature-card" href="#/test/schreiben"><b>Schreiben Teil 2</b><span>Write a short message and score it with the official rubric.</span></a><a class="feature-card" href="#/test/sprechen"><b>Sprechen Teil 1–3</b><span>Introduce yourself, topic cards, picture cards, plus Live Examiner Mode.</span></a></div>
+      <div class="action-row"><a class="button" href="#/test/zahlen">Numbers &amp; spelling trainer</a><a class="button" href="#/test/a1">Exam guide</a></div>`;
   }
 
   /* ================================================================ Mistakes bank (#/test/fehler) */
@@ -658,8 +657,8 @@ window.A1Exam = (() => {
     if (!mistakeRun.items.length) {
       view().innerHTML = `
         <section class="ex-shell">
-          <header class="ex-teil-head"><a class="back-link" href="#/test/training">← Training</a><p class="eyebrow">Mistake bank</p><h1>Practice your mistakes</h1></header>
-          <div class="empty-state"><div class="empty-icon">🎉</div><h2>No saved mistakes!</h2><p class="subtle">When you miss a Hören or Lesen item in a mock exam or single-part training, it shows up here so you can retry it.</p><div class="action-row"><a class="button primary" href="#/test/training">Train single parts</a><a class="button" href="#/test/pruefung">Take a mock exam</a></div></div>
+          <header class="ex-teil-head"><a class="back-link" href="#/test/training">Single parts</a><h1>Practice your mistakes</h1></header>
+          <div class="empty-state"><div class="empty-icon"></div><h2>No saved mistakes!</h2><p class="subtle">When you miss a Hören or Lesen item in a mock exam or single-part training, it shows up here so you can retry it.</p><div class="action-row"><a class="button primary" href="#/test/training">Train single parts</a><a class="button" href="#/test/pruefung">Take a mock exam</a></div></div>
         </section>`;
       return;
     }
@@ -706,11 +705,11 @@ window.A1Exam = (() => {
     const leftCount = loadMistakes().length;
     view().innerHTML = `
       <section class="ex-shell">
-        <header class="ex-teil-head"><a class="back-link" href="#/test/training">← Training</a><p class="eyebrow">Mistake bank</p><h1>Practice your mistakes (${mistakeRun.items.length})</h1>
+        <header class="ex-teil-head"><a class="back-link" href="#/test/training">Single parts</a><h1>Practice your mistakes (${mistakeRun.items.length})</h1>
           <p class="subtle">Every item you answer correctly is automatically removed from your mistakes list.</p></header>
-        ${mistakeRun.checked ? `<div class="feedback ${right === mistakeRun.items.length ? "ok" : "bad"}"><b>${right} of ${mistakeRun.items.length} fixed</b>${leftCount ? ` — ${leftCount} still to practise.` : " — your mistakes list is clear! 🎉"}</div>` : ""}
+        ${mistakeRun.checked ? `<div class="feedback ${right === mistakeRun.items.length ? "ok" : "bad"}"><b>${right} of ${mistakeRun.items.length} fixed</b>${leftCount ? ` — ${leftCount} still to practise.` : " — your mistakes list is clear! "}</div>` : ""}
         <div class="ex-body">${body}</div>
-        <div class="ex-nav"><a class="button" href="#/test/training">All parts</a><span></span>${mistakeRun.checked ? (leftCount ? `<button class="button primary" type="button" data-x-mistakes-reload>Retry remaining (${leftCount}) →</button>` : `<a class="button primary" href="#/test/training">Done →</a>`) : `<button class="button primary" type="button" data-x-mistakes-check>Check answers</button>`}</div>
+        <div class="ex-nav"><a class="button" href="#/test/training">All parts</a><span></span>${mistakeRun.checked ? (leftCount ? `<button class="button primary" type="button" data-x-mistakes-reload>Retry remaining (${leftCount})</button>` : `<a class="button primary" href="#/test/training">Done</a>`) : `<button class="button primary" type="button" data-x-mistakes-check>Check answers</button>`}</div>
       </section>`;
   }
 
@@ -790,27 +789,27 @@ window.A1Exam = (() => {
         </div>
       </div>
       <div class="action-row" style="margin:14px 0 22px">
-        <button class="button primary" type="button" data-x-mini-new>🎲 New Mini-Prüfung</button>
-        <button class="button" type="button" data-x-copy="mini">📋 Copy class summary</button>
+        <button class="button primary" type="button" data-x-mini-new>New Mini-Prüfung</button>
+        <button class="button" type="button" data-x-copy="mini">Copy class summary</button>
         ${loadMistakes().length ? `<a class="button" href="#/test/fehler">Practice my mistakes (${loadMistakes().length})</a>` : ""}
       </div>` : "";
     view().innerHTML = `
       <section class="ex-shell">
         <div class="ex-bar">
-          <a class="button small ghost" href="#/test/pruefung">← Mock exams</a>
-          <span class="ex-bar-title"><b>⚡ 15-Minute Mini-Prüfung</b></span>
+          <a class="button small ghost" href="#/test/pruefung">Mock exams</a>
+          <span class="ex-bar-title"><b>15-Minute Mini-Prüfung</b></span>
           ${mini.checked ? `<span class="ex-timer muted">Finished</span>` : `<span class="ex-timer" data-deadline="${mini.deadline}" role="timer"></span>`}
         </div>
-        <header class="ex-teil-head"><p class="eyebrow">Express 4-skill rehearsal</p><h1>Mini-Prüfung</h1>
+        <header class="ex-teil-head"><h1>Mini-Prüfung</h1>
           <p class="subtle">A compact slice of all four modules for class: 3 Hören, 3 Lesen, 1 Form, and 2 live Speaking cards.</p></header>
         ${resultBanner}
-        <h2 class="section-title">1 · 🎧 Hören (3 items)</h2>
+        <h2 class="section-title">1 · Hören (3 items)</h2>
         <div class="ex-body">${hHTML}</div>
-        <h2 class="section-title">2 · 📖 Lesen (3 items)</h2>
+        <h2 class="section-title">2 · Lesen (3 items)</h2>
         <div class="ex-body">${lHTML}</div>
-        <h2 class="section-title">3 · ✍️ Schreiben · Formular</h2>
+        <h2 class="section-title">3 · Schreiben · Formular</h2>
         <div class="ex-body">${formHTML(mini.form, mini)}</div>
-        <h2 class="section-title">4 · 🗣️ Sprechen (live in class)</h2>
+        <h2 class="section-title">4 · Sprechen (live in class)</h2>
         <div class="ex-speak">
           <div class="ex-card-row">
             <div class="ex-card" lang="de"><small>Sprechen Teil 2</small><span class="ex-card-topic">${esc(mini.sp2.thema)}</span><b>${esc(mini.sp2.word)}</b></div>
@@ -833,7 +832,7 @@ window.A1Exam = (() => {
             ${scorePick("mini.t3", 3, mini.speak.t3, ["Clear request & reaction", "Partly clear", "Not done"])}
           </div>
         </div>
-        <div class="ex-nav"><a class="button" href="#/test">Back to Test</a><span></span>${mini.checked ? `<button class="button primary" type="button" data-x-mini-new>🎲 New Mini-Prüfung</button>` : `<button class="button primary" type="button" data-x-mini-check>Finish &amp; score →</button>`}</div>
+        <div class="ex-nav"><a class="button" href="#/test">Back to Exam</a><span></span>${mini.checked ? `<button class="button primary" type="button" data-x-mini-new>New Mini-Prüfung</button>` : `<button class="button primary" type="button" data-x-mini-check>Finish &amp; score</button>`}</div>
       </section>`;
     if (!mini.checked) startTicker();
   }
@@ -894,18 +893,18 @@ window.A1Exam = (() => {
       const a = i * 30 * Math.PI / 180;
       const major = i % 3 === 0;
       const r1 = major ? 43 : 46, r2 = 52;
-      return `<line x1="${(60 + r1 * Math.sin(a)).toFixed(1)}" y1="${(60 - r1 * Math.cos(a)).toFixed(1)}" x2="${(60 + r2 * Math.sin(a)).toFixed(1)}" y2="${(60 - r2 * Math.cos(a)).toFixed(1)}" stroke="${major ? "#18231f" : "#9aa7a1"}" stroke-width="${major ? 2.4 : 1.4}" stroke-linecap="round"/>`;
+      return `<line x1="${(60 + r1 * Math.sin(a)).toFixed(1)}" y1="${(60 - r1 * Math.cos(a)).toFixed(1)}" x2="${(60 + r2 * Math.sin(a)).toFixed(1)}" y2="${(60 - r2 * Math.cos(a)).toFixed(1)}" stroke="${major ? "#1b1c1e" : "#9aa7a1"}" stroke-width="${major ? 2.4 : 1.4}" stroke-linecap="round"/>`;
     }).join("");
     return `<svg class="ex-clock-svg" viewBox="0 0 120 120" width="${size}" height="${size}" role="img" aria-label="Clock showing ${h}:${pad(m)}">
-      <circle cx="60" cy="60" r="56" fill="#fffdf8" stroke="#174b39" stroke-width="3.5"/>
+      <circle cx="60" cy="60" r="56" fill="#ffffff" stroke="#1b1c1e" stroke-width="3.5"/>
       ${ticks}
-      <text x="60" y="24" text-anchor="middle" font-size="11" font-weight="800" fill="#18231f">12</text>
-      <text x="99" y="64" text-anchor="middle" font-size="11" font-weight="800" fill="#18231f">3</text>
-      <text x="60" y="103" text-anchor="middle" font-size="11" font-weight="800" fill="#18231f">6</text>
-      <text x="21" y="64" text-anchor="middle" font-size="11" font-weight="800" fill="#18231f">9</text>
-      <line x1="60" y1="60" x2="60" y2="30" stroke="#18231f" stroke-width="4.2" stroke-linecap="round" transform="rotate(${hAng} 60 60)"/>
-      <line x1="60" y1="60" x2="60" y2="18" stroke="#216b50" stroke-width="2.8" stroke-linecap="round" transform="rotate(${mAng} 60 60)"/>
-      <circle cx="60" cy="60" r="4.2" fill="#c3dd58" stroke="#174b39" stroke-width="2"/>
+      <text x="60" y="29" text-anchor="middle" font-size="11" font-weight="800" fill="#1b1c1e">12</text>
+      <text x="94" y="64" text-anchor="middle" font-size="11" font-weight="800" fill="#1b1c1e">3</text>
+      <text x="60" y="99" text-anchor="middle" font-size="11" font-weight="800" fill="#1b1c1e">6</text>
+      <text x="26" y="64" text-anchor="middle" font-size="11" font-weight="800" fill="#1b1c1e">9</text>
+      <line x1="60" y1="60" x2="60" y2="30" stroke="#1b1c1e" stroke-width="4.2" stroke-linecap="round" transform="rotate(${hAng} 60 60)"/>
+      <line x1="60" y1="60" x2="60" y2="18" stroke="#2456a6" stroke-width="2.8" stroke-linecap="round" transform="rotate(${mAng} 60 60)"/>
+      <circle cx="60" cy="60" r="4.2" fill="#ffc800" stroke="#1b1c1e" stroke-width="2"/>
     </svg>`;
   }
   function timeTask() {
@@ -937,23 +936,23 @@ window.A1Exam = (() => {
         <div class="ex-time-hero">
           <div class="ex-zone-diagram">
             <svg viewBox="0 0 260 220" width="260" height="220" role="img" aria-label="Clock zones: nach on the right, vor on the left, halb at the bottom">
-              <path d="M130,22 A88,88 0 0,1 130,198 Z" fill="#e4f3eb"/>
-              <path d="M130,198 A88,88 0 0,1 130,22 Z" fill="#fdf0d2"/>
-              <circle cx="130" cy="110" r="88" fill="none" stroke="#174b39" stroke-width="3"/>
-              <line x1="130" y1="22" x2="130" y2="198" stroke="#174b39" stroke-width="1.5" stroke-dasharray="4 4"/>
-              <line x1="42" y1="110" x2="218" y2="110" stroke="#174b39" stroke-width="1.5" stroke-dasharray="4 4"/>
-              <text x="172" y="96" text-anchor="middle" font-size="14" font-weight="900" fill="#174b39">nach</text>
-              <text x="172" y="112" text-anchor="middle" font-size="11" fill="#3e4b45">(past)</text>
+              <path d="M130,22 A88,88 0 0,1 130,198 Z" fill="#dfe7fb"/>
+              <path d="M130,198 A88,88 0 0,1 130,22 Z" fill="#fff0bd"/>
+              <circle cx="130" cy="110" r="88" fill="none" stroke="#1b1c1e" stroke-width="3"/>
+              <line x1="130" y1="22" x2="130" y2="198" stroke="#1b1c1e" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <line x1="42" y1="110" x2="218" y2="110" stroke="#1b1c1e" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <text x="172" y="96" text-anchor="middle" font-size="14" font-weight="900" fill="#1b1c1e">nach</text>
+              <text x="172" y="112" text-anchor="middle" font-size="11" fill="#3d4568">(past)</text>
               <text x="88" y="96" text-anchor="middle" font-size="14" font-weight="900" fill="#8a5a10">vor</text>
               <text x="88" y="112" text-anchor="middle" font-size="11" fill="#6b5122">(to next hr)</text>
-              <rect x="92" y="4" width="76" height="22" rx="11" fill="#174b39"/>
+              <rect x="92" y="4" width="76" height="22" rx="11" fill="#1b1c1e"/>
               <text x="130" y="19" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">… Uhr (:00)</text>
-              <rect x="178" y="99" width="80" height="22" rx="11" fill="#216b50"/>
+              <rect x="178" y="99" width="80" height="22" rx="11" fill="#2456a6"/>
               <text x="218" y="114" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">Viertel nach</text>
               <rect x="2" y="99" width="78" height="22" rx="11" fill="#d47a27"/>
               <text x="41" y="114" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">Viertel vor</text>
-              <rect x="74" y="194" width="112" height="22" rx="11" fill="#c3dd58" stroke="#174b39" stroke-width="1.5"/>
-              <text x="130" y="209" text-anchor="middle" font-size="11" font-weight="900" fill="#174b39">halb + next hour</text>
+              <rect x="74" y="194" width="112" height="22" rx="11" fill="#ffc800" stroke="#1b1c1e" stroke-width="1.5"/>
+              <text x="130" y="209" text-anchor="middle" font-size="11" font-weight="900" fill="#1b1c1e">halb + next hour</text>
             </svg>
           </div>
           <div class="ex-time-rules">
@@ -966,7 +965,7 @@ window.A1Exam = (() => {
           </div>
         </div>
         <div class="ex-halb-box">
-          <h4>⚠️ The Golden Rule of „halb“</h4>
+          <h4>The Golden Rule of „halb“</h4>
           <p>In German, <b>halb</b> looks <em>forward</em> to the next hour — never back! Think “halfway <b>to</b> eight”.</p>
           <div class="ex-halb-grid">
             ${[[7, 30, "halb acht"], [8, 30, "halb neun"], [12, 30, "halb eins"]].map(([hh, mm, phrase]) => `
@@ -984,7 +983,7 @@ window.A1Exam = (() => {
           <div><b>Saying “at …” → „um“</b><span><i lang="de">Der Kurs beginnt <b>um</b> halb neun.</i> ${sayBtn("Der Kurs beginnt um halb neun.")}</span></div>
           <div><b>:25 and :35 (bonus!)</b><span>Germans often say <i lang="de">fünf vor halb acht</i> (7:25) and <i lang="de">fünf nach halb acht</i> (7:35) — both <i lang="de">fünfundzwanzig nach sieben</i> and <i lang="de">fünf vor halb acht</i> are right.</span></div>
         </div>
-        <div class="action-row" style="margin-top:16px"><button class="button primary" type="button" data-x-clock-mode="say">🗣️ Practise saying the time →</button></div>
+        <div class="action-row" style="margin-top:16px"><button class="button primary" type="button" data-x-clock-mode="say">Practise saying the time</button></div>
       </div>`;
   }
 
@@ -1025,31 +1024,31 @@ window.A1Exam = (() => {
     const tab = numState.tab;
     if (tab !== "alphabet" && !numState.task) newNumberTask();
     const t = numState.task;
-    const tabs = [["zahlen", "🔢 Numbers"], ["uhrzeit", "🕐 Times"], ["buchstabieren", "🔤 Spelling"], ["alphabet", "🅰️ Alphabet"], ["schilder", "🪧 Signs & notices"]];
+    const tabs = [["zahlen", "Numbers"], ["uhrzeit", "Times"], ["buchstabieren", "Spelling"], ["alphabet", "Alphabet"], ["schilder", "Signs & notices"]];
     let body;
     if (tab === "alphabet") {
       body = `<p class="subtle">Tap a letter to hear its German name. The tricky ones are highlighted. In Sprechen Teil 1 the examiner asks you to spell your name or your town, so learn these.</p>
         <div class="ex-alphabet">${Object.entries(X.letterNames).map(([ch, name]) => `<button type="button" class="ex-abc ${"eijvwyzqäöüß".includes(ch) ? "tricky" : ""}" data-say="${esc(name)}"><b>${ch.toUpperCase()}</b><span lang="de">${esc(name)}</span></button>`).join("")}</div>
-        <div class="ex-speak"><h3>Spell it yourself</h3><p>Spell these out loud, then tap to hear the model.</p><div class="word-bank">${shuffle(X.spellWords).slice(0, 6).map(w => `<button type="button" class="bank-word" data-say="${esc(spellOut(w))}" lang="de">${esc(w)} 🔊</button>`).join("")}</div>
+        <div class="ex-speak"><h3>Spell it yourself</h3><p>Spell these out loud, then tap to hear the model.</p><div class="word-bank">${shuffle(X.spellWords).slice(0, 6).map(w => `<button type="button" class="bank-word" data-say="${esc(spellOut(w))}" lang="de">${esc(w)} </button>`).join("")}</div>
         <p class="subtle">Useful: <i lang="de">„Müller mit ü“, „Weiß mit Eszett“, „doppel-l“</i>. Spell your own name and street until it’s automatic.</p></div>`;
     } else if (tab === "schilder") {
       body = `
         <div class="ex-sign-drill">
-          <div class="ex-sign small" lang="de" style="margin:0 0 12px;font-size:22px;padding:18px">${esc(t.de)} ${sayBtn(t.de)}</div>
+          <div class="ex-sign small" lang="de" style="margin:0 0 12px;font-size:var(--text-large);padding:18px">${esc(t.de)} ${sayBtn(t.de)}</div>
           <p class="subtle">What does this exam sign or announcement word mean?</p>
           <div class="ex-choices">${t.options.map((opt, i) => {
             const picked = t.chosen === opt;
             const cls = numState.result !== null ? (opt === t.en ? "right" : picked ? "wrong" : "") : "";
             return `<button class="ex-choice ${cls}" type="button" data-x-sign-pick="${esc(opt)}" ${numState.result !== null ? "disabled" : ""}><span class="ex-letter">${LETTERS[i]}</span><span>${esc(opt)}</span></button>`;
           }).join("")}</div>
-          ${numState.result !== null ? `<div class="feedback ${numState.result ? "ok" : "bad"}" style="margin-top:12px"><b>${numState.result ? "✓ Richtig!" : `✗ ${esc(t.en)}`}</b><p lang="de">${esc(t.example)} ${sayBtn(t.example)}</p></div><div class="action-row"><button class="button primary" type="button" data-x-num-next>Next →</button></div>` : ""}
-          ${numState.streak > 1 ? `<p class="ex-streak">🔥 ${numState.streak} in a row</p>` : ""}
+          ${numState.result !== null ? `<div class="feedback ${numState.result ? "ok" : "bad"}" style="margin-top:12px"><b>${numState.result ? "✓ Richtig!" : `✗ ${esc(t.en)}`}</b><p lang="de">${esc(t.example)} ${sayBtn(t.example)}</p></div><div class="action-row"><button class="button primary" type="button" data-x-num-next>Next</button></div>` : ""}
+          ${numState.streak > 1 ? `<p class="ex-streak">${numState.streak} in a row</p>` : ""}
         </div>
         <details class="help-box" style="margin-top:16px"><summary>All ${X.signVocab.length} exam sign &amp; announcement words</summary>
           <div class="ex-sign-ref">${X.signVocab.map(([de, en, ex]) => `<div><b lang="de">${esc(de)}</b> ${sayBtn(de)} <span>${esc(en)}</span><small lang="de">${esc(ex)}</small></div>`).join("")}</div>
         </details>`;
     } else if (tab === "uhrzeit") {
-      const subTabs = `<div class="tabs small" style="margin-bottom:16px">${[["say", "🗣️ Say the time"], ["listen", "🎧 Listen & type"], ["guide", "📘 How to say the time"]].map(([k, label]) => `<button class="tab ${clockDrill.mode === k ? "active" : ""}" type="button" data-x-clock-mode="${k}">${label}</button>`).join("")}</div>`;
+      const subTabs = `<div class="tabs small" style="margin-bottom:16px">${[["say", "Say the time"], ["listen", "Listen & type"], ["guide", "How to say the time"]].map(([k, label]) => `<button class="tab ${clockDrill.mode === k ? "active" : ""}" type="button" data-x-clock-mode="${k}">${label}</button>`).join("")}</div>`;
       if (clockDrill.mode === "guide") {
         body = subTabs + renderTimeGuide();
       } else if (clockDrill.mode === "say") {
@@ -1075,17 +1074,17 @@ window.A1Exam = (() => {
                 <div class="ex-clock-answers">
                   <div class="ex-clock-ans"><span>Everyday (informal)</span><b lang="de">${esc(inf)}</b> ${sayBtn(inf)}</div>
                   <div class="ex-clock-ans"><span>Official (24h)</span><b lang="de">${esc(off)}</b> ${sayBtn(off)}</div>
-                  <p class="ex-why">💡 ${esc(timeBreakdown(h, m))}</p>
+                  <p class="ex-why">${esc(timeBreakdown(h, m))}</p>
                 </div>
                 <div class="action-row">
-                  <button class="button primary" type="button" data-x-clock-rate="ok">✓ Got it · Next →</button>
-                  <button class="button" type="button" data-x-clock-rate="miss">✗ Tricky · Next →</button>
+                  <button class="button primary" type="button" data-x-clock-rate="ok">Got it</button>
+                  <button class="button" type="button" data-x-clock-rate="miss">Tricky</button>
                 </div>` : `
                 <div class="action-row">
                   <button class="button primary" type="button" data-x-clock-reveal>Show answer</button>
-                  <button class="button" type="button" data-x-clock-next>Skip / Random clock →</button>
+                  <button class="button" type="button" data-x-clock-next>Skip / Random clock</button>
                 </div>`}
-              ${streak > 1 ? `<p class="ex-streak">🔥 ${streak} in a row</p>` : ""}
+              ${streak > 1 ? `<p class="ex-streak">${streak} in a row</p>` : ""}
             </div>
           </div>
           <div class="ex-clock-presets">
@@ -1099,10 +1098,10 @@ window.A1Exam = (() => {
             <div><b>${numState.result === null ? "Listen and type what you hear" : numState.result ? "✓ Richtig!" : "✗ Not quite"}</b><p class="subtle">${esc(t.hint)}</p></div>
           </div>
           <form class="ex-drill-form" data-x-num-form><input type="text" id="exNumInput" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="text" value="${esc(numState.value)}" aria-label="Your answer" ${numState.result !== null ? "disabled" : ""} class="${numState.result === null ? "" : numState.result ? "is-ok" : "is-wrong"}">
-            ${numState.result === null ? `<button class="button primary" type="submit">Check</button>` : `<button class="button primary" type="button" data-x-num-next>Next →</button>`}</form>
+            ${numState.result === null ? `<button class="button primary" type="submit">Check</button>` : `<button class="button primary" type="button" data-x-num-next>Next</button>`}</form>
           ${numState.result !== null ? `<div class="feedback ${numState.result ? "ok" : "bad"}"><b>${esc(t.answer)}</b><p lang="de">Heard: „${esc(t.say)}“</p></div>` : ""}
-          ${numState.streak > 1 ? `<p class="ex-streak">🔥 ${numState.streak} in a row</p>` : ""}
-          <p class="subtle" style="margin-top:12px">Need a refresher? <button type="button" class="button small ghost" data-x-clock-mode="guide">📘 Open the time guide</button></p>`;
+          ${numState.streak > 1 ? `<p class="ex-streak">${numState.streak} in a row</p>` : ""}
+          <p class="subtle" style="margin-top:12px">Need a refresher? <button type="button" class="button small ghost" data-x-clock-mode="guide">Open the time guide</button></p>`;
       }
     } else {
       body = `
@@ -1111,15 +1110,15 @@ window.A1Exam = (() => {
           <div><b>${numState.result === null ? "Listen and type what you hear" : numState.result ? "✓ Richtig!" : "✗ Not quite"}</b><p class="subtle">${esc(t.hint)}</p></div>
         </div>
         <form class="ex-drill-form" data-x-num-form><input type="text" id="exNumInput" autocomplete="off" autocorrect="off" spellcheck="false" ${tab === "buchstabieren" ? 'lang="de"' : 'inputmode="text"'} value="${esc(numState.value)}" aria-label="Your answer" ${numState.result !== null ? "disabled" : ""} class="${numState.result === null ? "" : numState.result ? "is-ok" : "is-wrong"}">
-          ${numState.result === null ? `<button class="button primary" type="submit">Check</button>` : `<button class="button primary" type="button" data-x-num-next>Next →</button>`}</form>
+          ${numState.result === null ? `<button class="button primary" type="submit">Check</button>` : `<button class="button primary" type="button" data-x-num-next>Next</button>`}</form>
         ${tab === "buchstabieren" && numState.result === null ? umlautBar() : ""}
         ${numState.result !== null ? `<div class="feedback ${numState.result ? "ok" : "bad"}"><b>${esc(t.answer)}</b><p lang="de">Heard: „${esc(t.say)}“</p></div>` : ""}
-        ${numState.streak > 1 ? `<p class="ex-streak">🔥 ${numState.streak} in a row</p>` : ""}
+        ${numState.streak > 1 ? `<p class="ex-streak">${numState.streak} in a row</p>` : ""}
         ${tab === "uhrzeit" ? `<details class="help-box"><summary>How German times work</summary><ul><li lang="de"><b>Viertel nach drei</b> = 3:15 · <b>Viertel vor vier</b> = 3:45</li><li lang="de"><b>halb vier</b> = 3:30 (half an hour <i>before</i> four!)</li><li lang="de"><b>zehn nach acht</b> = 8:10 · <b>fünf vor zwölf</b> = 11:55</li><li lang="de">Official: <b>vierzehn Uhr zehn</b> = 14:10, used in announcements</li></ul></details>` : ""}
         ${tab === "zahlen" ? `<details class="help-box"><summary>How German numbers work</summary><ul><li lang="de"><b>einundzwanzig</b> = 21: one-and-twenty. The ones come first.</li><li lang="de"><b>fünfundvierzig</b> (45) vs. <b>vierundfünfzig</b> (54): write the second number first.</li><li lang="de"><b>dreißig</b> (30) has ß, <b>sechzig</b> (60) and <b>siebzig</b> (70) are shortened.</li><li lang="de">Dates: <b>am dritten Mai</b> = 3.5. · Prices: <b>drei Euro zwanzig</b> = 3,20 €</li></ul></details>` : ""}`;
     }
     view().innerHTML = `
-      <header class="view-head"><a class="back-link" href="#/test">← Test</a><p class="eyebrow">A1 exam · Hören &amp; Sprechen Teil 1</p><h1>Numbers &amp; spelling</h1><p class="lead">Numbers, times and spelled names come up in every part of the A1 exam, and they’re easy to mix up: <i lang="de">vierundfünfzig</i> is 54 and <i lang="de">halb acht</i> is 7:30. A few minutes a day helps.</p></header>
+      <header class="view-head"><a class="back-link" href="#/test">Exam</a><h1>Numbers &amp; spelling</h1><p class="lead">Numbers, times and spelled names come up in every part of the A1 exam, and they’re easy to mix up: <i lang="de">vierundfünfzig</i> is 54 and <i lang="de">halb acht</i> is 7:30. A few minutes a day helps.</p></header>
       <div class="tabs">${tabs.map(([k, label]) => `<button class="tab ${k === tab ? "active" : ""}" type="button" data-x-num-tab="${k}">${label}</button>`).join("")}</div>
       <section class="exercise">${canTTS || tab === "schilder" || (tab === "uhrzeit" && clockDrill.mode !== "listen") ? body : `<p class="feedback bad">This browser can’t play German speech, so the listening drills don’t work here. Try Chrome, Edge or Safari.</p>`}</section>`;
     if (tab !== "alphabet" && tab !== "schilder" && !(tab === "uhrzeit" && clockDrill.mode !== "listen") && numState.result === null) byId("exNumInput")?.focus({ preventScroll: true });
@@ -1177,17 +1176,17 @@ window.A1Exam = (() => {
       const q = sp.q % 2 === 0 ? X.teil1.spell[(sp.q / 2) % X.teil1.spell.length] : X.teil1.number[((sp.q - 1) / 2) % X.teil1.number.length];
       body = `
         <div class="ex-speak">
-          <div class="ex-examiner"><span class="ex-avatar">🧑‍🏫</span><p lang="de">„${esc(T1.intro)}“</p>${canTTS ? `<button class="button small" type="button" data-x-say="${esc(T1.intro)}">▶ Hören</button>` : ""}</div>
+          <div class="ex-examiner"><span class="ex-avatar">${UI.icon("person")}</span><p lang="de">„${esc(T1.intro)}“</p>${canTTS ? `<button class="button small" type="button" data-x-say="${esc(T1.intro)}">▶ Hören</button>` : ""}</div>
           <p>Introduce yourself in 5–7 sentences, using the keywords. About 60–80 seconds.</p>
           <div class="word-bank">${T1.keywords.map(k => `<span class="bank-word static" lang="de">${esc(k)}</span>`).join("")}</div>
-          <div class="ex-speak-tools"><button class="button small" type="button" data-x-timer>⏱ Start timer</button><span class="ex-timer" data-x-timer-out></span>${recorderHTML("tr-p1")}</div>
+          <div class="ex-speak-tools"><button class="button small" type="button" data-x-timer>Start timer</button><span class="ex-timer" data-x-timer-out></span>${recorderHTML("tr-p1")}</div>
           <details class="help-box"><summary>Model answer</summary><p lang="de">${esc(T1.model)} ${sayBtn(T1.model)}</p><p class="subtle">Sentence patterns: <i lang="de">Ich heiße … · Ich bin … Jahre alt. · Ich komme aus … · Ich wohne in … · Ich spreche … · Ich bin … von Beruf. / Ich arbeite als … · Mein Hobby ist … / Ich … gern.</i></p></details>
         </div>
         <div class="ex-speak">
           <h3>Then the examiner asks</h3>
-          <div class="ex-examiner"><span class="ex-avatar">🧑‍🏫</span><p lang="de">„${esc(q)}“</p>${canTTS ? `<button class="button small" type="button" data-x-say="${esc(q)}">▶ Hören</button>` : ""}</div>
+          <div class="ex-examiner"><span class="ex-avatar">${UI.icon("person")}</span><p lang="de">„${esc(q)}“</p>${canTTS ? `<button class="button small" type="button" data-x-say="${esc(q)}">▶ Hören</button>` : ""}</div>
           ${recorderHTML("tr-p1-q")}
-          <div class="action-row"><button class="button" type="button" data-x-sp-nextq>Next question →</button><a class="button" href="#/test/zahlen">🔤 Alphabet &amp; numbers trainer</a></div>
+          <div class="action-row"><button class="button" type="button" data-x-sp-nextq>Next question</button><a class="button" href="#/test/zahlen">Alphabet &amp; numbers trainer</a></div>
           <p class="subtle">If you don’t understand: <i lang="de">„Wie bitte? Können Sie das bitte wiederholen?“</i></p>
         </div>`;
     } else {
@@ -1200,18 +1199,18 @@ window.A1Exam = (() => {
         body = modeTabs + (sp.mode === "ask"
           ? `<div class="ex-card-row"><div class="ex-card" lang="de"><small>Sprechen Teil 2</small><span class="ex-card-topic">Thema: ${esc(card.thema)}</span><b>${esc(card.word)}</b></div>
               <div><p><b>Ask your partner a question</b> about the topic, using the word on the card.</p>${recorderHTML("tr-p2")}${sp.shown ? `<div class="model-answer"><p lang="de"><b>${esc(card.q)}</b> ${sayBtn(card.q)}</p><p lang="de">↳ ${esc(card.a)} ${sayBtn(card.a)}</p></div>` : ""}</div></div>`
-          : `<div class="ex-examiner"><span class="ex-avatar">🙋</span><p><b>Your partner asks you</b> (Thema: <span lang="de">${esc(card.thema)}</span>)</p>${canTTS ? `<button class="button small" type="button" data-x-say="${esc(card.q)}">▶ Frage hören</button>` : `<p lang="de">„${esc(card.q)}“</p>`}</div>
+          : `<div class="ex-examiner"><span class="ex-avatar">${UI.icon("person")}</span><p><b>Your partner asks you</b> (Thema: <span lang="de">${esc(card.thema)}</span>)</p>${canTTS ? `<button class="button small" type="button" data-x-say="${esc(card.q)}">▶ Frage hören</button>` : `<p lang="de">„${esc(card.q)}“</p>`}</div>
              ${recorderHTML("tr-p2a")}${sp.shown ? `<div class="model-answer"><p lang="de"><b>${esc(card.q)}</b></p><p lang="de">↳ ${esc(card.a)} ${sayBtn(card.a)}</p></div>` : ""}`)
           + `<details class="help-box"><summary>Question words</summary><p lang="de"><b>Was? Wo? Wohin? Woher? Wann? Wie? Wie viel? Wie oft? Welche…? Wer?</b> — or a yes/no question with the verb first: <i>Hast du …? Gehst du gern …?</i></p></details>`;
       } else {
         body = modeTabs + (sp.mode === "ask"
           ? `<div class="ex-card-row"><div class="ex-card picture"><small>Sprechen Teil 3</small><span class="ex-emoji" role="img" aria-label="Picture card">${card.emoji}</span>${sp.hint || sp.shown ? `<b lang="de">${esc(card.word)}</b>` : ""}</div>
               <div><p><b>Make a request</b> to your partner about this thing.</p>${recorderHTML("tr-p3")}${sp.shown ? `<div class="model-answer"><p lang="de"><b>${esc(card.request)}</b> ${sayBtn(card.request)}</p><p lang="de">↳ ${esc(card.reaction)}</p></div>` : sp.hint ? "" : `<button class="button small ghost" type="button" data-x-sp-hint>Show the word</button>`}</div></div>`
-          : `<div class="ex-examiner"><span class="ex-avatar">🙋</span><p><b>Your partner asks you</b> <span class="ex-emoji small" aria-hidden="true">${card.emoji}</span></p>${canTTS ? `<button class="button small" type="button" data-x-say="${esc(card.request)}">▶ Bitte hören</button>` : `<p lang="de">„${esc(card.request)}“</p>`}</div>
+          : `<div class="ex-examiner"><span class="ex-avatar">${UI.icon("person")}</span><p><b>Your partner asks you</b> <span class="ex-emoji small" aria-hidden="true">${card.emoji}</span></p>${canTTS ? `<button class="button small" type="button" data-x-say="${esc(card.request)}">▶ Bitte hören</button>` : `<p lang="de">„${esc(card.request)}“</p>`}</div>
              ${recorderHTML("tr-p3a")}${sp.shown ? `<div class="model-answer"><p lang="de"><b>${esc(card.request)}</b></p><p lang="de">↳ ${esc(card.reaction)} ${sayBtn(card.reaction)}</p></div>` : ""}`)
-          + `<details class="help-box" open><summary>Request patterns</summary><ul lang="de"><li><b>Gib mir bitte</b> den Schlüssel. / <b>Geben Sie mir bitte</b> …</li><li><b>Kannst du mir bitte</b> … geben? / <b>Können Sie mir bitte</b> … leihen?</li><li><b>Ich hätte gern</b> … / <b>Ein …, bitte!</b></li><li>Reactions: <b>Ja, gern. · Hier, bitte. · Natürlich. · Tut mir leid, ich habe kein…</b></li></ul><p class="subtle">⚠️ <i lang="de">„Hast du einen Stift?“</i> is only a question. Turn it into a request: <i lang="de">„Kannst du mir bitte deinen Stift geben?“</i></p></details>`;
+          + `<details class="help-box" open><summary>Request patterns</summary><ul lang="de"><li><b>Gib mir bitte</b> den Schlüssel. / <b>Geben Sie mir bitte</b> …</li><li><b>Kannst du mir bitte</b> … geben? / <b>Können Sie mir bitte</b> … leihen?</li><li><b>Ich hätte gern</b> … / <b>Ein …, bitte!</b></li><li>Reactions: <b>Ja, gern. · Hier, bitte. · Natürlich. · Tut mir leid, ich habe kein…</b></li></ul><p class="subtle"><i lang="de">„Hast du einen Stift?“</i> is only a question. Turn it into a request: <i lang="de">„Kannst du mir bitte deinen Stift geben?“</i></p></details>`;
       }
-      body += `<div class="action-row"><button class="button primary" type="button" data-x-sp-show>${sp.shown ? "Hide model" : "Show model"}</button><button class="button" type="button" data-x-sp-next>Next card →</button></div>`;
+      body += `<div class="action-row"><button class="button primary" type="button" data-x-sp-show>${sp.shown ? "Hide model" : "Show model"}</button><button class="button" type="button" data-x-sp-next>Next card</button></div>`;
     }
     if (sp.teil === 4) {
       if (!live) drawLiveExam();
@@ -1226,20 +1225,20 @@ window.A1Exam = (() => {
             <span class="subtle">${tot.scored} of ${tot.totalTasks} parts scored</span>
           </div>
           <div class="action-row">
-            <button class="button primary" type="button" data-x-live-new>🎲 New draw</button>
-            <button class="button" type="button" data-x-copy="live">📋 Copy summary</button>
+            <button class="button primary" type="button" data-x-live-new>New draw</button>
+            <button class="button" type="button" data-x-copy="live">Copy summary</button>
             <button class="button ghost" type="button" data-x-live-reset>Reset scores</button>
           </div>
         </div>
         <div class="ex-speak">
           <h3 style="margin-top:0">Teil 1 · Sich vorstellen (3 pts)</h3>
           <div class="word-bank">${T1.keywords.map(k => `<span class="bank-word static" lang="de">${esc(k)}</span>`).join("")}</div>
-          <div class="ex-speak-tools"><button class="button small" type="button" data-x-timer>⏱ Start timer</button><span class="ex-timer" data-x-timer-out></span></div>
+          <div class="ex-speak-tools"><button class="button small" type="button" data-x-timer>Start timer</button><span class="ex-timer" data-x-timer-out></span></div>
           <p class="subtle">1. Vorstellung</p>
           ${scorePick("live.t1.0", 1, live.scores.t1[0], ["Clear sentences", "Incomplete / hesitant", "Not done"])}
-          <div class="ex-examiner"><span class="ex-avatar">🔤</span><p lang="de">„${esc(live.spell)}“</p></div>
+          <div class="ex-examiner"><span class="ex-avatar">${UI.icon("person")}</span><p lang="de">„${esc(live.spell)}“</p></div>
           ${scorePick("live.t1.1", 1, live.scores.t1[1], ["Spelled in German", "Some English letters", "Not done"])}
-          <div class="ex-examiner"><span class="ex-avatar">🔢</span><p lang="de">„${esc(live.number)}“</p></div>
+          <div class="ex-examiner"><span class="ex-avatar">${UI.icon("person")}</span><p lang="de">„${esc(live.number)}“</p></div>
           ${scorePick("live.t1.2", 1, live.scores.t1[2], ["Clear number", "Hesitant / digits wrong", "Not done"])}
         </div>
         <div class="ex-speak">
@@ -1289,8 +1288,8 @@ window.A1Exam = (() => {
     const titles = ["Teil 1 · Sich vorstellen", "Teil 2 · Fragen stellen und antworten", "Teil 3 · Bitten formulieren und reagieren", "Prüfer-Modus · Live Speaking Exam"];
     const scoring = ["1 point each for introducing yourself, spelling and the number. 3 in total.", "2 topics. Per topic: 2 points for your question and 1 point for your answer. 6 in total.", "2 rounds. Per round: 2 points for your request and 1 point for your reaction. 6 in total.", "Run a full live speaking exam together in class: draw random cards and tap points to see the scaled score out of 25."];
     view().innerHTML = `
-      <header class="view-head"><a class="back-link" href="#/test">← Test</a><p class="eyebrow">A1 exam · Speaking (Sprechen)</p><h1>Speaking practice</h1><p class="lead">Practise out loud, ideally with a partner. Record yourself if you can${canRecord ? "" : " (not available in this browser)"}: hearing yourself is the fastest way to notice mistakes. Examiners score whether they understand you, not grammar perfection.</p></header>
-      <div class="tabs">${[[1, "Teil 1"], [2, "Teil 2"], [3, "Teil 3"], [4, "🧑‍🏫 Live exam"]].map(([n, label]) => `<button class="tab ${n === sp.teil ? "active" : ""}" type="button" data-x-sp-teil="${n}">${label}</button>`).join("")}</div>
+      <header class="view-head"><a class="back-link" href="#/test">Exam</a><h1>Speaking practice</h1><p class="lead">Practise out loud, ideally with a partner. Record yourself if you can${canRecord ? "" : " (not available in this browser)"}: hearing yourself is the fastest way to notice mistakes. Examiners score whether they understand you, not grammar perfection.</p></header>
+      <div class="tabs">${[[1, "Teil 1"], [2, "Teil 2"], [3, "Teil 3"], [4, "Live exam"]].map(([n, label]) => `<button class="tab ${n === sp.teil ? "active" : ""}" type="button" data-x-sp-teil="${n}">${label}</button>`).join("")}</div>
       <h2 class="section-title" lang="de">${titles[sp.teil - 1]}</h2>
       <p class="subtle">${scoring[sp.teil - 1]}</p>
       ${body}`;
@@ -1312,7 +1311,7 @@ window.A1Exam = (() => {
     const text = drafts[wr.id] || "";
     const total = [...wr.scores.p, wr.scores.form].every(v => v !== null) ? wr.scores.p.reduce((a, b) => a + b, 0) + wr.scores.form : null;
     view().innerHTML = `
-      <header class="view-head"><a class="back-link" href="#/test">← Test</a><p class="eyebrow">A1 exam · Schreiben Teil 2</p><h1>Writing practice</h1><p class="lead">Write about 30 words that cover all three points. A greeting and sign-off that fit the reader earn the last point. Your drafts are saved automatically.</p></header>
+      <header class="view-head"><a class="back-link" href="#/test">Exam</a><h1>Writing practice</h1><p class="lead">Write about 30 words that cover all three points. A greeting and sign-off that fit the reader earn the last point. Your drafts are saved automatically.</p></header>
       <div class="ex-chips" role="tablist">${Object.entries(X.letters).map(([id, l]) => `<button class="chip-card ${id === wr.id ? "active" : ""}" type="button" role="tab" aria-selected="${id === wr.id}" data-x-letter-pick="${id}"><b lang="de">${esc(l.title)}</b><span>${l.du ? "du · informal" : "Sie · formal"}${drafts[id] ? " · draft" : ""}</span></button>`).join("")}</div>
       <section class="exercise">
         ${letterTask(letter)}
@@ -1322,8 +1321,8 @@ window.A1Exam = (() => {
         <div id="exLetterNotes">${text.trim() ? notesHTML(analyseLetter(text, letter)) : ""}</div>
         <details class="help-box"><summary>Phrase bank (tap a phrase to insert)</summary>
           <div class="ex-phrases" lang="de">
-            <div><b>Informal (du)</b><div class="ex-phrase-chips">${["Liebe …, ", "Lieber …, ", "Kannst du bitte …?", "Hast du am … Zeit?", "Viele Grüße\nMotia", "Liebe Grüße\nMotia"].map(p => `<button type="button" class="bank-word" data-x-insert-phrase="${esc(p)}">${esc(p.replace(/\n/g, " "))}</button>`).join("")}</div></div>
-            <div><b>Formal (Sie)</b><div class="ex-phrase-chips">${["Sehr geehrte Damen und Herren,\n", "Sehr geehrte Frau …,\n", "Sehr geehrter Herr …,\n", "Können Sie mir bitte …?", "Ich möchte gern …", "Mit freundlichen Grüßen\nMotia H."].map(p => `<button type="button" class="bank-word" data-x-insert-phrase="${esc(p)}">${esc(p.replace(/\n/g, " "))}</button>`).join("")}</div></div>
+            <div><b>Informal (du)</b><div class="ex-phrase-chips">${["Liebe …, ", "Lieber …, ", "Kannst du bitte …?", "Hast du am … Zeit?", `Viele Grüße\n${UI.settings.name || ""}`, `Liebe Grüße\n${UI.settings.name || ""}`].map(p => `<button type="button" class="bank-word" data-x-insert-phrase="${esc(p)}">${esc(p.replace(/\n/g, " "))}</button>`).join("")}</div></div>
+            <div><b>Formal (Sie)</b><div class="ex-phrase-chips">${["Sehr geehrte Damen und Herren,\n", "Sehr geehrte Frau …,\n", "Sehr geehrter Herr …,\n", "Können Sie mir bitte …?", "Ich möchte gern …", `Mit freundlichen Grüßen\n${UI.settings.name || ""}`].map(p => `<button type="button" class="bank-word" data-x-insert-phrase="${esc(p)}">${esc(p.replace(/\n/g, " "))}</button>`).join("")}</div></div>
             <div><b>Useful sentences</b><div class="ex-phrase-chips">${["Leider kann ich am … nicht kommen.", "Es tut mir leid, aber …", "Ich habe eine Frage: ", "Was kostet …?", "Ich freue mich!", "Vielen Dank!"].map(p => `<button type="button" class="bank-word" data-x-insert-phrase="${esc(p)}">${esc(p)}</button>`).join("")}</div></div>
           </div></details>
         <h3>Score your text with the official rubric</h3>
@@ -1335,23 +1334,23 @@ window.A1Exam = (() => {
   }
 
   /* ================================================================ Exam guide */
-  const pitfallCard = p => `<article class="ex-pitfall"><span class="ex-pitfall-icon" aria-hidden="true">${p.icon}</span><div><b>${esc(p.title)}</b><p>${p.text}</p></div></article>`;
+  const pitfallCard = p => `<article class="ex-pitfall"><div><b>${esc(p.title)}</b><p>${p.text}</p></div></article>`;
   function renderGuide() {
     const rows = [
-      ["🎧 Hören", "ca. 20 Min.", [["Teil 1", "6 short dialogues", "a / b / c", "2×"], ["Teil 2", "4 announcements", "richtig / falsch", "1×"], ["Teil 3", "5 phone messages", "a / b / c", "2×"]], "15 → 25"],
-      ["📖 Lesen", "25 Min.", [["Teil 1", "2 short letters/emails", "5 × richtig / falsch", ""], ["Teil 2", "5 situations, 2 ads or websites each", "a / b", ""], ["Teil 3", "5 signs and notices", "richtig / falsch", ""]], "15 → 25"],
-      ["✍️ Schreiben", "20 Min.", [["Teil 1", "Form with 5 gaps", "1 point each", ""], ["Teil 2", "Short message, ~30 words, 3 points", "3 × 3 + 1 for form", ""]], "15 → 25"],
-      ["🗣️ Sprechen", "ca. 15 Min.", [["Teil 1", "Introduce yourself, spell, say a number", "3 points", ""], ["Teil 2", "2 topics: ask and answer with word cards", "6 points", ""], ["Teil 3", "2 picture cards: make a request and react", "6 points", ""]], "15 → 25"]
+      ["Hören", "ca. 20 Min.", [["Teil 1", "6 short dialogues", "a / b / c", "2×"], ["Teil 2", "4 announcements", "richtig / falsch", "1×"], ["Teil 3", "5 phone messages", "a / b / c", "2×"]], "15 → 25"],
+      ["Lesen", "25 Min.", [["Teil 1", "2 short letters/emails", "5 × richtig / falsch", ""], ["Teil 2", "5 situations, 2 ads or websites each", "a / b", ""], ["Teil 3", "5 signs and notices", "richtig / falsch", ""]], "15 → 25"],
+      ["Schreiben", "20 Min.", [["Teil 1", "Form with 5 gaps", "1 point each", ""], ["Teil 2", "Short message, ~30 words, 3 points", "3 × 3 + 1 for form", ""]], "15 → 25"],
+      ["Sprechen", "ca. 15 Min.", [["Teil 1", "Introduce yourself, spell, say a number", "3 points", ""], ["Teil 2", "2 topics: ask and answer with word cards", "6 points", ""], ["Teil 3", "2 picture cards: make a request and react", "6 points", ""]], "15 → 25"]
     ];
     const parts = ["Hören", "Lesen", "Schreiben", "Sprechen"];
     view().innerHTML = `
-      <header class="view-head"><a class="back-link" href="#/test">← Test</a><p class="eyebrow">Goethe-Zertifikat A1 · Start Deutsch 1</p><h1>A1 exam guide</h1><p class="lead">What happens in each part of the exam, how it’s scored, and where candidates usually lose points. Based on the official Goethe test description and model exam.</p>
+      <header class="view-head"><a class="back-link" href="#/test">Exam</a><h1>A1 exam guide</h1><p class="lead">What happens in each part of the exam, how it’s scored, and where candidates usually lose points. Based on the official Goethe test description and model exam.</p>
         <div class="action-row"><a class="button primary" href="#/test/pruefung">Take a mock exam</a><a class="button" href="#/test/training">Train single parts</a></div></header>
       <section class="ex-facts">
-        <div><b>~95 min</b><span>Written part (about 65 min) plus speaking (about 15 min). Lesen and Schreiben are usually one 45-minute block.</span></div>
+        <div><b>~80 min</b><span>Written part (about 65 min) plus speaking (about 15 min). Lesen and Schreiben are usually one 45-minute block.</span></div>
         <div><b>60 / 100</b><span>Pass mark. Each module counts 25 points. There is no minimum per module, only the total.</span></div>
         <div><b>35 / 75</b><span>Below 35 in the written part, you can’t pass even with full marks in speaking.</span></div>
-        <div><b>No dictionary</b><span>At the end of Hören and Lesen/Schreiben you copy your answers onto an answer sheet (Antwortbogen). Leave time for it.</span></div>
+        <div><b>No dictionary</b><span>On paper, you copy your answers onto an answer sheet (Antwortbogen) at the end. Leave time for it.</span></div>
       </section>
       <h2 class="section-title">The four modules</h2>
       <div class="ex-guide-table"><table>
@@ -1360,7 +1359,12 @@ window.A1Exam = (() => {
       </table></div>
       <h2 class="section-title">Grades</h2>
       <div class="ex-grades"><span><b>90–100</b> sehr gut</span><span><b>80–89</b> gut</span><span><b>70–79</b> befriedigend</span><span><b>60–69</b> ausreichend</span><span class="fail"><b>0–59</b> nicht bestanden</span></div>
-      <p class="subtle">You can only retake the exam as a whole. The speaking test is in a group of up to four candidates with two examiners and no preparation time. The online version is taken alone, with examiners joining digitally.</p>
+      <p class="subtle">You can only retake the exam as a whole. The speaking test is in a group of up to four candidates with two examiners and no preparation time.</p>
+      <h2 class="section-title">Paper or laptop?</h2>
+      <p>Selected centres run Hören, Lesen and Schreiben on the Goethe-Institut’s own laptops, with headphones and a German keyboard. Sprechen stays in person. You always go to an exam centre, because the Goethe-Institut currently offers no remote exams from home. The tasks and points are the same, but typing on a German keyboard takes practice. Ask your centre which version you’ll get.</p>
+      <div class="action-row"><a class="button" href="#/test/tastatur">Practise the German keyboard</a></div>
+      <h2 class="section-title">If you need it for a visa</h2>
+      <p>An A1 certificate from Goethe, telc or ÖSD is the usual proof for joining a spouse in Germany. Some German missions only accept certificates issued in the last few months, so ask yours about its limit before you book.</p>
       <h2 class="section-title">Where candidates lose points</h2>
       ${parts.map(part => `<h3 class="ex-guide-part">${esc(part)}</h3><div class="ex-pitfalls">${X.pitfalls.filter(p => p.part === part).map(pitfallCard).join("")}</div>`).join("")}
       <h2 class="section-title">Last week before the exam</h2>
@@ -1373,11 +1377,11 @@ window.A1Exam = (() => {
       </ul>
       <h2 class="section-title">Official material</h2>
       <div class="ex-links">
-        <a href="https://www.goethe.de/pro/relaunch/prf/materialien/A1_sd1/sd_1_uebungssatz01.pdf" target="_blank" rel="noopener">📄 Goethe Übungssatz 01 (PDF) ↗</a>
-        <a href="https://www.goethe.de/pro/relaunch/prf/materialien/A1_sd1/sd_1_uebungssatz02.pdf" target="_blank" rel="noopener">📄 Goethe Übungssatz 02 (PDF) ↗</a>
-        <a href="https://www.goethe.de/ins/us/en/spr/prf/ueb/pa1.html" target="_blank" rel="noopener">🎧 Goethe A1 practice materials with audio ↗</a>
-        <a href="https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" target="_blank" rel="noopener">📘 Official test description and A1 word list (PDF) ↗</a>
-        <a href="https://learngerman.dw.com/en/nicos-weg/c-36519789" target="_blank" rel="noopener">📺 DW “Nicos Weg” A1: free video course ↗</a>
+        <a href="https://www.goethe.de/pro/relaunch/prf/materialien/A1_sd1/sd_1_uebungssatz01.pdf" target="_blank" rel="noopener">Goethe Übungssatz 01 (PDF) ↗</a>
+        <a href="https://www.goethe.de/pro/relaunch/prf/materialien/A1_sd1/sd_1_uebungssatz02.pdf" target="_blank" rel="noopener">Goethe Übungssatz 02 (PDF) ↗</a>
+        <a href="https://www.goethe.de/ins/us/en/spr/prf/ueb/pa1.html" target="_blank" rel="noopener">Goethe A1 practice materials with audio ↗</a>
+        <a href="https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" target="_blank" rel="noopener">Official test description and A1 word list (PDF) ↗</a>
+        <a href="https://learngerman.dw.com/en/nicos-weg/c-36519789" target="_blank" rel="noopener">DW “Nicos Weg” A1: free video course ↗</a>
       </div>`;
   }
 
@@ -1457,7 +1461,7 @@ window.A1Exam = (() => {
         const isCurrent = (s === "playing" || s === "paused") && (!activeBtn || btn === activeBtn);
         if (btn.dataset.rate) {
           btn.disabled = false;
-          btn.textContent = isCurrent ? (s === "paused" ? "▶ Weiter" : "⏸ Pause") : "🐢 0.75×";
+          btn.textContent = isCurrent ? (s === "paused" ? "▶ Weiter" : "⏸ Pause") : "0.75×";
           btn.classList.toggle("playing", isCurrent);
           return;
         }
@@ -1506,7 +1510,7 @@ window.A1Exam = (() => {
         onRound: () => { if (note) note.textContent = "Noch einmal …"; },
         onDone: () => { state.plays[key] = "done"; if (note) note.textContent = ""; if (inExam()) saveRun(); refresh(null); },
         onStop: () => notHeard(""),
-        onFail: () => notHeard("The audio didn't start. Check that the sound is on, then tap again.")
+        onFail: () => notHeard("The audio didn’t start. Check that the sound is on, then tap again.")
       });
       return;
     }
@@ -1528,7 +1532,7 @@ window.A1Exam = (() => {
         }
         if (key === "h3" || key === "l3" || key === "s2") {
           const label = { h3: "Hören", l3: "Lesen", s2: "Schreiben" }[key];
-          if (!confirm(`Finish ${label}? You can't come back to it.`)) return;
+          if (!confirm(`Finish ${label}? You can’t come back to it.`)) return;
         }
         if (key === "s2" && !run.withSpeaking) { run.step = STEPS.indexOf("bew"); }
         else if (key[0] === "p" || key === "bew") {
@@ -1601,7 +1605,7 @@ window.A1Exam = (() => {
     // Mini-Prüfung controls
     if (el("[data-x-mini-check]") && mini) {
       stopAudio();
-      mini.checked = true;
+      mini.checked = true; UI.hit(8);
       Object.keys(mini.plays).forEach(k => { mini.plays[k] = "done"; });
       updateMistakes([...mini.h, ...mini.l].map(item => ({ teil: item.teil, key: item.key, ok: isRight(item.teil, item, mini.answers[item.key]) })));
       renderMini(); scrollTop(); return;
@@ -1617,7 +1621,7 @@ window.A1Exam = (() => {
     if ((hit = el("[data-x-train]"))) { startTraining(hit.dataset.xTrain); if (location.hash !== "#/test/uebung") { window.history.pushState(null, "", "#/test/uebung"); } scrollTop(); return; }
     if (el("[data-x-check]") && train) {
       stopAudio();
-      train.checked = true;
+      train.checked = true; UI.hit(5);
       Object.keys(train.plays).forEach(k => { train.plays[k] = "done"; });
       if (train.teil !== "s1") {
         const flat = flatItems(train.teil, train.items);

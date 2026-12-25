@@ -1,4 +1,4 @@
-/* Practice content for Sprechen! — grammar chapters, gap texts, tables, quiz and exam items.
+/* Practice content for Wortbahn — grammar chapters, gap texts, tables, quiz and exam items.
    Gap syntax: [answer] or [answer|alternative]. Several gaps per sentence are allowed. */
 window.PRACTICE_DATA = (() => {
   const P = ["ich", "du", "er / sie / es", "wir", "ihr", "sie / Sie"];
@@ -12,7 +12,7 @@ window.PRACTICE_DATA = (() => {
         { h: "The subject pronouns", p: "German has three words for <i>you</i>: <b>du</b> (one friend, family, children), <b>ihr</b> (several friends) and <b>Sie</b> (formal, one or many people — always with a capital S). <b>sie</b> can mean <i>she</i> or <i>they</i>: the verb ending tells you which one.",
           table: { head: ["Pronomen", "English", "sein", "haben"], rows: [["ich", "I", "bin", "habe"], ["du", "you (informal)", "bist", "hast"], ["er / sie / es", "he / she / it", "ist", "hat"], ["wir", "we", "sind", "haben"], ["ihr", "you all", "seid", "habt"], ["sie / Sie", "they / you (formal)", "sind", "haben"]] } },
         { h: "When do I use which?", p: "<b>sein</b> describes <i>who</i> or <i>how</i> something is: name, job, origin, feelings, adjectives. <b>haben</b> describes possession and many fixed expressions: Zeit, Hunger, Durst, Geburtstag, Kinder, Fieber.",
-          examples: [["Ich bin Motia. Ich bin müde.", "I am Motia. I am tired."], ["Bist du Lehrerin?", "Are you a teacher?"], ["Wir haben heute keine Zeit.", "We don't have time today."], ["Hast du Hunger?", "Are you hungry?"], ["Sie hat am Montag Geburtstag.", "Her birthday is on Monday."]] }
+          examples: [["Ich bin Noa. Ich bin müde.", "I am Noa. I am tired."], ["Bist du Lehrerin?", "Are you a teacher?"], ["Wir haben heute keine Zeit.", "We don’t have time today."], ["Hast du Hunger?", "Are you hungry?"], ["Sie hat am Montag Geburtstag.", "Her birthday is on Monday."]] }
       ],
       mistakes: [["Ich bin 30 Jahre.", "Ich bin 30 Jahre alt.", "Age needs alt at the end (or just: Ich bin 30)."], ["Ich bin Hunger.", "Ich habe Hunger.", "Hunger, Durst, Zeit and Angst go with haben."], ["Sie ist Lehrerin? (formal)", "Sind Sie Lehrerin?", "Formal Sie always takes the plural verb form."]],
       tip: "Learn the six forms as a little song: <i>bin – bist – ist – sind – seid – sind</i>.",
@@ -25,7 +25,7 @@ window.PRACTICE_DATA = (() => {
         { h: "The ending pattern", p: "The stem stays the same; only the ending changes. The <b>wir</b> and <b>sie/Sie</b> forms always look like the infinitive.",
           table: { head: ["Person", "Ending", "wohnen", "lernen", "arbeiten*"], rows: [["ich", "-e", "wohne", "lerne", "arbeite"], ["du", "-st", "wohnst", "lernst", "arbeitest"], ["er / sie / es", "-t", "wohnt", "lernt", "arbeitet"], ["wir", "-en", "wohnen", "lernen", "arbeiten"], ["ihr", "-t", "wohnt", "lernt", "arbeitet"], ["sie / Sie", "-en", "wohnen", "lernen", "arbeiten"]] } },
         { h: "Two small spelling rules", p: "* If the stem ends in <b>-t</b> or <b>-d</b> (arbeit-, find-), add an extra <b>-e-</b> so you can pronounce it: du arbeit<b>e</b>st, er find<b>e</b>t. If the stem ends in <b>-s, -ß, -z</b> (heiß-, tanz-), the du-form only adds <b>-t</b>: du heißt, du tanzt.",
-          examples: [["Wo wohnst du? – Ich wohne in Haifa.", "Where do you live? – I live in Haifa."], ["Er arbeitet in Tel Aviv.", "He works in Tel Aviv."], ["Wie heißt du?", "What's your name?"], ["Wir lernen zusammen Deutsch.", "We learn German together."]] },
+          examples: [["Wo wohnst du? – Ich wohne in Haifa.", "Where do you live? – I live in Haifa."], ["Er arbeitet in Tel Aviv.", "He works in Tel Aviv."], ["Wie heißt du?", "What’s your name?"], ["Wir lernen zusammen Deutsch.", "We learn German together."]] },
         { h: "Present = now and future", p: "German uses the present tense for the future too, usually with a time word: <i>Morgen fahre ich nach Berlin.</i> At A1 you rarely need werden for the future." }
       ],
       mistakes: [["Du arbeitst.", "Du arbeitest.", "Stem ends in -t → add -e-."], ["Du heißst.", "Du heißt.", "Stem ends in -ß → only -t."], ["Ich lernen Deutsch.", "Ich lerne Deutsch.", "ich always ends in -e."]],
@@ -39,7 +39,7 @@ window.PRACTICE_DATA = (() => {
         { h: "Three types", p: "<b>e → i</b>: sprechen, essen, geben, nehmen, helfen, treffen · <b>e → ie</b>: lesen, sehen · <b>a → ä / au → äu</b>: fahren, schlafen, tragen, laufen.",
           table: { head: ["Person", "sprechen", "lesen", "fahren", "nehmen"], rows: [["ich", "spreche", "lese", "fahre", "nehme"], ["du", "sprichst", "liest", "fährst", "nimmst"], ["er / sie / es", "spricht", "liest", "fährt", "nimmt"], ["wir", "sprechen", "lesen", "fahren", "nehmen"], ["ihr", "sprecht", "lest", "fahrt", "nehmt"], ["sie / Sie", "sprechen", "lesen", "fahren", "nehmen"]] } },
         { h: "Special verbs", p: "<b>nehmen</b> also changes consonants: du ni<b>mm</b>st. <b>essen</b>: du isst, er isst. <b>wissen</b> (to know a fact) is irregular in the whole singular: ich weiß, du weißt, er weiß.",
-          examples: [["Sprichst du Englisch?", "Do you speak English?"], ["Er isst gern Pizza.", "He likes eating pizza."], ["Was nimmst du?", "What are you having?"], ["Sie fährt mit dem Bus.", "She takes the bus."], ["Ich weiß es nicht.", "I don't know."]] }
+          examples: [["Sprichst du Englisch?", "Do you speak English?"], ["Er isst gern Pizza.", "He likes eating pizza."], ["Was nimmst du?", "What are you having?"], ["Sie fährt mit dem Bus.", "She takes the bus."], ["Ich weiß es nicht.", "I don’t know."]] }
       ],
       mistakes: [["Ich spreche → ich sprichst", "ich spreche", "The ich-form never changes the vowel."], ["Wir fähren.", "Wir fahren.", "Plural forms keep the original vowel."], ["Du nehmst.", "Du nimmst.", "nehmen changes to nimm-."]],
       tip: "When you learn a new verb, learn three forms: <i>fahren – du fährst – er fährt</i>.",
@@ -82,9 +82,9 @@ window.PRACTICE_DATA = (() => {
         { h: "Only der → den", p: "In the Akkusativ, masculine <b>der → den</b>, <b>ein → einen</b>, <b>kein → keinen</b>, <b>mein → meinen</b>. Feminine, neuter and plural stay exactly the same as in the Nominativ.",
           table: { head: ["", "maskulin", "feminin", "neutral", "Plural"], rows: [["Nominativ", "der / ein / kein", "die / eine / keine", "das / ein / kein", "die / – / keine"], ["Akkusativ", "<b>den / einen / keinen</b>", "die / eine / keine", "das / ein / kein", "die / – / keine"]] } },
         { h: "Find the Akkusativ", p: "Ask <b>Wen?</b> or <b>Was?</b> after the verb: <i>Ich kaufe … was? → einen Apfel</i>. Very common Akkusativ verbs: <b>haben, brauchen, kaufen, möchten, nehmen, sehen, suchen, besuchen, essen, trinken, kennen, lieben</b> and <b>es gibt</b>.",
-          examples: [["Der Mann kauft einen Apfel.", "The man buys an apple."], ["Ich habe einen Bruder und eine Schwester.", "I have a brother and a sister."], ["Ich möchte einen Kaffee, bitte.", "I'd like a coffee, please."], ["Es gibt hier keinen Supermarkt.", "There's no supermarket here."], ["Ich besuche meinen Vater.", "I'm visiting my father."]] },
+          examples: [["Der Mann kauft einen Apfel.", "The man buys an apple."], ["Ich habe einen Bruder und eine Schwester.", "I have a brother and a sister."], ["Ich möchte einen Kaffee, bitte.", "I’d like a coffee, please."], ["Es gibt hier keinen Supermarkt.", "There’s no supermarket here."], ["Ich besuche meinen Vater.", "I’m visiting my father."]] },
         { h: "Pronouns in the Akkusativ", p: "Pronouns change too: ich → <b>mich</b>, du → <b>dich</b>, er → <b>ihn</b>, sie → sie, es → es, wir → <b>uns</b>, ihr → <b>euch</b>, sie/Sie → sie/Sie.",
-          examples: [["Ich liebe dich.", "I love you."], ["Kennst du ihn?", "Do you know him?"], ["Ich rufe Sie morgen an.", "I'll call you tomorrow."]] },
+          examples: [["Ich liebe dich.", "I love you."], ["Kennst du ihn?", "Do you know him?"], ["Ich rufe Sie morgen an.", "I’ll call you tomorrow."]] },
         { h: "Watch out: sein", p: "After <b>sein</b> and <b>heißen</b> there is no object — both sides are Nominativ: <i>Das ist <b>der</b> Mann. Er ist <b>mein</b> Bruder.</i>" }
       ],
       mistakes: [["Ich habe ein Bruder.", "Ich habe einen Bruder.", "Bruder is masculine and the object of haben."], ["Ich möchte einen Cola.", "Ich möchte eine Cola.", "Only masculine nouns change: die Cola → eine Cola."], ["Das ist meinen Bruder.", "Das ist mein Bruder.", "After sein: Nominativ."]],
@@ -98,7 +98,7 @@ window.PRACTICE_DATA = (() => {
         { h: "The Dativ forms", p: "Every gender changes. Plural nouns also get an extra <b>-n</b>: mit den Kinder<b>n</b>.",
           table: { head: ["", "maskulin", "feminin", "neutral", "Plural"], rows: [["Nominativ", "der / ein", "die / eine", "das / ein", "die / –"], ["Dativ", "<b>dem / einem</b>", "<b>der / einer</b>", "<b>dem / einem</b>", "<b>den / – (+n)</b>"]] } },
         { h: "Prepositions that always take the Dativ", p: "<b>aus, bei, mit, nach, seit, von, zu</b> (+ gegenüber). Memory trick: <i>aus-bei-mit-nach-seit-von-zu</i> sounds like a little rhyme — say it ten times. Short forms: zu + dem = <b>zum</b>, zu + der = <b>zur</b>, bei + dem = <b>beim</b>, von + dem = <b>vom</b>.",
-          examples: [["Ich fahre mit dem Bus.", "I go by bus."], ["Ich gehe zum Arzt.", "I'm going to the doctor."], ["Wir gehen zur Post.", "We're going to the post office."], ["Ich wohne bei meiner Mutter.", "I live with my mother."], ["Ich lerne seit einem Jahr Deutsch.", "I've been learning German for a year."]] },
+          examples: [["Ich fahre mit dem Bus.", "I go by bus."], ["Ich gehe zum Arzt.", "I’m going to the doctor."], ["Wir gehen zur Post.", "We’re going to the post office."], ["Ich wohne bei meiner Mutter.", "I live with my mother."], ["Ich lerne seit einem Jahr Deutsch.", "I’ve been learning German for a year."]] },
         { h: "Dativ pronouns", p: "ich → <b>mir</b>, du → <b>dir</b>, er/es → <b>ihm</b>, sie → <b>ihr</b>, wir → <b>uns</b>, ihr → <b>euch</b>, sie → <b>ihnen</b>, Sie → <b>Ihnen</b>. Verbs like <b>helfen, danken, gefallen, gehören, schmecken</b> and <b>Wie geht es …?</b> use the Dativ.",
           examples: [["Wie geht es Ihnen?", "How are you? (formal)"], ["Kannst du mir helfen?", "Can you help me?"], ["Das Kleid gefällt mir.", "I like the dress."], ["Gehört das Buch dir?", "Does the book belong to you?"]] },
         { h: "Wo? or Wohin? (two-way prepositions)", p: "<b>in, an, auf, neben, hinter, vor, über, unter, zwischen</b>: <b>Wo?</b> (location) → Dativ: <i>Ich bin <b>in der</b> Küche.</i> <b>Wohin?</b> (movement to a goal) → Akkusativ: <i>Ich gehe <b>in die</b> Küche.</i>" }
@@ -115,7 +115,7 @@ window.PRACTICE_DATA = (() => {
           table: { head: ["Person", "Possessiv", "English"], rows: [["ich", "mein", "my"], ["du", "dein", "your"], ["er / es", "sein", "his / its"], ["sie", "ihr", "her"], ["wir", "unser", "our"], ["ihr", "euer (eure)", "your (pl.)"], ["sie", "ihr", "their"], ["Sie", "Ihr", "your (formal)"]] } },
         { h: "The endings", p: "Exactly like <i>kein</i>: no ending for masculine/neuter Nominativ, <b>-e</b> for feminine and plural, <b>-en</b> for masculine Akkusativ.",
           table: { head: ["", "maskulin", "feminin", "neutral", "Plural"], rows: [["Nominativ", "mein Bruder", "meine Schwester", "mein Kind", "meine Eltern"], ["Akkusativ", "<b>meinen</b> Bruder", "meine Schwester", "mein Kind", "meine Eltern"], ["Dativ", "meinem Bruder", "meiner Schwester", "meinem Kind", "meinen Eltern"]] },
-          examples: [["Das ist meine Familie.", "This is my family."], ["Wie heißt dein Bruder?", "What's your brother's name?"], ["Maya und ihr Mann wohnen in Berlin.", "Maya and her husband live in Berlin."], ["Wie ist Ihr Name?", "What is your name? (formal)"]] }
+          examples: [["Das ist meine Familie.", "This is my family."], ["Wie heißt dein Bruder?", "What’s your brother’s name?"], ["Maya und ihr Mann wohnen in Berlin.", "Maya and her husband live in Berlin."], ["Wie ist Ihr Name?", "What is your name? (formal)"]] }
       ],
       mistakes: [["Das ist mein Schwester.", "Das ist meine Schwester.", "die Schwester → meine."], ["Maya und sein Mann", "Maya und ihr Mann", "Maya is female → ihr."], ["Ich besuche mein Vater.", "Ich besuche meinen Vater.", "Masculine Akkusativ → meinen."]],
       tip: "<i>sein</i> or <i>ihr</i>? Look at the owner: a man → sein, a woman → ihr.",
@@ -140,7 +140,7 @@ window.PRACTICE_DATA = (() => {
         { h: "Meaning", p: "<b>können</b> can / be able · <b>müssen</b> must / have to · <b>wollen</b> want · <b>dürfen</b> may / be allowed · <b>sollen</b> should (someone else wants it) · <b>möchten</b> would like (polite).",
           table: { head: ["Person", "können", "müssen", "wollen", "dürfen", "möchten"], rows: [["ich", "kann", "muss", "will", "darf", "möchte"], ["du", "kannst", "musst", "willst", "darfst", "möchtest"], ["er / sie / es", "kann", "muss", "will", "darf", "möchte"], ["wir", "können", "müssen", "wollen", "dürfen", "möchten"], ["ihr", "könnt", "müsst", "wollt", "dürft", "möchtet"], ["sie / Sie", "können", "müssen", "wollen", "dürfen", "möchten"]] } },
         { h: "Two rules to remember", p: "1. <b>ich</b> and <b>er/sie/es</b> have the same form and no ending: ich kann, er kann. 2. The second verb is an <b>infinitive at the end</b>.",
-          examples: [["Ich kann gut kochen.", "I can cook well."], ["Wir müssen jetzt gehen.", "We have to go now."], ["Kannst du mir helfen?", "Can you help me?"], ["Hier darf man nicht rauchen.", "You're not allowed to smoke here."], ["Ich möchte einen Termin machen.", "I'd like to make an appointment."]] }
+          examples: [["Ich kann gut kochen.", "I can cook well."], ["Wir müssen jetzt gehen.", "We have to go now."], ["Kannst du mir helfen?", "Can you help me?"], ["Hier darf man nicht rauchen.", "You’re not allowed to smoke here."], ["Ich möchte einen Termin machen.", "I’d like to make an appointment."]] }
       ],
       mistakes: [["Er kannt schwimmen.", "Er kann schwimmen.", "No ending in the er-form."], ["Ich muss arbeite.", "Ich muss arbeiten.", "The second verb stays an infinitive."], ["Ich will einen Kaffee. (in a café)", "Ich möchte einen Kaffee.", "will sounds demanding; möchte is polite."]],
       tip: "<i>Ich möchte …</i> and <i>Können Sie …?</i> are the two most useful phrases in the A1 speaking exam.",
@@ -179,7 +179,7 @@ window.PRACTICE_DATA = (() => {
         { h: "haben or sein?", p: "Most verbs use <b>haben</b>. Use <b>sein</b> for movement from A to B (gehen, fahren, fliegen, kommen, laufen), change of state (aufstehen, einschlafen) and the verbs <b>sein</b> and <b>bleiben</b>.",
           examples: [["Ich habe gestern Fußball gespielt.", "I played football yesterday."], ["Was hast du am Wochenende gemacht?", "What did you do at the weekend?"], ["Wir sind nach Berlin gefahren.", "We went to Berlin."], ["Ich bin um sieben Uhr aufgestanden.", "I got up at seven."], ["Sie ist zu Hause geblieben.", "She stayed at home."]] },
         { h: "war and hatte", p: "For <b>sein</b> and <b>haben</b>, Germans prefer the Präteritum even when speaking: ich <b>war</b>, du <b>warst</b>, er <b>war</b>, wir <b>waren</b> · ich <b>hatte</b>, du <b>hattest</b>, er <b>hatte</b>, wir <b>hatten</b>.",
-          examples: [["Gestern war ich am Meer.", "Yesterday I was at the sea."], ["Ich hatte keine Zeit.", "I didn't have time."]] }
+          examples: [["Gestern war ich am Meer.", "Yesterday I was at the sea."], ["Ich hatte keine Zeit.", "I didn’t have time."]] }
       ],
       mistakes: [["Ich habe nach Berlin gefahren.", "Ich bin nach Berlin gefahren.", "Movement → sein."], ["Ich habe gemacht das.", "Ich habe das gemacht.", "Participle at the end."], ["Ich habe gebezahlt.", "Ich habe bezahlt.", "be- verbs take no ge-."]],
       tip: "Learn new verbs in three parts: <i>fahren – fährt – ist gefahren</i>. The flashcard deck “Perfect tense: past participles” trains exactly this.",
@@ -227,7 +227,7 @@ window.PRACTICE_DATA = (() => {
   /* ---------------------------------------------------------------- Gap texts (typed) */
   const gaps = [
     { id: "sein-haben", title: "sein & haben", icon: "🙋", items: [
-      ["Ich [bin] Motia.", "sein"], ["Du [bist] sehr nett.", "sein"], ["Wir [haben] heute Zeit.", "haben"], ["[Hast] du Geschwister?", "haben"],
+      ["Ich [bin] Noa.", "sein"], ["Du [bist] sehr nett.", "sein"], ["Wir [haben] heute Zeit.", "haben"], ["[Hast] du Geschwister?", "haben"],
       ["Er [ist] Lehrer von Beruf.", "sein"], ["Ihr [seid] zu spät!", "sein"], ["Meine Eltern [haben] zwei Autos.", "haben"], ["[Sind] Sie Frau Müller?", "sein"],
       ["Maya [hat] am Montag Geburtstag.", "haben"], ["Ihr [habt] ein schönes Haus.", "haben"], ["Ich [habe] Hunger.", "haben"], ["Das [ist] meine Schwester.", "sein"]
     ]},
@@ -291,7 +291,7 @@ window.PRACTICE_DATA = (() => {
       ["[In] der Nacht schlafe ich.", "Nacht"]
     ]},
     { id: "w-fragen", title: "W-Fragen", icon: "❓", items: [
-      ["[Wie] heißt du?", "— Ich heiße Motia."], ["[Woher] kommst du?", "— Aus Israel."], ["[Wo] wohnst du?", "— In Haifa."], ["[Wie] alt bist du?", "— Dreißig."],
+      ["[Wie] heißt du?", "— Ich heiße Noa."], ["[Woher] kommst du?", "— Aus Israel."], ["[Wo] wohnst du?", "— In Haifa."], ["[Wie] alt bist du?", "— Dreißig."],
       ["[Wann] beginnt der Film?", "— Um acht Uhr."], ["[Was] machst du gern?", "— Ich lese gern."], ["[Wer] ist das?", "— Das ist meine Schwester."], ["[Wohin] fährst du?", "— Nach München."],
       ["[Wie] viel kostet das?", "— Drei Euro."], ["[Warum] lernst du Deutsch?", "— Weil ich in Berlin arbeiten möchte."], ["[Welche] Sprachen sprichst du?", "— Hebräisch und Englisch."]
     ]},
@@ -307,7 +307,7 @@ window.PRACTICE_DATA = (() => {
     ]},
     { id: "konnektoren", title: "und, aber, oder, denn", icon: "🔗", items: [
       ["Ich trinke Kaffee, [aber] ich trinke keinen Tee.", "Kontrast"], ["Kommst du heute [oder] morgen?", "Alternative"], ["Ich lerne Deutsch, [denn] ich will in Berlin leben.", "Grund"], ["Ich wohne in Haifa [und] arbeite in Tel Aviv.", "Addition"],
-      ["[Zuerst] frühstücke ich, dann gehe ich zur Arbeit.", "first"], ["Ich stehe auf. [Dann] dusche ich.", "then"], ["Ich bin krank, [deshalb] bleibe ich zu Hause.", "that's why"]
+      ["[Zuerst] frühstücke ich, dann gehe ich zur Arbeit.", "first"], ["Ich stehe auf. [Dann] dusche ich.", "then"], ["Ich bin krank, [deshalb] bleibe ich zu Hause.", "that’s why"]
     ]}
   ];
 
@@ -362,9 +362,9 @@ window.PRACTICE_DATA = (() => {
   /* ---------------------------------------------------------------- Multiple choice grammar & vocab (unit = 0-based 4-lesson unit) */
   const mc = [
     { unit: 0, q: "___ heißt du?", o: ["Wie", "Was", "Wer", "Wo"], x: "Wie heißt du? is the fixed question for a name." },
-    { unit: 0, q: "Ich ___ Motia.", o: ["bin", "ist", "bist", "sind"], x: "sein: ich bin." },
+    { unit: 0, q: "Ich ___ Noa.", o: ["bin", "ist", "bist", "sind"], x: "sein: ich bin." },
     { unit: 0, q: "Wie geht es ___?", o: ["dir", "du", "dich", "dein"], x: "Fixed Dativ phrase: Wie geht es dir?" },
-    { unit: 0, q: "You didn't understand. You say:", o: ["Noch einmal, bitte.", "Bis bald!", "Freut mich.", "Gute Nacht."], x: "Noch einmal, bitte = once again, please." },
+    { unit: 0, q: "You didn’t understand. You say:", o: ["Noch einmal, bitte.", "Bis bald!", "Freut mich.", "Gute Nacht."], x: "Noch einmal, bitte = once again, please." },
     { unit: 0, q: "Woher kommst du? – Ich komme ___ Israel.", o: ["aus", "in", "nach", "von"], x: "Origin: aus + country." },
     { unit: 0, q: "Wie alt bist du? – Ich bin dreißig ___.", o: ["Jahre alt", "Jahre", "alt Jahre", "Jahr alt"], x: "Ich bin dreißig Jahre alt." },
     { unit: 0, q: "Du ___ Deutsch.", o: ["lernst", "lerne", "lernt", "lernen"], x: "du → -st." },
@@ -473,13 +473,13 @@ window.PRACTICE_DATA = (() => {
       points: ["Entschuldigen Sie sich.", "Nennen Sie einen Grund.", "Bitten Sie um einen neuen Termin."],
       translation: "You have a doctor’s appointment on Friday but can’t go. Write an email of about 30 words: apologise, give a reason, and ask for a new appointment.",
       checks: ["I used a greeting and a sign-off.", "I apologised for missing the appointment.", "I gave a reason.", "I asked for a new appointment."],
-      model: "Sehr geehrte Damen und Herren,\nleider kann ich am Freitag nicht zum Termin kommen, denn ich muss arbeiten. Können Sie mir bitte einen neuen Termin geben? Am Montag oder Dienstag habe ich Zeit.\nMit freundlichen Grüßen\nMotia H"
+      model: "Sehr geehrte Damen und Herren,\nleider kann ich am Freitag nicht zum Termin kommen, denn ich muss arbeiten. Können Sie mir bitte einen neuen Termin geben? Am Montag oder Dienstag habe ich Zeit.\nMit freundlichen Grüßen\nNoa Levi"
     }
   };
 
   const sprechen = {
     teil1: { title: "Part 1 · Introduce yourself (Sich vorstellen)", prompts: ["Name?", "Alter?", "Land?", "Wohnort?", "Sprachen?", "Beruf?", "Hobby?"],
-      model: "Ich heiße Motia. Ich bin dreißig Jahre alt. Ich komme aus Israel und wohne in Haifa. Ich spreche Hebräisch, Englisch und ein bisschen Deutsch. Ich bin Ingenieurin von Beruf. Mein Hobby ist Lesen." ,
+      model: "Ich heiße Noa. Ich bin dreißig Jahre alt. Ich komme aus Israel und wohne in Haifa. Ich spreche Hebräisch, Englisch und ein bisschen Deutsch. Ich bin Ingenieurin von Beruf. Mein Hobby ist Lesen." ,
       extra: ["Buchstabieren Sie bitte Ihren Namen.", "Wie ist Ihre Telefonnummer?"] },
     teil2: { title: "Part 2 · Ask and answer questions (Fragen stellen und antworten)", cards: [
       ["Essen und Trinken", "Frühstück", "Was isst du zum Frühstück?", "Ich esse Brot mit Käse und trinke Kaffee."],

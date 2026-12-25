@@ -1,0 +1,211 @@
+/* Wortbahn — speaking studio (#/sprechen): role-plays, echo practice and quick answers.
+   Uses the browser’s speech recognition where it exists; everywhere else the learner checks themselves.
+   Exposes window.Speech (recognition and comparison) and registers the view with Practice. */
+window.Speech = (() => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const ONES = ["null", "eins", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf", "dreizehn", "vierzehn", "fünfzehn", "sechzehn", "siebzehn", "achtzehn", "neunzehn"];
+  const TENS = ["", "", "zwanzig", "dreißig", "vierzig", "fünfzig", "sechzig", "siebzig", "achtzig", "neunzig"];
+  const number = n => n < 20 ? ONES[n] : `${n % 10 ? (n % 10 === 1 ? "ein" : ONES[n % 10]) + "und" : ""}${TENS[Math.floor(n / 10)]}`;
+  // Recognisers write digits and symbols; the lessons spell numbers out.
+  const spell = text => text.replace(/€/g, " Euro ").replace(/%/g, " Prozent ").replace(/(\d{1,2})[:.](\d{2})\s*(Uhr)?/gi, (_, h, m) => `${number(+h % 100)} Uhr ${+m ? number(+m) : ""}`).replace(/\b\d{1,2}\b/g, d => number(+d));
+  const key = w => w.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").replace(/[^a-z0-9]/g, "");
+  const tokens = text => spell(text).split(/[\s–—-]+/).filter(w => key(w));
+  // Names are rarely in a recogniser’s vocabulary, so they never count against the learner.
+  const NAMES = new Set(["noa", "noah", "levi", "tim", "haifa", "anna", "emre", "lina", "jana", "yilmaz", "h"]);
+  const near = (a, b) => {
+    if (a === b) return true;
+    if (Math.min(a.length, b.length) < 5 || Math.abs(a.length - b.length) > 1) return false;
+    let i = 0; while (a[i] === b[i] && i < a.length) i++;
+    let j = 0; while (a[a.length - 1 - j] === b[b.length - 1 - j] && j < Math.min(a.length, b.length) - i) j++;
+    return Math.max(a.length, b.length) - i - j <= 1;
+  };
+  /* Which words of `target` were heard, in order (longest common subsequence). */
+  function compare(target, heard) {
+    const t = tokens(target), h = tokens(heard).map(key), k = t.map(key);
+    const L = Array.from({ length: k.length + 1 }, () => new Uint8Array(h.length + 1));
+    for (let i = k.length - 1; i >= 0; i--) for (let j = h.length - 1; j >= 0; j--) L[i][j] = near(k[i], h[j]) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    const ok = []; let i = 0, j = 0;
+    while (i < k.length) {
+      if (j < h.length && near(k[i], h[j]) && L[i][j] === L[i + 1][j + 1] + 1) { ok.push(true); i++; j++; }
+      else if (j < h.length && L[i][j + 1] > L[i + 1][j]) j++;
+      else { ok.push(NAMES.has(k[i])); i++; }
+    }
+    const words = t.map((w, n) => ({ w, ok: ok[n] }));
+    return { words, score: words.length ? Math.round(ok.filter(Boolean).length / words.length * 100) : 0 };
+  }
+  const best = (target, alternatives) => alternatives.map(a => ({ ...compare(target, a), heard: a })).sort((a, b) => b.score - a.score)[0];
+  let active = null;
+  function listen({ onResult, onError, onEnd }) {
+    stop(); window.TTS?.stop(); window.TTS?.recordSession();
+    const r = new SR(); active = r;
+    r.lang = "de-DE"; r.maxAlternatives = 5; r.interimResults = false; r.continuous = false;
+    let answered = false;
+    r.onresult = e => { answered = true; onResult([...e.results[0]].map(a => a.transcript)); };
+    r.onerror = e => { if (answered || e.error === "aborted") return; answered = true; onError({ "not-allowed": "The microphone is blocked. Allow it for this page in your browser’s settings.", "service-not-allowed": "Speech recognition is switched off in this browser.", "no-speech": "I didn’t hear anything. Tap the microphone and speak right away.", network: "Speech recognition needs an internet connection.", "audio-capture": "No microphone found." }[e.error] || "Speech recognition didn’t work this time. Try again.", e.error); };
+    r.onend = () => { if (active === r) active = null; window.TTS?.playbackSession(); if (!answered && !r.stopped) onError("I didn’t hear anything. Tap the microphone and speak right away.", "no-speech"); onEnd?.(); };
+    try { r.start(); } catch { answered = true; active = null; onError("The microphone is busy. Try again.", "busy"); onEnd?.(); }
+  }
+  function stop() { const r = active; active = null; if (r) r.stopped = true; try { r?.abort(); } catch { /* already stopped */ } }
+  return { available: Boolean(SR), listen, stop, compare, best };
+})();
+
+(() => {
+  const { esc, icon, read, write, shuffle, hit, skin, unitOf } = window.UI;
+  const P = window.Practice, STORE = "sprechen-speak-v1";
+  const saved = read(STORE, { roles: {}, echo: {}, quick: 0 });
+  const root = () => document.getElementById("view-speak");
+  const say = (text, who = "F", done) => TTS.supported ? TTS.speak([[who, text]], { rate: .88, onDone: done, onFail: done }) : done?.();
+  const PASS = 75;
+  let s = null; // the running exercise
+
+  const spoken = r => `<p class="heard" lang="de">${r.words.map(x => `<span class="${x.ok ? "hit" : "miss"}">${esc(x.w)}</span>`).join(" ")}</p>`;
+  const micButton = (label = "Speak") => `<button class="mic" type="button" data-sp-mic>${icon("mic")}<span>${label}</span></button>`;
+  const privacy = () => Speech.available ? `<p class="subtle">Your browser turns your speech into text. In Chrome and Safari this can run on Google’s or Apple’s servers. This site stores only your score.</p>` : `<p class="subtle">This browser can’t recognise speech, so you compare with the model and score yourself. Chrome, Edge and Safari can do it for you.</p>`;
+
+  /* ---------------------------------------------------------------- Studio home */
+  function home() {
+    const next = P.nextLesson(), row = i => {
+      const l = course[i], r = saved.roles[i], e = saved.echo[i];
+      return `<li class="scene" style="${skin(unitOf(i))}"><span class="stop-no">${i + 1}</span><div><b lang="de">${esc(l.title)}</b><small>${esc(l.dialogueTitle)}</small></div>
+        <a class="button small" href="#/sprechen/rolle/${i + 1}">Role-play${r ? ` <span class="pc">${r}%</span>` : ""}</a><a class="button small" href="#/sprechen/echo/${i + 1}">Echo${e ? ` <span class="pc">${e}%</span>` : ""}</a></li>`;
+    };
+    root().innerHTML = `
+      <header class="view-head"><h1>Speak</h1><p class="lead">You learn to speak by speaking. Take a role, say your line, and see which words came through.</p></header>
+      <div class="speak-modes">
+        <a class="mode-card" href="#/sprechen/rolle/${next + 1}" style="${skin(1)}"><h2>Role-play</h2><p>Act out a lesson dialogue. The other person talks to you, and you answer: first reading, then from memory.</p><span class="go">Start with lesson ${next + 1}</span></a>
+        <a class="mode-card" href="#/sprechen/echo/${next + 1}" style="${skin(2)}"><h2>Echo</h2><p>Hear a sentence, then say it back with the same rhythm. Good for pronunciation and for shy starts.</p><span class="go">Start with lesson ${next + 1}</span></a>
+        <a class="mode-card" href="#/sprechen/antworte" style="${skin(7)}"><h2 lang="de">Antworte!</h2><p>Six everyday questions, no script. Answer in your own words, like in the oral exam.</p><span class="go">${saved.quick ? `${saved.quick} answered so far` : "Start answering"}</span></a>
+        <a class="mode-card" href="#/test/sprechen" style="${skin(5)}"><h2>Oral exam</h2><p>Introduce yourself, word cards and picture cards, with the official scoring.</p><span class="go">Practise the exam</span></a>
+      </div>
+      <h2 class="section-title">All scenes</h2>
+      <ol class="scenes">${course.map((_, i) => row(i)).join("")}</ol>${privacy()}`;
+  }
+
+  /* ---------------------------------------------------------------- Role-play and echo share one stage */
+  const HELP = { read: "Read", hint: "First letters", none: "From memory" };
+  const veil = (text, help) => help === "read" ? esc(text) : help === "hint" ? esc(text.replace(/([\p{L}])([\p{L}]*)/gu, (_, a, b) => a + "·".repeat(b.length))) : "";
+  function start(mode, i) {
+    const l = course[i];
+    s = { mode, i, help: "read", role: "B", at: 0, results: [], busy: false, note: "" };
+    s.lines = mode === "rolle" ? l.dialogue.map(([who, de, en]) => ({ who, de, en })) : l.phrases.map(([de, en]) => ({ who: "B", de: de.split(" / ")[0], en }));
+    s.started = false;
+    draw();
+  }
+  const mine = line => s.mode === "echo" || line.who === s.role;
+  const name = who => who === "A" ? "Tim" : "Noa";
+  function draw() {
+    const l = course[s.i], over = s.at >= s.lines.length;
+    const bubble = (line, n) => {
+      const me = mine(line), r = s.results[n];
+      if (n > s.at || !s.started) return "";
+      const current = n === s.at && me;
+      return `<li class="bubble ${me ? "me" : ""} ${current ? "now" : ""}"><small>${me ? "You" : name(line.who)}</small>
+        ${current && !r ? `<p class="cue" lang="en">${esc(line.en)}</p>${s.help !== "none" ? `<p lang="de">${veil(line.de, s.help)}</p>` : ""}` : r?.words ? spoken(r) : `<p lang="de">${esc(line.de)}</p>`}
+        ${current && !r ? "" : `<button class="icon-btn" type="button" data-sp-hear="${n}" aria-label="Listen: ${esc(line.de)}">${icon("sound")}</button>`}</li>`;
+    };
+    const line = s.lines[s.at], r = s.results[s.at];
+    const controls = !s.started ? `<button class="button primary big" type="button" data-sp-begin>${s.mode === "rolle" ? "Start the scene" : "Start"}</button>`
+      : over ? "" : !mine(line) ? `<p class="subtle" role="status">${name(line.who)} is speaking …</p><button class="button" type="button" data-sp-skip>Continue</button>`
+      : r ? `<div class="turn-actions"><button class="button" type="button" data-sp-again>Say it again</button><button class="button primary" type="button" data-sp-next>${s.at === s.lines.length - 1 ? "Finish" : "Next"}</button></div>`
+      : Speech.available && !s.noMic ? `${micButton(s.busy ? "Listening …" : "Speak")}<button class="button ghost small" type="button" data-sp-self>Check without microphone</button>`
+      : `<button class="button primary big" type="button" data-sp-self>I said it. Show the line</button>`;
+    const mineDone = s.results.filter(Boolean), avg = mineDone.length ? Math.round(mineDone.reduce((a, x) => a + x.score, 0) / mineDone.length) : 0;
+    root().innerHTML = `
+      <section class="stage" style="${skin(unitOf(s.i))}">
+        <header class="stage-head"><a class="back-link" href="#/sprechen">All scenes</a><h1 lang="de">${esc(s.mode === "rolle" ? l.title : l.title)}</h1><p class="lead">${s.mode === "rolle" ? esc(l.dialogueTitle) : "Listen to each sentence, then say it back."}</p></header>
+        <div class="stage-set">
+          ${s.mode === "rolle" ? `<div class="seg" role="group" aria-label="Your role">${["B", "A"].map(w => `<button type="button" data-sp-role="${w}" class="${s.role === w ? "active" : ""}" aria-pressed="${s.role === w}">${w === "B" ? "Play yourself" : "Play Tim"}</button>`).join("")}</div>` : ""}
+          <div class="seg" role="group" aria-label="Help">${Object.entries(HELP).map(([k, v]) => `<button type="button" data-sp-help="${k}" class="${s.help === k ? "active" : ""}" aria-pressed="${s.help === k}">${v}</button>`).join("")}</div></div>
+        <ol class="talk">${s.lines.map(bubble).join("")}</ol>
+        ${over ? finish(avg) : `<div class="stage-controls" aria-live="polite">${s.note ? `<p class="feedback bad">${esc(s.note)}</p>` : ""}${r?.words ? `<p class="turn-score">${r.score >= PASS ? "Understood." : "Some words didn’t come through. They’re underlined."}</p>` : ""}${controls}</div>`}
+        ${s.started ? "" : privacy()}
+      </section>`;
+    root().querySelector(".bubble:last-child")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+  function finish(avg) {
+    const next = s.help === "read" ? "hint" : s.help === "hint" ? "none" : null;
+    return `<div class="stage-end"><h2>${avg >= 90 ? "Every word landed." : avg >= PASS ? "People will understand you." : "Good practice. Once more?"}</h2><p>${avg}% of your words came through.</p><div class="action-row">${next ? `<button class="button primary" type="button" data-sp-level="${next}">Again: ${HELP[next].toLowerCase()}</button>` : ""}<button class="button" type="button" data-sp-level="${s.help}">Repeat</button><a class="button" href="#/stunden/${s.i + 1}">Open lesson ${s.i + 1}</a></div></div>`;
+  }
+  function advance() {
+    if (!s) return;
+    s.note = "";
+    if (s.at >= s.lines.length) {
+      const done = s.results.filter(Boolean), avg = Math.round(done.reduce((a, x) => a + x.score, 0) / (done.length || 1));
+      const bucket = s.mode === "rolle" ? saved.roles : saved.echo;
+      bucket[s.i] = Math.max(bucket[s.i] || 0, avg); write(STORE, saved);
+      draw(); return;
+    }
+    const run = s, at = s.at, line = s.lines[at];
+    draw();
+    if (!mine(line)) say(line.de, line.who === "A" ? "M" : "F", () => { if (s === run && s.at === at) { s.at += 1; advance(); } });
+    else if (s.mode === "echo") say(line.de);
+  }
+  function record(alternatives) {
+    const line = s.lines[s.at];
+    s.results[s.at] = alternatives ? Speech.best(line.de, alternatives) : { score: 100, self: true };
+    hit(1); s.note = ""; draw();
+    if (!alternatives) say(line.de);
+  }
+
+  /* ---------------------------------------------------------------- Antworte! */
+  let q = null;
+  function quick() {
+    const reach = P.nextLesson() + 1, pool = QUICK_QUESTIONS.filter(x => x[3] <= Math.max(6, reach));
+    q = { items: shuffle(pool).slice(0, 6), i: 0, shown: false, heard: "", busy: false, note: "", text: false };
+    drawQuick(); ask();
+  }
+  const ask = () => q && q.i < q.items.length && say(q.items[q.i][0], "M");
+  function drawQuick() {
+    if (q.i >= q.items.length) { root().innerHTML = `<section class="stage"><div class="stage-end"><h1>Six questions answered.</h1><p>Each one could come up in Sprechen Teil 1 or 2.</p><div class="action-row"><button class="button primary" type="button" data-qk-restart>Six more</button><a class="button" href="#/sprechen">Back to Speak</a></div></div></section>`; return; }
+    const [de, en, model] = q.items[q.i];
+    root().innerHTML = `
+      <section class="stage"><header class="stage-head"><a class="back-link" href="#/sprechen">Speak</a><h1 lang="de">Antworte!</h1><p class="lead">Question ${q.i + 1} of ${q.items.length}. Answer in a full sentence, about yourself.</p></header>
+        <div class="ask"><button class="button" type="button" data-qk-hear>${icon("sound")} Hear the question</button>${q.text || !TTS.supported ? `<p class="ask-text" lang="de">${esc(de)}</p><p class="subtle">${esc(en)}</p>` : `<button class="button ghost" type="button" data-qk-text>Show it in writing</button>`}</div>
+        <div class="stage-controls" aria-live="polite">${q.note ? `<p class="feedback bad">${esc(q.note)}</p>` : ""}${q.heard ? `<div class="said"><small>You said</small><p lang="de">${esc(q.heard)}</p></div>` : ""}
+          ${q.shown ? `<div class="said model"><small>One possible answer</small><p lang="de">${esc(model)} <button class="icon-btn" type="button" data-qk-model aria-label="Listen to the answer">${icon("sound")}</button></p></div><button class="button primary big" type="button" data-qk-next>${q.i === q.items.length - 1 ? "Finish" : "Next question"}</button>`
+          : `${Speech.available ? micButton(q.busy ? "Listening …" : q.heard ? "Say it again" : "Answer") : ""}<button class="button" type="button" data-qk-show>${q.heard || !Speech.available ? "Compare with an answer" : "Skip to an answer"}</button>`}</div></section>`;
+  }
+
+  document.addEventListener("click", event => {
+    const t = event.target.closest?.("#view-speak button"); if (!t) return;
+    const d = t.dataset;
+    if (s) {
+      if ("spBegin" in d) { s.started = true; s.at = 0; advance(); }
+      if (d.spRole) { TTS.stop(); const keep = s.help; start(s.mode, s.i); s.role = d.spRole; s.help = keep; draw(); }
+      if (d.spHelp) { s.help = d.spHelp; draw(); }
+      if (d.spLevel) { const { mode, i, role } = s; start(mode, i); s.role = role; s.help = d.spLevel; s.started = true; advance(); }
+      if (d.spHear) say(s.lines[d.spHear].de, s.lines[d.spHear].who === "A" ? "M" : "F");
+      if ("spSkip" in d) { const at = s.at; TTS.stop(); if (s.at === at) { s.at += 1; advance(); } }
+      if ("spSelf" in d) { Speech.stop(); s.busy = false; record(null); }
+      if ("spAgain" in d) { s.results[s.at] = null; draw(); }
+      if ("spNext" in d) { TTS.stop(); s.at += 1; advance(); }
+      if ("spMic" in d) {
+        if (s.busy) { Speech.stop(); s.busy = false; draw(); return; }
+        const run = s; s.busy = true; s.note = ""; draw();
+        Speech.listen({ onResult: a => { if (s !== run) return; s.busy = false; record(a); }, onError: (m, code) => { if (s !== run) return; s.busy = false; s.note = m; if (/allowed|capture/.test(code)) s.noMic = true; draw(); } });
+      }
+    }
+    if (q) {
+      if ("qkHear" in d) ask();
+      if ("qkText" in d) { q.text = true; drawQuick(); }
+      if ("qkShow" in d) { Speech.stop(); q.busy = false; q.shown = true; q.text = true; saved.quick += 1; write(STORE, saved); hit(1); drawQuick(); }
+      if ("qkModel" in d) say(q.items[q.i][2]);
+      if ("qkNext" in d) { q.i += 1; Object.assign(q, { shown: false, heard: "", note: "", text: false }); drawQuick(); ask(); }
+      if ("qkRestart" in d) quick();
+      if ("qkMic" in d || "spMic" in d) {
+        if (q.busy) { Speech.stop(); q.busy = false; drawQuick(); return; }
+        const run = q; q.busy = true; q.note = ""; drawQuick();
+        Speech.listen({ onResult: a => { if (q !== run) return; q.busy = false; q.heard = a[0]; drawQuick(); }, onError: m => { if (q !== run) return; q.busy = false; q.note = m; drawQuick(); } });
+      }
+    }
+  });
+  window.addEventListener("hashchange", () => { Speech.stop(); });
+
+  P.register("sprechen", { title: "Speak", el: "view-speak", render(sub, id) {
+    const i = Math.min(course.length, Math.max(1, Number(id) || 1)) - 1;
+    s = null; q = null;
+    if (sub === "rolle" || sub === "echo") start(sub, i);
+    else if (sub === "antworte") quick();
+    else home();
+  } });
+})();
