@@ -3,7 +3,7 @@
 window.QUICK_QUESTIONS = [
   ["Wie heißt du?", "What’s your name?", "Ich heiße Noa.", 1], ["Wie geht es dir heute?", "How are you today?", "Mir geht es gut, danke. Und dir?", 1],
   ["Was heißt „Danke“ auf Englisch?", "What does “Danke” mean in English?", "Das heißt „thank you“.", 2], ["Wie ist deine Telefonnummer?", "What’s your phone number?", "Meine Nummer ist null fünf zwei, drei vier fünf …", 3],
-  ["Wie schreibt man deinen Namen?", "How do you spell your name?", "M – O – T – I – A.", 3], ["Woher kommst du?", "Where are you from?", "Ich komme aus Israel.", 4],
+  ["Wie schreibt man deinen Namen?", "How do you spell your name?", "N – O – A.", 3], ["Woher kommst du?", "Where are you from?", "Ich komme aus Israel.", 4],
   ["Welche Sprachen sprichst du?", "Which languages do you speak?", "Ich spreche Englisch und ein bisschen Deutsch.", 4], ["Wie groß ist deine Familie?", "How big is your family?", "Meine Familie ist groß. Ich habe zwei Brüder.", 5],
   ["Wann stehst du auf?", "When do you get up?", "Ich stehe um sieben Uhr auf.", 6], ["Was machst du am Abend?", "What do you do in the evening?", "Am Abend koche ich und lese ein Buch.", 6],
   ["Was isst du gern zum Frühstück?", "What do you like for breakfast?", "Zum Frühstück esse ich gern Brot mit Käse.", 7], ["Trinkst du lieber Tee oder Kaffee?", "Do you prefer tea or coffee?", "Ich trinke lieber Kaffee.", 7],
