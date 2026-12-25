@@ -16,7 +16,7 @@ window.LESSON_EXTRA = [
     words: "die Frage=question|die Antwort=answer|das Wort=word|der Satz=sentence|das Beispiel=example|bedeuten=to mean|wiederholen=to repeat|langsam=slow",
     ask: "Which word is new for Noa?",
     q: [["What is today’s topic in class?", "The family", "The weather", "The alphabet"], ["What does Noa ask first?", "To hear the sentence again", "How to spell a word", "What time it is"], ["Why does Tim say Fa-mi-lie so slowly?", "To show how to pronounce it", "To show how to spell it", "Because it is a wrong answer"]],
-    traps: [["Ich habe keine Frage.", "Ich habe nicht eine Frage.", "Nicht plus ein becomes kein. With a feminine noun: keine."], ["Ich verstehe das nicht.", "Ich nicht verstehe das.", "The verb stays in second position. Nicht comes later, here at the end."]],
+    traps: [["Ich habe keine Frage.", "Ich habe kein Frage.", "Kein takes the same endings as ein. Die Frage is feminine, so it’s keine."], ["Ich verstehe das nicht.", "Ich nicht verstehe das.", "The verb stays in second position. Nicht comes later, here at the end."]],
     write: ["You missed something in class. Write three short sentences: you don’t understand, ask what a word means, ask to hear it again.", "Entschuldigung, ich verstehe das nicht. Was bedeutet „Beispiel“? Noch einmal, bitte."],
     note: ["Wie bitte? beats Was?", "Asking Was? sounds abrupt, a bit like ‘Huh?’. Wie bitte? is friendly and works everywhere, from the bakery to the doctor’s. If someone switches to English, say Bitte auf Deutsch, ich lerne noch. Most people are happy to go along."] },
   { // 3
@@ -30,7 +30,7 @@ window.LESSON_EXTRA = [
     words: "das Land=country|die Stadt=city, town|die Sprache=language|die Reise=trip|wohnen=to live|kommen=to come|sprechen=to speak|ein bisschen=a little",
     ask: "Where do both of them live now?",
     q: [["Where is Tim from?", "England", "Israel", "Germany"], ["Which languages does Noa speak?", "Hebrew and English", "Hebrew and French", "Only German"], ["Why is Noa learning German?", "For travelling", "For work", "For the family"]],
-    traps: [["Ich komme aus Israel.", "Ich komme von Israel.", "Your origin always goes with aus."], ["Sprichst du Deutsch?", "Sprechst du Deutsch?", "Sprechen changes its vowel with du and er/sie: du sprichst, sie spricht."]],
+    traps: [["Ich komme aus Israel.", "Ich komme von Israel.", "For the country or city you come from, use aus."], ["Sprichst du Deutsch?", "Sprechst du Deutsch?", "Sprechen changes its vowel with du and er/sie: du sprichst, sie spricht."]],
     write: ["Write a four-sentence profile for a language exchange: name, where you’re from, where you live, which languages you speak.", "Ich heiße Noa. Ich komme aus Israel und wohne in Haifa. Ich spreche Hebräisch und Englisch. Ich lerne Deutsch."],
     note: ["Countries with an article", "Most countries have no article: aus Israel, in Österreich. A few do, and then it matters: aus der Schweiz, aus der Türkei, aus den USA. In Germany you’ll also hear the federal state: Ich komme aus Bayern."] },
   { // 5
@@ -38,7 +38,7 @@ window.LESSON_EXTRA = [
     ask: "Who is Maya?",
     q: [["Who is Maya?", "Noa’s sister", "Tim’s sister", "Noa’s mother"], ["How old is Maya?", "25", "52", "35"], ["Where does Maya live?", "In Tel Aviv", "In Haifa", "In Berlin"]],
     traps: [["Ich habe einen Bruder.", "Ich habe ein Bruder.", "After haben comes the accusative. Masculine ein becomes einen."], ["Das ist meine Schwester.", "Das ist mein Schwester.", "Schwester is feminine: meine. The ending follows the person you talk about, not you."]],
-    write: ["Describe a family photo, real or invented. Introduce two people with name, age and city.", "Das ist meine Familie. Das ist meine Schwester Maya. Sie ist fünfundzwanzig und wohnt in Tel Aviv. Das ist mein Bruder. Er heißt Dan und ist zwanzig."],
+    write: ["Describe a family photo, real or invented. Introduce two people with name, age and city.", "Das ist meine Familie. Das ist meine Schwester Maya. Sie ist fünfundzwanzig und wohnt in Tel Aviv. Das ist mein Bruder. Er heißt Dan, ist zwanzig und wohnt in Haifa."],
     note: ["Geschwister and Freund", "Geschwister covers brothers and sisters together, so Hast du Geschwister? is the easiest way to ask. Careful with mein Freund: it usually means ‘my boyfriend’. For a friend, people say ein Freund von mir."] },
   { // 6
     words: "die Uhr=clock, watch|die Stunde=hour, lesson|das Frühstück=breakfast|die Arbeit=work|aufstehen=to get up|anfangen=to start|früh=early|spät=late",
@@ -58,7 +58,7 @@ window.LESSON_EXTRA = [
     words: "die Straße=street|die Ecke=corner|die Ampel=traffic light|der Bahnhof=station|die Apotheke=pharmacy|links=left|rechts=right|geradeaus=straight ahead",
     ask: "Draw the route while you listen.",
     q: [["What comes after going straight on?", "The first street on the left", "The first street on the right", "The second street on the left"], ["What is next to the supermarket?", "A café", "A pharmacy", "The station"], ["How far is it?", "Very near", "Ten minutes by bus", "Quite far"]],
-    traps: [["Gehen Sie geradeaus.", "Sie gehen geradeaus!", "For a polite instruction the verb comes first, then Sie."], ["Wo ist die Apotheke?", "Wo die Apotheke ist?", "In a direct question the verb comes right after wo."]],
+    traps: [["Gehen Sie geradeaus.", "Gehen geradeaus Sie.", "For a polite instruction the verb comes first, then Sie."], ["Wo ist die Apotheke?", "Wo die Apotheke ist?", "In a direct question the verb comes right after wo."]],
     write: ["A visitor is coming to your home from the station. Write three short directions.", "Gehen Sie geradeaus bis zur Ampel. Dann gehen Sie links. Das Haus ist neben der Apotheke."],
     note: ["Wait for the green man", "Many people wait at a red pedestrian light even when no car is coming, especially when children are nearby. Crossing on red can cost a small fine, and someone may well comment on it."] },
   { // 9
@@ -72,7 +72,7 @@ window.LESSON_EXTRA = [
     words: "die Sonne=sun|der Regen=rain|der Schnee=snow|der Wind=wind|die Jacke=jacket|der Regenschirm=umbrella|kalt=cold|warm=warm",
     ask: "What do they each take with them?",
     q: [["What is the temperature?", "12 degrees", "20 degrees", "2 degrees"], ["What does Noa put on?", "A warm jacket and sturdy shoes", "A coat and a hat", "A T-shirt"], ["Why does Tim take an umbrella?", "It will probably rain later", "It is raining now", "It is Noa’s idea"]],
-    traps: [["Mir ist kalt.", "Ich bin kalt.", "For how you feel, German uses mir. Ich bin kalt would describe a cold person."], ["Es regnet.", "Es ist regnet.", "Regnen is already a verb. Es ist only goes with adjectives: Es ist kalt."]],
+    traps: [["Mir ist kalt.", "Ich bin kalt.", "For how you feel, German uses mir. Ich bin kalt would describe a cold person."], ["Es regnet.", "Es ist regnet.", "Regnen is already a verb. Es ist needs an adjective: Es ist kalt."]],
     write: ["Text a friend who is visiting tomorrow: how is the weather, and what should they bring?", "Hallo! Morgen ist es kalt und windig. Vielleicht regnet es. Nimm eine Jacke und einen Regenschirm mit!"],
     note: ["Bad clothes, not bad weather", "Es gibt kein schlechtes Wetter, nur falsche Kleidung is a saying every child in Germany hears. Weather is also the safest small talk with a neighbour: Schön heute, oder?"] },
   { // 11
@@ -125,7 +125,7 @@ window.LESSON_EXTRA = [
     write: ["A friend invites you to the cinema on Saturday. You can’t. Say why and suggest another day.", "Hallo Tim, danke für die Einladung! Am Samstag kann ich leider nicht. Ich muss arbeiten. Hast du am Sonntag Zeit? Wir können um sechs ins Kino gehen."],
     note: ["Joining a Verein", "There is a club for almost everything: football, choir, chess, allotment gardens. Many adults make their friends there. A free trial session is called Probetraining or Schnupperstunde, and it’s excellent German practice."] },
   { // 18
-    words: "der Termin=appointment|die Praxis=doctor’s practice|der Vormittag=late morning|der Nachmittag=afternoon|das Viertel=quarter|passen=to suit|verschieben=to postpone|bestätigen=to confirm",
+    words: "der Termin=appointment|die Praxis=doctor’s practice|der Vormittag=morning (before noon)|der Nachmittag=afternoon|das Viertel=quarter|passen=to suit|verschieben=to postpone|bestätigen=to confirm",
     ask: "Welcher Termin geht nicht, und welcher geht?",
     q: [["Warum nimmt der Anrufer nicht den ersten Termin?", "Dienstag um zehn passt nicht.", "Der Termin ist zu spät.", "Die Praxis ist zu."], ["Wann ist der Termin?", "Am Mittwoch um 15:15 Uhr", "Am Mittwoch um 14:45 Uhr", "Am Dienstag um 15:15 Uhr"], ["Warum sagt der Anrufer die Zeit noch einmal?", "Er möchte sicher sein.", "Er möchte einen anderen Tag.", "Er hat den Namen vergessen."]],
     traps: [["am Mittwoch um drei", "um Mittwoch am drei", "Days take am, clock times take um."], ["Passt es Ihnen?", "Passt es Sie?", "Passen needs the dative: mir, dir, Ihnen."]],
@@ -149,7 +149,7 @@ window.LESSON_EXTRA = [
     words: "die Nachricht=message|die Durchsage=announcement|die Verspätung=delay|der Anruf=call|das Büro=office|zurückrufen=to call back|abholen=to pick up|mitbringen=to bring along",
     ask: "Was ist morgen anders?",
     q: [["Wann beginnt der Kurs morgen?", "Um 9:30 Uhr", "Um 9:00 Uhr", "Um 10:30 Uhr"], ["Was soll Noa tun?", "Tim zurückrufen", "Eine E-Mail schreiben", "Zu Hause bleiben"], ["Was braucht Noa morgen?", "Das Wörterbuch", "Den Ausweis", "Das Handy"]],
-    traps: [["Rufen Sie mich bitte zurück.", "Zurückrufen Sie mich bitte.", "In a request the prefix zurück goes to the end."], ["nicht am Montag, sondern am Dienstag", "nicht am Montag, aber am Dienstag", "After nicht, the correction starts with sondern."]],
+    traps: [["Rufen Sie mich bitte zurück.", "Zurückrufen Sie mich bitte.", "In a request the prefix zurück goes to the end."], ["Der Termin ist nicht um neun, sondern um elf.", "Der Termin ist nicht um neun, aber um elf.", "One time replaces the other. After nicht, the correction starts with sondern."]],
     write: ["Leave a written message for a colleague: the meeting has moved. Give the old time, the new time and your number.", "Hallo Anna, der Termin ist nicht um neun, sondern um elf Uhr. Ruf mich bitte zurück. Meine Nummer ist 0176 345678.\nDanke\nNoa"],
     note: ["Answering the phone", "In Germany many people answer with their surname: Klein, guten Tag. As the caller you say who you are first: Guten Tag, hier ist Noa Levi. You end with Auf Wiederhören, literally ‘until we hear each other again’."] },
   { // 22
@@ -185,10 +185,10 @@ window.LESSON_EXTRA = [
     ask: "Was gefällt Noa an der neuen Wohnung?",
     q: [["Wie viele Zimmer hat die Wohnung?", "Zwei", "Drei", "Eins"], ["Wo steht der Tisch?", "Vor dem Fenster in der Küche", "Neben der Tür", "Im Wohnzimmer"], ["Was gibt es im Viertel?", "Einen Park und viele Cafés", "Einen Bahnhof", "Viele Geschäfte"]],
     traps: [["Ich hänge das Bild an die Wand.", "Ich hänge das Bild an der Wand.", "The picture is moving to the wall. Wohin? takes the accusative: die Wand."], ["Es gibt einen Park.", "Es ist einen Park.", "‘There is’ is es gibt, always with the accusative."]],
-    write: ["You’re looking for a flat share. Describe what you need and what matters to you in about 40 words.", "Hallo, ich suche ein Zimmer in einer WG. Ich brauche ein helles Zimmer, und die Miete darf nicht mehr als 500 Euro sein. Eine gute Lage ist mir wichtig. Ich bin ruhig und koche gern.\nLiebe Grüße\nNoa"],
+    write: ["You’re looking for a flat share. Describe what you need and what matters to you in about 40 words.", "Hallo, ich suche ein Zimmer in einer WG. Ich brauche ein helles Zimmer, und die Miete darf nicht höher als 500 Euro sein. Eine gute Lage ist mir wichtig. Ich bin ruhig und koche gern.\nLiebe Grüße\nNoa"],
     note: ["Living in a WG", "WG is short for Wohngemeinschaft, a shared flat. It’s common well beyond student age. Before you move in, you’re invited to a meeting where everyone checks whether you’d get on. Ask about cleaning: many WGs have a Putzplan."] },
   { // 27
-    words: "der Kopf=head|der Hals=throat, neck|der Bauch=stomach|der Husten=cough|das Fieber=fever|das Rezept=prescription|die Krankenkasse=health insurance|sich ausruhen=to rest",
+    words: "der Kopf=head|der Hals=throat, neck|der Bauch=stomach|der Husten=cough|das Fieber=fever|das Rezept=prescription|die Krankenkasse=health insurance company|sich ausruhen=to rest",
     ask: "Was soll die Person tun?",
     q: [["Welche Beschwerden hat die Person?", "Halsschmerzen, Müdigkeit und Fieber", "Kopfschmerzen und Husten", "Bauchschmerzen"], ["Seit wann hat sie Schmerzen?", "Seit zwei Tagen", "Seit einer Woche", "Seit heute"], ["Was sagt die Ärztin oder der Arzt?", "Zu Hause bleiben und viel trinken", "Ins Krankenhaus gehen", "Wieder arbeiten"]],
     traps: [["Mir tut der Kopf weh.", "Ich tue der Kopf weh.", "The head does the hurting, and you feel it: mir."], ["Ich habe seit zwei Tagen Fieber.", "Ich habe Fieber für zwei Tage gehabt.", "It’s still going on, so German uses seit and the present."]],

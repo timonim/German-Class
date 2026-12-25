@@ -40,7 +40,7 @@ window.A1_EXAM = (() => {
           { q: "Der Supermarkt schließt bald.", a: true,
             lines: [["D", "Liebe Kundinnen und Kunden, unser Markt schließt in fünfzehn Minuten. Bitte gehen Sie jetzt zur Kasse. Vielen Dank für Ihren Einkauf."]] },
           { q: "Die Fluggäste nach Wien sollen zu Ausgang B 12 gehen.", a: false,
-            lines: [["D", "Eine Information für alle Fluggäste nach Wien: Ihr Flug startet heute nicht von Ausgang B zwölf, sondern von Ausgang C vier. Bitte gehen Sie jetzt zu Ausgang C vier."]] },
+            lines: [["D", "Eine Information für alle Fluggäste nach Wien: Ihr Flug geht heute nicht von Ausgang B zwölf ab, sondern von Ausgang C vier. Bitte gehen Sie jetzt zu Ausgang C vier."]] },
           { q: "Morgen früh kann man wieder schwimmen.", a: true,
             lines: [["D", "Liebe Gäste, das Schwimmbad ist heute leider geschlossen. Morgen sind wir ab neun Uhr wieder für Sie da."]] }
         ],
@@ -136,7 +136,7 @@ window.A1_EXAM = (() => {
           ["📖", "Buch", "Gib mir bitte das Buch.", "Ja, gern."],
           ["🪑", "Stuhl", "Bring bitte noch einen Stuhl.", "Ja, sofort."],
           ["🚲", "Fahrrad", "Kann ich bitte dein Fahrrad haben? Nur heute.", "Ja, klar. Hier ist der Schlüssel."],
-          ["✏️", "Bleistift", "Haben Sie bitte einen Bleistift für mich?", "Ja, hier, bitte."]
+          ["✏️", "Bleistift", "Können Sie mir bitte einen Bleistift leihen?", "Ja, hier, bitte."]
         ]
       }
     },
@@ -155,7 +155,7 @@ window.A1_EXAM = (() => {
             lines: [["M", "Möchten Sie einen Kaffee?"], ["F", "Nein danke, am Abend trinke ich keinen Kaffee. Haben Sie Tee?"], ["M", "Tee haben wir leider nicht mehr. Ich habe Orangensaft oder Wasser."], ["F", "Dann einen Orangensaft, bitte."]] },
           { q: "Wohin geht der Mann zuerst?", o: ["Zur Post.", "Zur Bank.", "Zum Supermarkt."], a: 1,
             lines: [["F", "Gehst du jetzt einkaufen?"], ["M", "Ja, aber zuerst muss ich zur Bank. Ich brauche Geld. Dann gehe ich in den Supermarkt."], ["F", "Kannst du danach noch zur Post gehen?"], ["M", "Klar, mache ich."]] },
-          { q: "Wie kommt die Frau zum Rathaus?", o: ["Mit dem Bus, Linie 5.", "Mit der Straßenbahn, Linie 3.", "Zu Fuß."], a: 1,
+          { q: "Wie soll die Frau zum Rathaus kommen?", o: ["Mit dem Bus, Linie 5.", "Mit der Straßenbahn, Linie 3.", "Zu Fuß."], a: 1,
             lines: [["F", "Entschuldigung, wie komme ich zum Rathaus? Kann ich zu Fuß gehen?"], ["M", "Zu Fuß sind das dreißig Minuten. Nehmen Sie lieber die Straßenbahn, Linie drei. Der Bus Linie fünf fährt heute nicht."], ["F", "Danke schön!"]] }
         ],
         teil2: [
@@ -296,7 +296,7 @@ window.A1_EXAM = (() => {
           { q: "Wie ist die neue Hausnummer von Frau Beck?", o: ["17.", "70.", "71."], a: 0,
             lines: [["F", "Hallo, hier ist Katja Beck. Ich habe eine neue Adresse und wollte sie Ihnen schnell durchgeben: Ich wohne jetzt in der Gartenstraße siebzehn. Nicht siebzig – siebzehn, eins sieben. Vielen Dank und auf Wiederhören!"]] },
           { q: "Wann ist das Buch angekommen?", o: ["Am Dienstag.", "Am Mittwoch.", "Am Donnerstag."], a: 1,
-            lines: [["M", "Guten Tag, Herr König, hier ist die Buchhandlung Stern. Das Buch, das Sie am Dienstag bestellt haben, ist heute schon angekommen! Sie können es heute, am Mittwoch, bis achtzehn Uhr abholen, oder natürlich auch am Donnerstag."]] },
+            lines: [["M", "Guten Tag, Herr König, hier ist die Buchhandlung Stern. Das Buch, das Sie am Dienstag bestellt haben, ist heute schon angekommen! Sie können es heute, am Mittwoch, bis achtzehn Uhr abholen oder natürlich auch am Donnerstag."]] },
           { q: "Was hat Paul vergessen?", o: ["Seinen Schlüssel.", "Seine Brille.", "Seinen Regenschirm."], a: 1,
             lines: [["F", "Hi Paul, hier ist Nina. Danke für den schönen Abend gestern! Du hast deinen Regenschirm mitgenommen, aber deine Brille liegt noch hier auf dem Küchentisch. Ich bringe sie dir morgen mit, okay? Tschüss!"]] },
           { q: "Wo findet der Yogakurs heute statt?", o: ["Im Sportzentrum.", "Im Park.", "In der Schule."], a: 0,
@@ -339,7 +339,7 @@ window.A1_EXAM = (() => {
           { place: "Im Parkhaus", sign: "Erste Stunde kostenlos!\nJede weitere Stunde: 2 Euro.\nBitte vor der Ausfahrt am Automaten bezahlen.", q: "Wenn Sie 45 Minuten parken, müssen Sie nichts bezahlen.", a: true,
             why: "Die erste Stunde ist kostenlos." },
           { place: "Am Bahnhof", sign: "Aufzug zu Gleis 5 und 6 heute außer Betrieb.\nBitte benutzen Sie die Treppe.", q: "Sie können heute mit dem Aufzug zu Gleis 5 fahren.", a: false,
-            why: "„Außer Betrieb“ bedeutet: der Aufzug funktioniert heute nicht." }
+            why: "„Außer Betrieb“ bedeutet: Der Aufzug funktioniert heute nicht." }
         ]
       },
       schreiben: {
@@ -414,7 +414,7 @@ window.A1_EXAM = (() => {
       points: ["Entschuldigen Sie sich.", "Nennen Sie einen Grund.", "Bitten Sie um einen neuen Termin."],
       translation: "You have a doctor’s appointment on Friday but can’t go. Write to the practice: apologise, give a reason, and ask for a new appointment.",
       du: false,
-      model: "Sehr geehrte Damen und Herren,\nleider kann ich am Freitag nicht zum Termin kommen, denn ich muss arbeiten. Entschuldigung! Können Sie mir bitte einen neuen Termin geben? Am Montag oder Dienstag habe ich Zeit.\nMit freundlichen Grüßen\nNoa Levi"
+      model: "Sehr geehrte Damen und Herren,\nes tut mir leid, aber ich kann am Freitag nicht zum Termin kommen. Ich muss arbeiten. Können Sie mir bitte einen neuen Termin geben? Am Montag oder Dienstag habe ich Zeit.\nMit freundlichen Grüßen\nNoa Levi"
     },
     "kino-absagen": {
       title: "Kino absagen",

@@ -67,7 +67,7 @@ window.A2_EXAM = {
         { q: "Leon wollte als Kind Busfahrer werden.", o: ["Ja", "Nein"], a: 1, why: "He wanted to be a pilot." },
         { q: "Leon beginnt jeden Tag um fünf Uhr.", o: ["Ja", "Nein"], a: 1, why: "Only this week. Next week he works evenings." },
         { q: "Früher war Leon oft müde.", o: ["Ja", "Nein"], a: 0, why: "„Am Anfang war ich immer müde.“" },
-        { q: "Eine Frau schenkt ihm manchmal etwas.", o: ["Ja", "Nein"], a: 0, why: "An old lady brings him biscuits every Friday." },
+        { q: "Eine Frau schenkt ihm jede Woche etwas.", o: ["Ja", "Nein"], a: 0, why: "An old lady brings him biscuits every Friday." },
         { q: "Leon macht mit dem Bus Urlaub.", o: ["Ja", "Nein"], a: 1, why: "He goes to the mountains by train." }
       ] }
   ],

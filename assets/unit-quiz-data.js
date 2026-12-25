@@ -79,7 +79,7 @@ const unitQuizLessons = [
   ],
   [
     ["Say ‘I normally get up at seven.’", "Normalerweise stehe ich um sieben auf.", "Stehe remains in position two and the prefix auf goes last.", null, ["Ich stehe normalerweise um sieben auf.", "Um sieben stehe ich normalerweise auf."]],
-    ["Say ‘I never work on Sundays.’", "Am Sonntag arbeite ich nie.", "Am Sonntag is one time phrase. Whether it comes first or later, arbeite stays in position two.", null, ["Ich arbeite am Sonntag nie.", "Ich arbeite nie am Sonntag."]],
+    ["Say ‘I never work on Sundays.’ Use am Sonntag.", "Am Sonntag arbeite ich nie.", "Am Sonntag is one time phrase. Whether it comes first or later, arbeite stays in position two.", null, ["Ich arbeite am Sonntag nie.", "Ich arbeite nie am Sonntag."]],
     ["Which sentence says that cooking in the evening happens on some days, but gives no fixed schedule?", "Ich koche manchmal am Abend.", "Manchmal means sometimes.", ["Ich koche jeden zweiten Abend.", "Ich koche manchmal am Morgen.", "Ich koche nur sonntags am Abend."]]
   ],
   [
@@ -118,12 +118,12 @@ const unitQuizLessons = [
     ["You write to your friend Max: Kannst du mir am Samstag helfen? Danke für ___ Hilfe!", "deine", "With du the possessive is dein. Hilfe is feminine, so it becomes deine."]
   ],
   [ // Requests and questions
-    ["In speaking part 3 you get a picture of a pen. Which sentence is a request, not just a question?", "Kannst du mir bitte deinen Kuli geben?", "A request asks someone to do something: geben with bitte. The other sentences only ask for information.", ["Hast du einen Kuli?", "Ist das dein Kuli?", "Wo ist mein Kuli?"]],
+    ["In speaking part 3 you get a picture of a pen. Which sentence asks clearly for the pen?", "Kannst du mir bitte deinen Kuli geben?", "A request asks someone to do something: geben with bitte. Hast du einen Kuli? only hints at it, and the other two ask for information.", ["Hast du einen Kuli?", "Ist das dein Kuli?", "Wo ist mein Kuli?"]],
     ["Your topic card says Wochenende. Ask your partner what they do at the weekend.", "Was machst du am Wochenende?", "The W-word comes first, then the verb, then the subject."],
     ["Ask Ms Klein formally to help you: Können Sie mir bitte ___?", "helfen", "With können, the main verb goes to the end in its infinitive form: helfen."]
   ],
   [
-    ["Fill in the article: Ich fahre mit ___ Bus zum Bahnhof.", "dem", "Mit requires dative, so der Bus becomes dem Bus."],
+    ["Fill in the definite article: Ich fahre mit ___ Bus zum Bahnhof.", "dem", "Mit requires dative, so der Bus becomes dem Bus."],
     ["Combine zu + der: Gehen Sie ___ Haltestelle.", "zur", "Zu der contracts to zur."],
     ["Which sentence says you take the tram to the station?", "Ich fahre mit der Straßenbahn zum Bahnhof.", "Mit der Straßenbahn is the means of transport. Zum Bahnhof is the destination.", ["Ich fahre mit die Straßenbahn zum Bahnhof.", "Ich fahre mit der Straßenbahn zur Bahnhof.", "Ich fahre mit der Straßenbahn vom Bahnhof."]]
   ],
@@ -174,13 +174,13 @@ const unitQuizLessons = [
   ],
   [
     ["Complete with ein in the correct form: Wie wäre es mit ___ Ausflug?", "einem", "Mit takes dative. Ein Ausflug becomes einem Ausflug."],
-    ["Suggest ‘We could go on Sunday.’", "Wir könnten am Sonntag fahren.", "Könnten is in position two, and fahren is the infinitive at the end.", null, ["Am Sonntag könnten wir fahren."]],
+    ["Suggest ‘We could go on Sunday.’ Use fahren.", "Wir könnten am Sonntag fahren.", "Könnten is in position two, and fahren is the infinitive at the end.", null, ["Am Sonntag könnten wir fahren."]],
     ["Your partner proposes driving. You suggest the train as your first choice. What do you say?", "Lass uns lieber den Zug nehmen.", "Lass uns plus infinitive makes a suggestion, and lieber signals a preference.", ["Lass uns lieber zum Bahnhof fahren und dort ein Auto mieten.", "Wir hätten lieber den Zug nehmen sollen.", "Wie wäre es mit dem Zug, falls wir kein Auto finden?"]]
   ],
   [
     ["Say ‘We’re meeting at eleven on Sunday.’", "Am Sonntag treffen wir uns um elf.", "You can start with the time or with wir. Treffen remains in position two.", null, ["Wir treffen uns am Sonntag um elf.", "Wir treffen uns um elf am Sonntag.", "Um elf treffen wir uns am Sonntag.", "Am Sonntag um elf treffen wir uns."]],
     ["Finish ‘We decided …’ with ‘that we’re taking the train.’", "dass wir den Zug nehmen", "In the dass clause, nehmen goes last."],
-    ["Your partner heard Saturday, but you meant Sunday. Which reply repairs the misunderstanding?", "Was ich sagen wollte, ist: Sonntag passt besser.", "This restarts the statement and clearly supplies the intended day.", ["Was ich sagen wollte, ist: Samstag passt doch.", "Ich meinte Sonntag, aber Samstag passt mir besser.", "Ich dachte, du meinst Sonntag. Samstag passt mir besser."]]
+    ["Your partner thinks Saturday suits you, but you meant that Sunday is better. Which reply repairs the misunderstanding?", "Was ich sagen wollte, ist: Sonntag passt besser.", "This restarts the statement and clearly supplies the intended day.", ["Was ich sagen wollte, ist: Samstag passt doch.", "Ich meinte Sonntag, aber Samstag passt mir besser.", "Ich dachte, du meinst Sonntag. Samstag passt mir besser."]]
   ]
 ];
 
