@@ -33,7 +33,7 @@
 
   $("dsTrain").innerHTML = train({ unit: 1, dest: "Was isst du gern?" });
 
-  $("icons").innerHTML = ["home", "line", "mic", "exam", "book", "cards", "train", "sound", "stop", "check", "close", "gear", "person", "exit"].map(n => icon(n)).join("");
+  $("icons").innerHTML = ["home", "line", "mic", "exam", "book", "cards", "train", "sound", "play", "pause", "stop", "check", "close", "gear", "person", "exit"].map(n => icon(n)).join("");
 
   const run = $("motionTrain");
   run.innerHTML = train({ unit: 4, dest: "Einsteigen, bitte" });

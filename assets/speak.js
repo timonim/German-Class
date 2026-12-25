@@ -54,7 +54,7 @@ window.Speech = (() => {
   const P = window.Practice, STORE = "sprechen-speak-v1";
   const saved = read(STORE, { roles: {}, echo: {}, quick: 0 });
   const root = () => document.getElementById("view-speak");
-  const say = (text, who = "F", done) => TTS.supported ? TTS.speak([[who, text]], { rate: .88, onDone: done, onFail: done }) : done?.();
+  const say = (text, who = "F", done, control) => TTS.supported ? TTS.speak([[who, text]], { rate: .88, control, onDone: done, onFail: done }) : done?.();
   const PASS = 75;
   let s = null; // the running exercise
 
@@ -101,11 +101,11 @@ window.Speech = (() => {
       const current = n === s.at && me;
       return `<li class="bubble ${me ? "me" : ""} ${current ? "now" : ""}"><small>${me ? "You" : name(line.who)}</small>
         ${current && !r ? `<p class="cue" lang="en">${esc(line.en)}</p>${s.help !== "none" ? `<p lang="de">${veil(line.de, s.help)}</p>` : ""}` : r?.words ? spoken(r) : `<p lang="de">${esc(line.de)}</p>`}
-        ${current && !r ? "" : `<button class="icon-btn" type="button" data-sp-hear="${n}" aria-label="Listen: ${esc(line.de)}">${icon("sound")}</button>`}</li>`;
+        ${current && !r && s.mode !== "echo" ? "" : `<button class="icon-btn" type="button" data-sp-hear="${n}" aria-label="Listen: ${esc(line.de)}">${icon("sound")}</button>`}</li>`;
     };
     const line = s.lines[s.at], r = s.results[s.at];
     const controls = !s.started ? `<button class="button primary big" type="button" data-sp-begin>${s.mode === "rolle" ? "Start the scene" : "Start"}</button>`
-      : over ? "" : !mine(line) ? `<p class="subtle" role="status">${name(line.who)} is speaking …</p><button class="button" type="button" data-sp-skip>Continue</button>`
+      : over ? "" : !mine(line) ? `<p class="subtle" role="status">${name(line.who)} is speaking …</p><div class="turn-actions">${TTS.supported ? `<button class="button" type="button" data-sp-hold>${icon("sound")} Listen</button>` : ""}<button class="button" type="button" data-sp-skip>Continue</button></div>`
       : r ? `<div class="turn-actions"><button class="button" type="button" data-sp-again>Say it again</button><button class="button primary" type="button" data-sp-next>${s.at === s.lines.length - 1 ? "Finish" : "Next"}</button></div>`
       : Speech.available && !s.noMic ? `${micButton(s.busy ? "Listening …" : "Speak")}<button class="button ghost small" type="button" data-sp-self>Check without microphone</button>`
       : `<button class="button primary big" type="button" data-sp-self>I said it. Show the line</button>`;
@@ -135,16 +135,19 @@ window.Speech = (() => {
       bucket[s.i] = Math.max(bucket[s.i] || 0, avg); write(STORE, saved);
       draw(); return;
     }
-    const run = s, at = s.at, line = s.lines[at];
     draw();
-    if (!mine(line)) say(line.de, line.who === "A" ? "M" : "F", () => { if (s === run && s.at === at) { s.at += 1; advance(); } });
-    else if (s.mode === "echo") say(line.de);
+    if (!mine(s.lines[s.at])) partner();
+    else if (s.mode === "echo") say(s.lines[s.at].de, "F", null, `[data-sp-hear="${s.at}"]`);
+  }
+  function partner() {
+    const run = s, at = s.at, line = s.lines[at];
+    say(line.de, line.who === "A" ? "M" : "F", () => { if (s === run && s.at === at) { s.at += 1; advance(); } }, "[data-sp-hold]");
   }
   function record(alternatives) {
     const line = s.lines[s.at];
     s.results[s.at] = alternatives ? Speech.best(line.de, alternatives) : { score: 100, self: true };
     hit(1); s.note = ""; draw();
-    if (!alternatives) say(line.de);
+    if (!alternatives) say(line.de, "F", null, `[data-sp-hear="${s.at}"]`);
   }
 
   /* ---------------------------------------------------------------- Antworte! */
@@ -154,7 +157,7 @@ window.Speech = (() => {
     q = { items: shuffle(pool).slice(0, 6), i: 0, shown: false, heard: "", busy: false, note: "", text: false };
     drawQuick(); ask();
   }
-  const ask = () => q && q.i < q.items.length && say(q.items[q.i][0], "M");
+  const ask = () => q && q.i < q.items.length && say(q.items[q.i][0], "M", null, "[data-qk-hear]");
   function drawQuick() {
     if (q.i >= q.items.length) { root().innerHTML = `<section class="stage"><div class="stage-end"><h1>Six questions answered.</h1><p>Each one could come up in Sprechen Teil 1 or 2.</p><div class="action-row"><button class="button primary" type="button" data-qk-restart>Six more</button><a class="button" href="#/sprechen">Back to Speak</a></div></div></section>`; return; }
     const [de, en, model] = q.items[q.i];
@@ -175,6 +178,7 @@ window.Speech = (() => {
       if (d.spHelp) { s.help = d.spHelp; draw(); }
       if (d.spLevel) { const { mode, i, role } = s; start(mode, i); s.role = role; s.help = d.spLevel; s.started = true; advance(); }
       if (d.spHear) say(s.lines[d.spHear].de, s.lines[d.spHear].who === "A" ? "M" : "F");
+      if ("spHold" in d) partner();
       if ("spSkip" in d) { const at = s.at; TTS.stop(); if (s.at === at) { s.at += 1; advance(); } }
       if ("spSelf" in d) { Speech.stop(); s.busy = false; record(null); }
       if ("spAgain" in d) { s.results[s.at] = null; draw(); }

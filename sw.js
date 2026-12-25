@@ -1,5 +1,5 @@
 /* Wortbahn — offline copy. Network first, so an update shows up on the next visit; the cache is only the fallback. */
-const CACHE = "sprechen-20";
+const CACHE = "sprechen-21";
 self.addEventListener("install", event => event.waitUntil((async () => {
   const cache = await caches.open(CACHE);
   const html = await (await fetch("./", { cache: "reload" })).text();

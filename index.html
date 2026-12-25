@@ -1034,9 +1034,9 @@
       localStorage.setItem(stateKey, JSON.stringify(state));
     }
 
-    function speakGerman(lines) {
+    function speakGerman(lines, control) {
       if (!canSpeak) return;
-      if (window.TTS) { TTS.speak(lines.join(" … "), { rate: 0.85 }); return; }
+      if (window.TTS) { TTS.speak(lines.map(line => ["D", line]), { rate: 0.85, control }); return; }
       window.speechSynthesis.cancel();
       const speech = new SpeechSynthesisUtterance(lines.join(" … "));
       speech.lang = "de-DE";

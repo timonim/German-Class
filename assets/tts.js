@@ -7,7 +7,9 @@
      and run a watchdog that moves on if "end" never arrives.
    - iPadOS lists novelty voices (Eddy, Grandma, Rocko …): we rank voices and prefer natural German ones.
    - Speech on iOS can be quiet or follow the ringer: we ask for a "playback" audio session where supported
-     (Safari 17+), use full volume and a neutral pitch. */
+     (Safari 17+), use full volume and a neutral pitch.
+   - Chrome and Android can’t be trusted to resume after pause(): there we cancel, remember the last word
+     that was spoken, and start again from it. */
 window.TTS = (() => {
   const supported = "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
   const synth = supported ? window.speechSynthesis : null;
@@ -34,6 +36,67 @@ window.TTS = (() => {
   function playbackSession() { try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch { /* unsupported */ } }
   function recordSession() { try { if (navigator.audioSession) navigator.audioSession.type = "play-and-record"; } catch { /* unsupported */ } }
 
+  const cutToPause = "userAgentData" in navigator || /Chrome|Android/.test(navigator.userAgent);
+
+  /* Every listen button is also its own pause button. While its audio runs, a tap pauses and the next tap goes on.
+     The button is the one that was tapped, the one named in speak()’s `control`, or the one that says the same text.
+     Views redraw themselves, so the button is looked up again whenever the page changes. */
+  const SAYS = ["data-say", "data-speak", "data-td-say", "data-lp-say", "data-x-say"];
+  const KEYS = [...SAYS, "data-sp-hear", "data-st-line"];
+  const FLAGS = ["data-qk-hear", "data-qk-model", "data-hear", "data-x-num-play", "data-sp-hold"];
+  const BUTTONS = [...KEYS, ...FLAGS].map(a => `[${a}]`).join() + ",#listenPhrases,#listenDialogue,#listenRevision,#listenSentence,.turn [lang=de]";
+  const PLAIN = ".reading-line, .turn [lang=de], .ex-abc, .bank-word"; // these keep their text and get a small badge
+  const keyOf = el => {
+    if (el.id) return `#${el.id}`;
+    const a = KEYS.find(k => el.hasAttribute(k));
+    if (a) return `[${a}="${CSS.escape(el.getAttribute(a))}"]`;
+    const f = FLAGS.find(k => el.hasAttribute(k));
+    return f ? `[${f}]` : null;
+  };
+  const usable = el => el.getClientRects().length && !el.closest("[inert]");
+  let tapped = null, control = null;
+  const glyph = name => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  function restore(c) {
+    const o = c?.was; if (!o) return;
+    c.was = null;
+    o.el.classList.remove("tts-playing", "tts-paused");
+    if (o.html === null) return;
+    o.el.innerHTML = o.html; o.el.style.width = o.width;
+    if (o.label === null) o.el.removeAttribute("aria-label"); else o.el.setAttribute("aria-label", o.label);
+  }
+  function paint() {
+    const c = control; if (!c) return;
+    if (!c.el?.isConnected) {
+      c.was = null;
+      c.el = c.key ? [...document.querySelectorAll(c.key)].find(usable) : null;
+    }
+    const el = c.el; if (!el) return;
+    const paused = Boolean(current?.isPaused()), plain = el.matches(PLAIN);
+    if (!c.was) c.was = { el, html: plain ? null : el.innerHTML, label: el.getAttribute("aria-label"), width: el.style.width, text: el.textContent.replace("▶", "").trim() };
+    el.classList.toggle("tts-playing", !paused);
+    el.classList.toggle("tts-paused", paused);
+    if (plain) return;
+    const { text, label } = c.was;
+    if (text) {
+      el.style.width = `${el.getBoundingClientRect().width}px`; // the shorter label must not move its neighbours
+      el.innerHTML = `${glyph(paused ? "play" : "pause")} ${paused ? (/hören/i.test(text) ? text : "Play") : "Pause"}`;
+    } else el.innerHTML = glyph(paused ? "play" : "pause");
+    if (label !== null) el.setAttribute("aria-label", paused ? "Continue the audio" : "Pause the audio");
+  }
+  const watcher = new MutationObserver(() => { if (control && !control.el?.isConnected) paint(); });
+  function take(c) { control = c; watcher.observe(document.body, { childList: true, subtree: true }); paint(); }
+  function release(c) { if (control === c) { control = null; watcher.disconnect(); } restore(c); }
+  if (supported) document.addEventListener("click", event => {
+    const el = event.target.closest?.(BUTTONS);
+    if (el && current && control?.el === el) {
+      event.preventDefault(); event.stopImmediatePropagation();
+      if (current.isPaused()) resume(); else pause();
+      return;
+    }
+    tapped = el || null;
+    setTimeout(() => { tapped = null; }, 0);
+  }, true);
+
   const keep = new Set();
   let token = 0;
   let unlocked = false;
@@ -52,11 +115,12 @@ window.TTS = (() => {
   /* speak(lines, options)
      lines: a string, or [[who, text], …] with who = "F" (woman), "M" (man) or "D" (announcer).
      options: times (play the whole thing n times), gap (ms between rounds), rate,
+              control (selector of the button that pauses it, when no listen button was tapped),
               onRound(n), onDone(), onStop() when stopped early, onFail() if speech never started.
      Exactly one of onDone, onStop and onFail is called. */
   const active = new Set();
   let current = null;
-  function speak(lines, { times = 1, gap = 3000, rate = 0.9, onRound, onDone, onStop, onFail } = {}) {
+  function speak(lines, { times = 1, gap = 3000, rate = 0.9, control: selector, onRound, onDone, onStop, onFail } = {}) {
     if (!synth) { onFail?.(); return; }
     const list = typeof lines === "string" ? [["D", lines]] : lines;
     const wasBusy = synth.speaking || synth.pending || synth.paused;
@@ -64,7 +128,7 @@ window.TTS = (() => {
     const my = ++token;
     let started = false, ended = false, paused = false, round = 0, curIndex = 0;
     let gapTimer = null, pendingStep = null, activeWatchdog = null, activePoll = null, resumeCheck = null;
-    let curAdvance = null, curTextLen = 0;
+    let curAdvance = null, curTextLen = 0, spokenTo = 0, runs = 0;
     const alive = () => my === token && !ended;
     const clearTimers = () => {
       clearTimeout(gapTimer); gapTimer = null;
@@ -72,7 +136,7 @@ window.TTS = (() => {
       clearInterval(activePoll); activePoll = null;
       clearTimeout(resumeCheck); resumeCheck = null;
     };
-    const finish = cb => { if (ended) return; ended = true; clearTimers(); active.delete(entry); if (current === entry) current = null; cb?.(); };
+    const finish = cb => { if (ended) return; ended = true; clearTimers(); active.delete(entry); if (current === entry) current = null; release(button); cb?.(); };
     const armMonitors = () => {
       clearTimeout(activeWatchdog);
       clearInterval(activePoll);
@@ -105,6 +169,7 @@ window.TTS = (() => {
       clearInterval(activePoll); activePoll = null;
       clearTimeout(resumeCheck); resumeCheck = null;
       if (gapTimer) { clearTimeout(gapTimer); gapTimer = null; return true; }
+      if (cutToPause) { runs += 1; synth.cancel(); return true; }
       try { synth.pause?.(); } catch { /* ignore */ }
       return true;
     };
@@ -117,6 +182,7 @@ window.TTS = (() => {
         nextFn();
         return true;
       }
+      if (cutToPause) { scheduleStep(() => run(curIndex, spokenTo), 120); return true; }
       try { synth.resume?.(); } catch { /* ignore */ }
       // Some mobile browsers (especially iOS Safari) drop the utterance on pause/resume.
       // If speech is not active shortly after resume(), replay from the current line cleanly.
@@ -124,7 +190,7 @@ window.TTS = (() => {
         resumeCheck = null;
         if (!alive() || paused) return;
         if (!synth.speaking && !synth.pending) {
-          run(curIndex);
+          run(curIndex, spokenTo);
         } else {
           armMonitors();
         }
@@ -134,16 +200,20 @@ window.TTS = (() => {
     const entry = { stop: () => finish(onStop), pause, resume, isPaused: () => paused };
     active.add(entry);
     current = entry;
-    const run = i => {
+    const same = SAYS.map(a => `[${a}="${CSS.escape(list[0]?.[1] || "")}"]`).join();
+    const button = tapped ? { el: tapped, key: keyOf(tapped) } : { el: null, key: selector || (list.length === 1 ? same : null) };
+    take(button);
+    const run = (i, from = 0) => {
       if (!alive() || paused) return;
-      curIndex = i;
+      const id = ++runs;
+      curIndex = i; spokenTo = from;
       if (i >= list.length) {
         round += 1;
         if (round < times) { onRound?.(round); scheduleStep(() => run(0), gap); }
         else finish(onDone);
         return;
       }
-      const [who, text] = list[i];
+      const who = list[i][0], text = list[i][1].slice(from);
       const u = new SpeechSynthesisUtterance(text);
       const v = voiceFor(who);
       if (v) u.voice = v;
@@ -155,7 +225,7 @@ window.TTS = (() => {
       curTextLen = text.length;
       let next = false;
       const advance = () => {
-        if (next || paused) return;
+        if (next || paused || id !== runs) return;
         next = true;
         clearTimeout(activeWatchdog); activeWatchdog = null;
         clearInterval(activePoll); activePoll = null;
@@ -165,8 +235,10 @@ window.TTS = (() => {
       curAdvance = advance;
       armMonitors();
       u.onstart = () => { started = true; };
+      u.onboundary = event => { if (id === runs && event.name !== "sentence") spokenTo = from + event.charIndex; };
       u.onend = advance;
       u.onerror = event => {
+        if (id !== runs) { keep.delete(u); return; }
         if (event.error === "interrupted" || event.error === "canceled") {
           next = true; clearTimeout(activeWatchdog); clearInterval(activePoll); keep.delete(u); return;
         }
@@ -178,8 +250,8 @@ window.TTS = (() => {
     // iOS drops speech started right after cancel(), so wait a moment when something was playing.
     if (wasBusy) scheduleStep(() => run(0), 150); else run(0);
   }
-  function pause() { return current ? current.pause() : false; }
-  function resume() { return current ? current.resume() : false; }
+  function pause() { const ok = current ? current.pause() : false; paint(); return ok; }
+  function resume() { const ok = current ? current.resume() : false; paint(); return ok; }
   function isPaused() { return Boolean(current?.isPaused()); }
   function isPlaying() { return Boolean(current && !current.isPaused()); }
   function stop() {

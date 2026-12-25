@@ -49,11 +49,13 @@
     root().querySelector(`[data-line="${n}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
     TTS.speak([["F", clean(run.s.lines[n][0])]], { rate: .85, onDone: () => { if (reading && st === run) readFrom(n + 1); }, onFail: stopReading });
   }
-  function stopReading() { reading = false; mark(-1); const b = root().querySelector("[data-st-play]"); if (b) b.innerHTML = `${icon("sound")} Read it to me`; }
+  function stopReading() { reading = false; mark(-1); const b = root().querySelector("[data-st-play]"); if (b) { b.innerHTML = `${icon("sound")} Read it to me`; b.style.width = ""; } }
   document.addEventListener("click", event => {
     const b = event.target.closest?.("#view-stories button"); if (!b || !st) return;
     const d = b.dataset;
-    if ("stPlay" in d) { if (reading) { TTS.stop(); stopReading(); } else { b.innerHTML = `${icon("stop")} Stop`; readFrom(0); } }
+    if ("stPlay" in d) { const held = reading && TTS.isPaused(), playing = !reading || held;
+      if (!reading) { b.style.width = `${b.getBoundingClientRect().width}px`; TTS.stop(); readFrom(0); } else if (held) TTS.resume(); else TTS.pause();
+      b.innerHTML = playing ? `${icon("pause")} Pause` : `${icon("play")} Play`;  }
     if (d.stLine) { TTS.stop(); stopReading(); mark(Number(d.stLine)); TTS.speak([["F", clean(st.s.lines[d.stLine][0])]], { rate: .8, onDone: () => mark(-1) }); }
     if ("stEn" in d) { st.en = !st.en; root().querySelector(".story").classList.toggle("show-en", st.en); b.setAttribute("aria-pressed", st.en); b.textContent = st.en ? "Hide English" : "Show English"; }
     if (d.stGloss) { const open = b.nextElementSibling?.classList.contains("gloss-note"); root().querySelectorAll(".gloss-note").forEach(x => x.remove()); if (!open) b.insertAdjacentHTML("afterend", `<span class="gloss-note" role="status" lang="en">${esc(st.s.gloss[d.stGloss])}</span>`); if (!open) { const n = b.nextElementSibling; n.style.top = `${b.offsetTop + b.offsetHeight + 3}px`; n.style.left = `${Math.max(0, Math.min(b.offsetLeft, b.parentElement.clientWidth - n.offsetWidth))}px`; } }

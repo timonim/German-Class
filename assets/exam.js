@@ -1641,7 +1641,7 @@ window.A1Exam = (() => {
     // numbers, spelling & signs
     if ((hit = el("[data-x-num-tab]"))) { numState = { ...numState, tab: hit.dataset.xNumTab, task: null, result: null, value: "", streak: 0 }; renderNumbers(); return; }
     if (el("[data-x-num-play]")) { if (numState.task) say(numState.task.say); byId("exNumInput")?.focus({ preventScroll: true }); return; }
-    if (el("[data-x-num-next]")) { newNumberTask(); renderNumbers(); if (numState.task && numState.tab !== "schilder") say(numState.task.say); return; }
+    if (el("[data-x-num-next]")) { newNumberTask(); renderNumbers(); if (numState.task && numState.tab !== "schilder") say(numState.task.say, { control: "[data-x-num-play]" }); return; }
     if ((hit = el("[data-x-sign-pick]")) && numState.tab === "schilder" && numState.result === null) {
       const pickVal = hit.dataset.xSignPick;
       numState.task.chosen = pickVal;

@@ -15,7 +15,7 @@ window.LessonPlay = (() => {
   const load = () => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; } };
   const save = data => { try { localStorage.setItem(STORE, JSON.stringify(data)); } catch { /* storage unavailable */ } };
   const audio = () => typeof canSpeak !== "undefined" && canSpeak;
-  const say = text => { if (audio()) speakGerman([plain(text)]); };
+  const say = text => { if (audio()) speakGerman([plain(text)], `#lessonPlay [data-lp-say="${CSS.escape(text)}"]`); };
   const sayBtn = text => audio() ? `<button class="icon-btn" type="button" data-lp-say="${esc(text)}" aria-label="Listen: ${esc(text)}">${UI.icon("sound")}</button>` : "";
   const umlauts = () => `<div class="umlaut-bar" aria-label="Special characters">${["ä", "ö", "ü", "ß"].map(ch => `<button type="button" data-insert="${ch}">${ch}</button>`).join("")}</div>`;
 

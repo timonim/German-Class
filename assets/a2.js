@@ -26,8 +26,8 @@ window.A2Exam = (() => {
   }
   function player(id, lines) {
     if (!TTS.supported) return `<details class="transcript" open><summary>Text (no audio in this browser)</summary>${script(lines)}</details>`;
-    const left = p.checked ? 1 : p.t.plays - (p.plays[id] || 0), on = p.playing === id;
-    return `<div class="a2-play"><button class="button ${on ? "" : "primary"}" type="button" data-a2-play="${id}" ${on || left < 1 || (p.playing !== null && !on) ? "disabled" : ""}>${icon("sound")} ${on ? "Playing …" : p.checked ? "Listen again" : left < 1 ? "Played" : "Play"}</button>${p.checked || left < 1 ? "" : `<span class="subtle">${left === 1 ? "Plays once more" : `Plays ${left} times`}</span>`}</div>`.replace("Plays once more", p.plays[id] ? "One play left" : "Plays once");
+    const left = p.checked ? 1 : p.t.plays - (p.plays[id] || 0), on = p.playing === String(id);
+    return `<div class="a2-play"><button class="button ${on ? "" : "primary"}" type="button" data-a2-play="${id}" ${!on && (left < 1 || p.playing !== null) ? "disabled" : ""}>${icon(!on ? "sound" : p.paused ? "play" : "pause")} ${on ? (p.paused ? "Play" : "Pause") : p.checked ? "Listen again" : left < 1 ? "Played" : "Play"}</button>${p.checked || left < 1 ? "" : `<span class="subtle">${left === 1 ? "Plays once more" : `Plays ${left} times`}</span>`}</div>`.replace("Plays once more", p.plays[id] ? "One play left" : "Plays once");
   }
   const script = lines => `<div class="reading-text" lang="de">${lines.map(([, x]) => `<p>${esc(x)}</p>`).join("")}</div>`;
   function draw() {
@@ -59,8 +59,10 @@ window.A2Exam = (() => {
     if (b.dataset.a2Q) { p.answers[b.dataset.a2Q] = Number(b.dataset.a2A); const at = `[data-a2-q="${b.dataset.a2Q}"][data-a2-a="${b.dataset.a2A}"]`; draw(); view().querySelector(at).focus({ preventScroll: true }); }
     else if (b.dataset.a2Play) {
       const id = b.dataset.a2Play, run = p, lines = id === "all" ? p.t.lines : p.t.items[id].lines, back = () => { if (p === run) { p.playing = null; draw(); } };
+      const focus = () => view().querySelector(`[data-a2-play="${id}"]`)?.focus({ preventScroll: true });
+      if (p.playing === id) { p.paused = !p.paused; if (p.paused) TTS.pause(); else TTS.resume(); draw(); focus(); return; }
       if (!p.checked) p.plays[id] = (p.plays[id] || 0) + 1;
-      TTS.stop(); p.playing = id; draw();
+      TTS.stop(); p.playing = id; p.paused = false; draw(); focus();
       TTS.speak(lines, { rate: .92, onDone: back, onStop: back, onFail: () => { if (!run.checked) run.plays[id] -= 1; back(); } });
     } else {
       p.checked = true; p.playing = null; TTS.stop();
