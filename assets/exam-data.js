@@ -155,7 +155,7 @@ window.A1_EXAM = (() => {
             lines: [["M", "Möchten Sie einen Kaffee?"], ["F", "Nein danke, am Abend trinke ich keinen Kaffee. Haben Sie Tee?"], ["M", "Tee haben wir leider nicht mehr. Ich habe Orangensaft oder Wasser."], ["F", "Dann einen Orangensaft, bitte."]] },
           { q: "Wohin geht der Mann zuerst?", o: ["Zur Post.", "Zur Bank.", "Zum Supermarkt."], a: 1,
             lines: [["F", "Gehst du jetzt einkaufen?"], ["M", "Ja, aber zuerst muss ich zur Bank. Ich brauche Geld. Dann gehe ich in den Supermarkt."], ["F", "Kannst du danach noch zur Post gehen?"], ["M", "Klar, mache ich."]] },
-          { q: "Wie soll die Frau zum Rathaus kommen?", o: ["Mit dem Bus, Linie 5.", "Mit der Straßenbahn, Linie 3.", "Zu Fuß."], a: 1,
+          { q: "Wie kommt die Frau am besten zum Rathaus?", o: ["Mit dem Bus, Linie 5.", "Mit der Straßenbahn, Linie 3.", "Zu Fuß."], a: 1,
             lines: [["F", "Entschuldigung, wie komme ich zum Rathaus? Kann ich zu Fuß gehen?"], ["M", "Zu Fuß sind das dreißig Minuten. Nehmen Sie lieber die Straßenbahn, Linie drei. Der Bus Linie fünf fährt heute nicht."], ["F", "Danke schön!"]] }
         ],
         teil2: [
@@ -174,7 +174,7 @@ window.A1_EXAM = (() => {
           { q: "Was möchte Tom am Samstag machen?", o: ["Schwimmen gehen.", "Fußball spielen.", "Ins Museum gehen."], a: 0,
             lines: [["M", "Hey Lukas, hier ist Tom. Am Samstag regnet es. Fußball spielen geht dann nicht. Wollen wir lieber schwimmen gehen? Das Museum ist am Samstag ja leider geschlossen. Ruf mich an!"]] },
           { q: "Wie viel kostet der Kochkurs?", o: ["120 Euro.", "150 Euro.", "210 Euro."], a: 1,
-            lines: [["F", "Guten Tag, hier ist die Volkshochschule. Sie haben nach dem Kochkurs gefragt. Letztes Jahr hat der Kurs hundertzwanzig Euro gekostet. Jetzt kostet er hundertfünfzig Euro. Das Essen ist im Preis inklusive. Bitte melden Sie sich bis Freitag an."]] },
+            lines: [["F", "Guten Tag, hier ist die Volkshochschule. Sie haben nach dem Kochkurs gefragt. Letztes Jahr hat der Kurs hundertzwanzig Euro gekostet. Jetzt kostet er hundertfünfzig Euro. Das Essen ist inklusive. Bitte melden Sie sich bis Freitag an."]] },
           { q: "Wo ist der Schlüssel?", o: ["Im Briefkasten.", "Bei der Nachbarin.", "Im Auto."], a: 1,
             lines: [["F", "Hallo Schatz, ich bin’s. Ich komme heute erst um acht nach Hause. Der Schlüssel ist nicht im Briefkasten. Ich habe ihn Frau Klein gegeben, unserer Nachbarin im ersten Stock. Bis heute Abend!"]] },
           { q: "Wann soll Herr Novak in die Praxis kommen?", o: ["Um 8.30 Uhr.", "Um 9.30 Uhr.", "Um 10.30 Uhr."], a: 0,

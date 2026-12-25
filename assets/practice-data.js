@@ -175,7 +175,7 @@ window.PRACTICE_DATA = (() => {
       id: "perfekt", icon: "🕰️", level: "A1", title: "Perfekt: über gestern sprechen",
       summary: "To talk about the past in conversation, use <b>haben</b> or <b>sein</b> (position 2) + the <b>Partizip II</b> (at the end).",
       sections: [
-        { h: "Building the Partizip II", table: { head: ["Type", "Rule", "Beispiele"], rows: [["regular", "ge- + Stamm + -t", "machen → gemacht, lernen → gelernt, arbeiten → gearbeitet"], ["irregular", "ge- + Stamm (often with a new vowel) + -en", "essen → gegessen, schlafen → geschlafen, trinken → getrunken"], ["separable", "prefix + ge + …", "einkaufen → eingekauft, aufstehen → aufgestanden"], ["no ge-", "be-, ver-, -ieren", "bezahlen → bezahlt, verstehen → verstanden, telefonieren → telefoniert"]] } },
+        { h: "Building the Partizip II", table: { head: ["Type", "Rule", "Beispiele"], rows: [["regular", "ge- + Stamm + -t or -et", "machen → gemacht, lernen → gelernt, arbeiten → gearbeitet"], ["irregular", "ge- + Stamm (often with a new vowel) + -en", "essen → gegessen, schlafen → geschlafen, trinken → getrunken"], ["separable", "prefix + ge + …", "einkaufen → eingekauft, aufstehen → aufgestanden"], ["no ge-", "be-, ver-, -ieren", "bezahlen → bezahlt, verstehen → verstanden, telefonieren → telefoniert"]] } },
         { h: "haben or sein?", p: "Most verbs use <b>haben</b>. Use <b>sein</b> for movement from A to B (gehen, fahren, fliegen, kommen, laufen), change of state (aufstehen, einschlafen) and the verbs <b>sein</b> and <b>bleiben</b>.",
           examples: [["Ich habe gestern Fußball gespielt.", "I played football yesterday."], ["Was hast du am Wochenende gemacht?", "What did you do at the weekend?"], ["Wir sind nach Berlin gefahren.", "We went to Berlin."], ["Ich bin um sieben Uhr aufgestanden.", "I got up at seven."], ["Sie ist zu Hause geblieben.", "She stayed at home."]] },
         { h: "war and hatte", p: "For <b>sein</b> and <b>haben</b>, Germans prefer the Präteritum even when speaking: ich <b>war</b>, du <b>warst</b>, er <b>war</b>, wir <b>waren</b> · ich <b>hatte</b>, du <b>hattest</b>, er <b>hatte</b>, wir <b>hatten</b>.",
@@ -293,7 +293,7 @@ window.PRACTICE_DATA = (() => {
     { id: "w-fragen", title: "W-Fragen", icon: "❓", items: [
       ["[Wie] heißt du?", "— Ich heiße Noa."], ["[Woher] kommst du?", "— Aus Israel."], ["[Wo] wohnst du?", "— In Haifa."], ["[Wie] alt bist du?", "— Dreißig."],
       ["[Wann] beginnt der Film?", "— Um acht Uhr."], ["[Was] machst du gern?", "— Ich lese gern."], ["[Wer] ist das?", "— Das ist meine Schwester."], ["[Wohin] fährst du?", "— Nach München."],
-      ["[Wie] viel kostet das?", "— Drei Euro."], ["[Warum|Wieso|Weshalb] lernst du Deutsch?", "— Weil ich in Berlin arbeiten möchte."], ["[Welche] Sprachen sprichst du?", "— Hebräisch und Englisch."]
+      ["[Wie] viel kostet das?", "— Drei Euro."], ["[Warum|Wieso|Weshalb|Weswegen] lernst du Deutsch?", "— Weil ich in Berlin arbeiten möchte."], ["[Welche] Sprachen sprichst du?", "— Hebräisch und Englisch."]
     ]},
     { id: "imperativ", title: "Imperative (commands)", icon: "📣", items: [
       ["[Komm|Komme] bitte her!", "kommen · du"], ["[Nimm] den Bus!", "nehmen · du"], ["[Lies] den Text!", "lesen · du"], ["[Kommen] Sie bitte herein!", "kommen · Sie"],
@@ -370,7 +370,7 @@ window.PRACTICE_DATA = (() => {
     { unit: 0, q: "Du ___ Deutsch.", o: ["lernst", "lerne", "lernt", "lernen"], x: "du → -st." },
     { unit: 1, q: "Das ist ___ Schwester.", o: ["meine", "mein", "meinen", "meiner"], x: "die Schwester → meine (Nominativ)." },
     { unit: 1, q: "Ich habe ___ Bruder.", o: ["einen", "ein", "eine", "einem"], x: "der Bruder → Akkusativ einen." },
-    { unit: 1, q: "Ich stehe um sieben Uhr ___ und frühstücke.", o: ["auf", "an", "ein", "aus"], x: "aufstehen: the prefix goes to the end." },
+    { unit: 1, q: "Ich stehe um sieben Uhr ___ und frühstücke.", o: ["auf", "an", "ein", "aus"], x: "aufstehen (to get up): the prefix goes to the end of its part of the sentence, here before und." },
     { unit: 1, q: "Was ___ du gern?", o: ["isst", "esst", "esse", "essen"], x: "essen: du isst." },
     { unit: 1, q: "8:30 heißt informell:", o: ["halb neun", "halb acht", "Viertel nach acht", "acht halb"], x: "halb neun = half (way) to nine." },
     { unit: 1, q: "Wo ist ___ Supermarkt?", o: ["der", "die", "das", "den"], x: "der Supermarkt — Nominativ after sein." },

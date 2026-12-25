@@ -75,7 +75,7 @@ window.MORE_LESSONS = [
     words: "das Haar=hair|die Augen=eyes|die Brille=glasses|der Bart=beard|schlank=slim|hübsch=pretty|aussehen=to look, to appear|tragen=to wear, to carry",
     ask: "Woran erkennt Noa die Cousine?",
     q: [["Wie sind die Haare der Cousine?", "Kurz und rot", "Lang und rot", "Kurz und schwarz"], ["Was hat sie immer dabei?", "Einen gelben Rucksack", "Einen gelben Schirm", "Einen blauen Koffer"], ["Woran erkennt man Noa?", "Am blauen Mantel", "An der Brille", "An einem Schild"]],
-    traps: [["Sie hat eine große Brille.", "Sie hat eine große Brillen.", "One pair of glasses is singular in German: eine Brille."], ["Das ist ein kleines Kind.", "Das ist ein kleine Kind.", "After ein, the adjective shows das itself: -es."]],
+    traps: [["Ihre Brille ist groß.", "Ihre Brille sind groß.", "One pair of glasses is singular in German, so the verb is singular too: Die Brille ist groß."], ["Das ist ein kleines Kind.", "Das ist ein kleine Kind.", "After ein, the adjective shows das itself: -es."]],
     write: ["You’re meeting someone from a language exchange for the first time. Describe yourself so they can find you. About 40 words.", "Hallo Anna, wir treffen uns um fünf vor dem Café. Ich bin groß und habe kurze, dunkle Haare. Ich trage einen blauen Mantel und eine schwarze Brille. In der Hand habe ich ein gelbes Buch. Und wie siehst du aus? Bis morgen! Noa"],
     note: ["What people comment on", "Asking about age or weight is delicate, as in many places. Remarks about new glasses or a haircut are welcome: Warst du beim Friseur? Steht dir gut! The normal answer is a simple Danke."]
   },
@@ -101,7 +101,7 @@ window.MORE_LESSONS = [
     ask: "Was kaufen sie, und für wie viel?",
     q: [["Warum kaufen sie kein Buch?", "Lena hat schon eins von ihnen bekommen.", "Lena liest nicht gern.", "Bücher sind zu teuer."], ["Warum passt eine Pflanze gut?", "Lenas Wohnung ist noch leer.", "Lena hat einen Garten.", "Lena mag keine Bücher."], ["Was soll Noa noch mitbringen?", "Eine Karte", "Einen Kuchen", "Das Geld"]],
     traps: [["Das Geschenk gefällt mir.", "Das Geschenk gefällt mich.", "Gefallen takes the dative: mir, dir, ihm, ihr."], ["Ich gebe es dir.", "Ich gebe dir es.", "With two pronouns, the thing comes first."]],
-    write: ["Thank a friend for a birthday present. Say what you like about it and offer something in return. About 40 words.", "Lieber Max, vielen Dank für die schöne Pflanze! Sie gefällt mir sehr gut. Sie steht jetzt neben dem Fenster in der Küche. Darf ich dich am Sonntag zum Kaffee einladen? Ich backe dir einen Kuchen.\nLiebe Grüße\nNoa"],
+    write: ["Thank a friend for a birthday present. Say what you like about it and offer something in return. About 40 words.", "Lieber Max, vielen Dank für die schöne Pflanze! Die großen, grünen Blätter gefallen mir besonders gut. Die Pflanze steht jetzt neben dem Fenster in der Küche. Darf ich dich am Sonntag zum Kaffee einladen? Ich backe dir einen Kuchen.\nLiebe Grüße\nNoa"],
     note: ["Opening presents", "In Germany you usually open a present straight away, in front of the person, and say something about it. Flowers are handed over without the paper. For colleagues, everyone puts a few euros into an envelope and signs one card."],
     review: "Lessons 37–40: say how you feel, tell a childhood story, describe one person in it, and decide on a present for them."
   },
@@ -176,7 +176,7 @@ window.MORE_LESSONS = [
     words: "das Paket=parcel|der Brief=letter|die Briefmarke=stamp|der Absender=sender|der Empfänger=recipient|die Lieferung=delivery|schicken=to send|ankommen=to arrive",
     ask: "Wo ist das Paket?",
     q: [["Für wen ist das Paket?", "Für eine Freundin", "Für die Mutter", "Für Herrn Schulz"], ["Warum weiß die Person nicht, wo es ist?", "Sie hat keine Karte bekommen.", "Sie hat die Nummer verloren.", "Sie war im Urlaub."], ["Was erfährt man über Herrn Schulz?", "Er hört laute Musik.", "Er arbeitet bei der Post.", "Er hat am Freitag Geburtstag."]],
-    traps: [["Der Mann, der hier wohnt, ist nett.", "Der Mann, wer hier wohnt, ist nett.", "‘Who’ in the middle of a sentence is der, die or das. Wer is for questions, or for ‘whoever’ without a noun before it."], ["das Buch, das ich lese", "das Buch, dass ich lese", "If you can replace it with welches, it’s das with one s."]],
+    traps: [["Der Mann, der hier wohnt, ist nett.", "Der Mann, wer hier wohnt, ist nett.", "After a noun, ‘who’ is a form of der, die, das. Here it’s der, because der Mann is the one who lives here. Wer is for questions, or for ‘whoever’ without a noun before it."], ["das Buch, das ich lese", "das Buch, dass ich lese", "If you can replace it with welches, it’s das with one s."]],
     write: ["Your online order hasn’t arrived. Write to customer service. About 50 words.", "Sehr geehrte Damen und Herren, ich warte seit zwei Wochen auf ein Paket, das ich bei Ihnen bestellt habe. Die Nummer ist 4471. Es ist ein Geschenk, das ich am Freitag brauche. Können Sie mir sagen, wo das Paket ist? Vielen Dank.\nMit freundlichen Grüßen\nNoa Levi"],
     note: ["Parcels live with the neighbours", "If you’re out, the parcel often goes to a neighbour, and a card in your letterbox says to whom. Ringing the bell to collect it is a perfect small conversation. Make sure your name is on the letterbox, or the post may not reach you."]
   },

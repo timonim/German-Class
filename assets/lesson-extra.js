@@ -58,7 +58,7 @@ window.LESSON_EXTRA = [
     words: "die Straße=street|die Ecke=corner|die Ampel=traffic light|der Bahnhof=station|die Apotheke=pharmacy|links=left|rechts=right|geradeaus=straight ahead",
     ask: "Draw the route while you listen.",
     q: [["What comes after going straight on?", "The first street on the left", "The first street on the right", "The second street on the left"], ["What is next to the supermarket?", "A café", "A pharmacy", "The station"], ["How far is it?", "Very near", "Ten minutes by bus", "Quite far"]],
-    traps: [["Gehen Sie geradeaus.", "Gehen geradeaus Sie.", "For a polite instruction the verb comes first, then Sie."], ["Wo ist die Apotheke?", "Wo die Apotheke ist?", "In a direct question the verb comes right after wo."]],
+    traps: [["Gehen Sie geradeaus.", "Gehen geradeaus.", "For a polite instruction the verb comes first, then Sie. Don’t leave Sie out."], ["Wo ist die Apotheke?", "Wo die Apotheke ist?", "In a direct question the verb comes right after wo."]],
     write: ["A visitor is coming to your home from the station. Write three short directions.", "Gehen Sie geradeaus bis zur Ampel. Dann gehen Sie links. Das Haus ist neben der Apotheke."],
     note: ["Wait for the green man", "Many people wait at a red pedestrian light even when no car is coming, especially when children are nearby. Crossing on red can cost a small fine, and someone may well comment on it."] },
   { // 9
@@ -72,7 +72,7 @@ window.LESSON_EXTRA = [
     words: "die Sonne=sun|der Regen=rain|der Schnee=snow|der Wind=wind|die Jacke=jacket|der Regenschirm=umbrella|kalt=cold|warm=warm",
     ask: "What do they each take with them?",
     q: [["What is the temperature?", "12 degrees", "20 degrees", "2 degrees"], ["What does Noa put on?", "A warm jacket and sturdy shoes", "A coat and a hat", "A T-shirt"], ["Why does Tim take an umbrella?", "It will probably rain later", "It is raining now", "It is Noa’s idea"]],
-    traps: [["Mir ist kalt.", "Ich bin kalt.", "For how you feel, German uses mir. Ich bin kalt would describe a cold person."], ["Es regnet.", "Es ist regnet.", "Regnen is already a verb. Es ist needs an adjective: Es ist kalt."]],
+    traps: [["Mir ist kalt.", "Ich bin kalt.", "For how you feel, German uses mir. Ich bin kalt would describe a cold person."], ["Es regnet.", "Es ist regnet.", "Regnen is already a verb. For the weather, es ist goes with an adjective: Es ist kalt."]],
     write: ["Text a friend who is visiting tomorrow: how is the weather, and what should they bring?", "Hallo! Morgen ist es kalt und windig. Vielleicht regnet es. Nimm eine Jacke und einen Regenschirm mit!"],
     note: ["Bad clothes, not bad weather", "Es gibt kein schlechtes Wetter, nur falsche Kleidung is a saying every child in Germany hears. Weather is also the safest small talk with a neighbour: Schön heute, oder?"] },
   { // 11
