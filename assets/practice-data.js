@@ -69,9 +69,9 @@ window.PRACTICE_DATA = (() => {
           table: { head: ["", "maskulin", "feminin", "neutral", "Plural"], rows: [["bestimmt", "der Tisch", "die Lampe", "das Buch", "die Bücher"], ["unbestimmt", "ein Tisch", "eine Lampe", "ein Buch", "– Bücher"], ["negativ", "kein Tisch", "keine Lampe", "kein Buch", "keine Bücher"]] } },
         { h: "Clues for the gender", p: "These endings are reliable helpers: <b>die</b>: -ung, -heit, -keit, -schaft, -tion, -tät, most nouns in -e (die Lampe) · <b>das</b>: -chen, -lein, -um, -ment · <b>der</b>: days, months, seasons, -er for people (der Lehrer), -ling, -ismus. In compound nouns, the <b>last</b> word decides: das Haus + die Tür → <b>die</b> Haustür.",
           examples: [["die Wohnung, die Freiheit, die Information", "feminine endings"], ["das Mädchen, das Brötchen, das Museum", "neuter endings"], ["der Montag, der Mai, der Sommer", "days, months and seasons are masculine"]] },
-        { h: "Plural forms", p: "There are five main plural patterns: <b>-e</b> (der Tag → die Tage), <b>-¨e</b> (die Stadt → die Städte), <b>-er / -¨er</b> (das Kind → die Kinder, das Buch → die Bücher), <b>-(e)n</b> (die Frau → die Frauen), <b>-s</b> (das Auto → die Autos), and no ending (der Lehrer → die Lehrer). Learn the plural with the noun." }
+        { h: "Plural forms", p: "There are five main plural patterns: <b>-e / -¨e</b> (der Tag → die Tage, die Stadt → die Städte), <b>-er / -¨er</b> (das Kind → die Kinder, das Buch → die Bücher), <b>-(e)n</b> (die Frau → die Frauen), <b>-s</b> (das Auto → die Autos), and no ending (der Lehrer → die Lehrer). Learn the plural with the noun." }
       ],
-      mistakes: [["Das ist ein Lampe.", "Das ist eine Lampe.", "die-nouns take eine."], ["Ich habe nicht Auto.", "Ich habe kein Auto.", "Negate a noun with kein, not nicht."], ["die Mädchen (singular)", "das Mädchen", "-chen is always neuter."]],
+      mistakes: [["Das ist ein Lampe.", "Das ist eine Lampe.", "die-nouns take eine."], ["Ich habe nicht Auto.", "Ich habe kein Auto.", "A noun with ein or no article takes kein, not nicht."], ["die Mädchen (singular)", "das Mädchen", "-chen is always neuter."]],
       tip: "Use colours on your flashcards: der = blue, die = red, das = green. The Karten section does this for you.",
       practice: { gaps: "nominativ", table: "artikel-def", artikel: true }
     },
@@ -95,7 +95,7 @@ window.PRACTICE_DATA = (() => {
       id: "dativ", icon: "🎁", level: "A1", title: "Dativ: mit, bei, zu & mir, dir",
       summary: "At A1 you mostly meet the Dativ after certain <b>prepositions</b> and in fixed phrases like <i>Wie geht es dir?</i>",
       sections: [
-        { h: "The Dativ forms", p: "Every gender changes. Plural nouns also get an extra <b>-n</b>: mit den Kinder<b>n</b>.",
+        { h: "The Dativ forms", p: "Every gender changes. Plural nouns also get an extra <b>-n</b>: mit den Kinder<b>n</b>. Those that already end in -n or -s stay the same: mit den Eltern, mit den Autos.",
           table: { head: ["", "maskulin", "feminin", "neutral", "Plural"], rows: [["Nominativ", "der / ein", "die / eine", "das / ein", "die / –"], ["Dativ", "<b>dem / einem</b>", "<b>der / einer</b>", "<b>dem / einem</b>", "<b>den / – (+n)</b>"]] } },
         { h: "Prepositions that always take the Dativ", p: "<b>aus, bei, mit, nach, seit, von, zu</b> (+ gegenüber). Memory trick: <i>aus-bei-mit-nach-seit-von-zu</i> sounds like a little rhyme — say it ten times. Short forms: zu + dem = <b>zum</b>, zu + der = <b>zur</b>, bei + dem = <b>beim</b>, von + dem = <b>vom</b>.",
           examples: [["Ich fahre mit dem Bus.", "I go by bus."], ["Ich gehe zum Arzt.", "I’m going to the doctor."], ["Wir gehen zur Post.", "We’re going to the post office."], ["Ich wohne bei meiner Mutter.", "I live with my mother."], ["Ich lerne seit einem Jahr Deutsch.", "I’ve been learning German for a year."]] },
@@ -139,7 +139,7 @@ window.PRACTICE_DATA = (() => {
       sections: [
         { h: "Meaning", p: "<b>können</b> can / be able · <b>müssen</b> must / have to · <b>wollen</b> want · <b>dürfen</b> may / be allowed · <b>sollen</b> should (someone else wants it) · <b>möchten</b> would like (polite).",
           table: { head: ["Person", "können", "müssen", "wollen", "dürfen", "möchten"], rows: [["ich", "kann", "muss", "will", "darf", "möchte"], ["du", "kannst", "musst", "willst", "darfst", "möchtest"], ["er / sie / es", "kann", "muss", "will", "darf", "möchte"], ["wir", "können", "müssen", "wollen", "dürfen", "möchten"], ["ihr", "könnt", "müsst", "wollt", "dürft", "möchtet"], ["sie / Sie", "können", "müssen", "wollen", "dürfen", "möchten"]] } },
-        { h: "Two rules to remember", p: "1. <b>ich</b> and <b>er/sie/es</b> have the same form and no ending: ich kann, er kann. 2. The second verb is an <b>infinitive at the end</b>.",
+        { h: "Two rules to remember", p: "1. <b>ich</b> and <b>er/sie/es</b> have the same form, without the usual endings: ich kann, er kann. Only möchte ends in -e: ich möchte, er möchte. 2. The second verb is an <b>infinitive at the end</b>.",
           examples: [["Ich kann gut kochen.", "I can cook well."], ["Wir müssen jetzt gehen.", "We have to go now."], ["Kannst du mir helfen?", "Can you help me?"], ["Hier darf man nicht rauchen.", "You’re not allowed to smoke here."], ["Ich möchte einen Termin machen.", "I’d like to make an appointment."]] }
       ],
       mistakes: [["Er kannt schwimmen.", "Er kann schwimmen.", "No ending in the er-form."], ["Ich muss arbeite.", "Ich muss arbeiten.", "The second verb stays an infinitive."], ["Ich will einen Kaffee. (in a café)", "Ich möchte einen Kaffee.", "will sounds demanding; möchte is polite."]],
@@ -331,7 +331,7 @@ window.PRACTICE_DATA = (() => {
       head: ["", "wohnen", "lernen", "arbeiten", "heißen"], rows: [[P[0], "wohne", "lerne", "arbeite", "heiße"], [P[1], "wohnst", "lernst", "arbeitest", "heißt"], [P[2], "wohnt", "lernt", "arbeitet", "heißt"], [P[3], "wohnen", "lernen", "arbeiten", "heißen"], [P[4], "wohnt", "lernt", "arbeitet", "heißt"], [P[5], "wohnen", "lernen", "arbeiten", "heißen"]] },
     { id: "vokalwechsel", group: "Konjugation", title: "Verbs with a vowel change", note: "Only du and er/sie/es change the vowel.",
       head: ["", "sprechen", "essen", "lesen", "fahren", "nehmen"], rows: [[P[0], "spreche", "esse", "lese", "fahre", "nehme"], [P[1], "sprichst", "isst", "liest", "fährst", "nimmst"], [P[2], "spricht", "isst", "liest", "fährt", "nimmt"], [P[3], "sprechen", "essen", "lesen", "fahren", "nehmen"], [P[4], "sprecht", "esst", "lest", "fahrt", "nehmt"], [P[5], "sprechen", "essen", "lesen", "fahren", "nehmen"]] },
-    { id: "modalverben", group: "Konjugation", title: "Modal verbs", note: "ich and er/sie/es have the same form — with no ending.",
+    { id: "modalverben", group: "Konjugation", title: "Modal verbs", note: "ich and er/sie/es have the same form, without the usual endings. Only möchte ends in -e.",
       head: ["", "können", "müssen", "wollen", "dürfen", "möchten"], rows: [[P[0], "kann", "muss", "will", "darf", "möchte"], [P[1], "kannst", "musst", "willst", "darfst", "möchtest"], [P[2], "kann", "muss", "will", "darf", "möchte"], [P[3], "können", "müssen", "wollen", "dürfen", "möchten"], [P[4], "könnt", "müsst", "wollt", "dürft", "möchtet"], [P[5], "können", "müssen", "wollen", "dürfen", "möchten"]] },
     { id: "wissen-moegen", group: "Konjugation", title: "wissen · mögen · sollen", note: "More important A1 verbs.",
       head: ["", "wissen", "mögen", "sollen"], rows: [[P[0], "weiß", "mag", "soll"], [P[1], "weißt", "magst", "sollst"], [P[2], "weiß", "mag", "soll"], [P[3], "wissen", "mögen", "sollen"], [P[4], "wisst", "mögt", "sollt"], [P[5], "wissen", "mögen", "sollen"]] },
@@ -388,7 +388,7 @@ window.PRACTICE_DATA = (() => {
     { unit: 3, q: "Hast du keine Zeit? – ___, ich habe Zeit!", o: ["Doch", "Ja", "Nein", "Nicht"], x: "Doch contradicts a negative question." },
     { unit: 3, q: "Ich ___ gestern ins Kino gegangen.", o: ["bin", "habe", "hat", "ist"], x: "gehen (movement) → sein: ich bin gegangen." },
     { unit: 4, q: "Ich brauche ___ Termin.", o: ["einen", "ein", "eine", "einem"], x: "der Termin → Akkusativ einen." },
-    { unit: 4, q: "Für mich ___ Kaffee, bitte.", o: ["einen", "ein", "eine", "einer"], x: "der Kaffee → Akkusativ einen." },
+    { unit: 4, q: "Ich hätte gern ___ Kaffee, bitte.", o: ["einen", "ein", "eine", "einer"], x: "der Kaffee → Akkusativ einen." },
     { unit: 4, q: "Kann ich das ___?", o: ["anprobieren", "probiere an", "angeprobiert", "anprobiere"], x: "Modal + infinitive in one piece at the end." },
     { unit: 4, q: "Das Kleid gefällt ___.", o: ["mir", "mich", "ich", "mein"], x: "gefallen + Dativ: mir." },
     { unit: 4, q: "Was hast du am Wochenende ___?", o: ["gemacht", "macht", "machen", "gemachen"], x: "machen → gemacht." },

@@ -38,7 +38,7 @@ window.A2_EXAM = {
         { q: "Tariks Sohn hat Probleme in Mathematik.", o: ["a", "b", "c", "d", "e", "f", "X"], a: 5, why: "Nachhilfe = extra tutoring for school pupils." },
         { q: "Olga möchte ihr altes Sofa verkaufen.", o: ["a", "b", "c", "d", "e", "f", "X"], a: 6, why: "No ad fits. Ad c moves furniture and ad e is only for children’s things." },
         { q: "Ben kann nicht kochen und möchte es am Wochenende lernen.", o: ["a", "b", "c", "d", "e", "f", "X"], a: 3, why: "Kochkurse am Samstag, auch für Anfänger." },
-        { q: "Yuki möchte mit einer deutschen Person sprechen üben und nichts bezahlen.", o: ["a", "b", "c", "d", "e", "f", "X"], a: 0, why: "Sprachtandem: two people teach each other. Kostenlos = free." }
+        { q: "Yuki möchte mit einer deutschen Person das Sprechen üben und nichts bezahlen.", o: ["a", "b", "c", "d", "e", "f", "X"], a: 0, why: "Sprachtandem: two people teach each other. Kostenlos = free." }
       ] }
   ],
   hoeren: [
@@ -56,9 +56,9 @@ window.A2_EXAM = {
     { n: 3, plays: 1, title: "Kurze Gespräche", en: "Five short conversations. Each plays once.",
       items: [
         { q: "Was nimmt die Frau?", o: ["Die rote Tasche.", "Die schwarze Tasche.", "Den Rucksack."], a: 1, lines: [["M", "Die rote Tasche steht Ihnen sehr gut."], ["F", "Ja, aber sie ist zu klein für meinen Laptop. Haben Sie die auch in Schwarz und größer?"], ["M", "Ja, hier. Oder vielleicht einen Rucksack?"], ["F", "Nein, die Tasche ist perfekt."]], why: "The red one is too small. She takes the bigger black one." },
-        { q: "Was hat der Mann am Wochenende gemacht?", o: ["Er hat gearbeitet.", "Er war wandern.", "Er war zu Hause."], a: 2, lines: [["F", "Na, wie war das Wandern?"], ["M", "Leider nichts. Ich war erkältet und bin auf dem Sofa geblieben."], ["F", "Oh, und ich dachte schon, du musst arbeiten."]], why: "He had a cold and stayed on the sofa." },
+        { q: "Was hat der Mann am Wochenende gemacht?", o: ["Er hat gearbeitet.", "Er war wandern.", "Er war zu Hause."], a: 2, lines: [["F", "Na, wie war das Wandern?"], ["M", "Das hat leider nicht geklappt. Ich war erkältet und bin auf dem Sofa geblieben."], ["F", "Oh, und ich dachte schon, du musst arbeiten."]], why: "He had a cold and stayed on the sofa." },
         { q: "Wie viel bezahlt die Frau?", o: ["12 Euro.", "18 Euro.", "24 Euro."], a: 0, lines: [["F", "Zwei Karten für das Museum, bitte."], ["M", "Das macht vierundzwanzig Euro."], ["F", "Wir sind Studentinnen."], ["M", "Ach so, dann kostet eine Karte nur sechs Euro."]], why: "2 × 6 Euro = 12 Euro." },
-        { q: "Wo ist das Handy?", o: ["In der Küche.", "Im Auto.", "In der Jacke."], a: 1, lines: [["M", "Hast du mein Handy gesehen? In der Jacke ist es nicht."], ["F", "Vorhin war es in der Küche."], ["M", "Da habe ich schon gesucht. Ach, warte! Ich habe im Auto noch telefoniert."], ["F", "Dann liegt es sicher noch dort."]], why: "He made a call in the car, so it’s still there." },
+        { q: "Wo ist das Handy?", o: ["In der Küche.", "Im Auto.", "In der Jacke."], a: 1, lines: [["M", "Hast du mein Handy gesehen? In der Jacke ist es nicht."], ["F", "Vorhin war es in der Küche."], ["M", "Da habe ich schon gesucht. Ach, warte! Ich habe im Auto noch telefoniert."], ["F", "Dann liegt es sicher noch dort."], ["M", "Moment, ich schaue nach. Ja, da ist es!"]], why: "He made a call in the car and finds the phone there." },
         { q: "Was machen die beiden heute Abend?", o: ["Sie grillen.", "Sie gehen ins Restaurant.", "Sie kochen zu Hause."], a: 2, lines: [["F", "Grillen können wir vergessen, es regnet."], ["M", "Sollen wir essen gehen?"], ["F", "Das haben wir doch gestern gemacht. Ich habe noch Nudeln und Gemüse."], ["M", "Gut, dann koche ich."]], why: "It’s raining and they ate out yesterday, so they cook." }
       ] },
     { n: 4, plays: 2, title: "Interview", en: "An interview, played twice. Is the statement right? Ja or Nein.",
@@ -73,7 +73,7 @@ window.A2_EXAM = {
   ],
   schreiben: [
     { id: "sms", title: "Teil 1: SMS", words: "20–30 words", range: [20, 30], task: "Sie sind mit Ihrem Freund Jan verabredet, aber Sie kommen zu spät. Schreiben Sie Jan eine SMS.", points: ["Entschuldigen Sie sich, dass Sie zu spät kommen.", "Schreiben Sie, warum.", "Nennen Sie einen neuen Treffpunkt und eine neue Uhrzeit."], model: "Hallo Jan, es tut mir leid, ich komme zu spät. Mein Bus hat Verspätung. Können wir uns um halb acht direkt im Café Rosa treffen? Bis gleich! Mira" },
-    { id: "mail", title: "Teil 2: E-Mail", words: "30–40 words", range: [30, 40], task: "Ihre Chefin, Frau Seidel, lädt alle Mitarbeiter zum Sommerfest ein. Schreiben Sie Frau Seidel eine E-Mail.", points: ["Bedanken Sie sich und sagen Sie, dass Sie kommen.", "Schreiben Sie, dass Sie eine Person mitbringen.", "Fragen Sie nach dem Weg."], model: "Sehr geehrte Frau Seidel,\nvielen Dank für die Einladung zum Sommerfest. Ich komme sehr gern. Darf ich meinen Mann mitbringen? Wie komme ich am besten mit dem Bus zum Fest?\nMit freundlichen Grüßen\nMira Haddad" }
+    { id: "mail", title: "Teil 2: E-Mail", words: "30–40 words", range: [30, 40], task: "Ihre Chefin, Frau Seidel, lädt alle Mitarbeiter zum Sommerfest ein. Schreiben Sie Frau Seidel eine E-Mail.", points: ["Bedanken Sie sich und sagen Sie, dass Sie kommen.", "Schreiben Sie, dass Sie eine Person mitbringen.", "Fragen Sie nach dem Weg."], model: "Sehr geehrte Frau Seidel,\nvielen Dank für die Einladung zum Sommerfest. Ich komme sehr gern und bringe meinen Mann mit. Wie kommen wir am besten mit dem Bus zum Fest?\nMit freundlichen Grüßen\nMira Haddad" }
   ],
   sprechen: [
     { title: "Teil 1: Fragen stellen", en: "Ask your partner four questions, one for each card, and answer theirs.", cards: ["Geburtstag?", "Wohnort?", "Beruf?", "Hobby?"], model: "Wann hast du Geburtstag? Wo wohnst du? Was bist du von Beruf? Was machst du gern in deiner Freizeit?" },

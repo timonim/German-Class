@@ -110,7 +110,7 @@ const unitQuizLessons = [
   [ // Signs and opening hours
     ["A sign says: ‘Mo–Fr 9–18 Uhr, Sa 9–13 Uhr’. You want to go on Saturday at 3 pm. What is true?", "Am Samstag um 15 Uhr ist es geschlossen.", "On Saturday it is only open until 13 Uhr (1 pm), so at 15 Uhr it is closed.", ["Am Samstag um 15 Uhr ist es geöffnet.", "Am Samstag ist es den ganzen Tag geöffnet.", "Am Samstag ist Ruhetag."]],
     ["Explain a rule: you may not smoke here.", "Hier darf man nicht rauchen.", "darf is in position two, nicht comes before the main verb, and rauchen goes to the end.", null, ["Man darf hier nicht rauchen."]],
-    ["Ask whether the pharmacy is still open today: Ist die Apotheke heute noch ___?", "offen", "offen and geöffnet both mean open. In speech, offen is shorter and very common."]
+    ["Ask whether the pharmacy is still open today: Ist die Apotheke heute noch ___?", "offen", "offen and geöffnet both mean open. In speech, offen is shorter and very common.", null, ["geöffnet"]]
   ],
   [ // Forms and short messages
     ["You write to a doctor’s office for the first time. Which opening fits?", "Sehr geehrte Damen und Herren,", "For an office you don’t know, use the formal greeting. Hallo and Liebe … are for people you know.", ["Hallo Leute,", "Liebe Praxis,", "Hi,"]],

@@ -91,6 +91,8 @@
   const srs = load("sprechen-srs-v1", { cards: {}, day: "", newCount: 0, newPerDay: 15, dir: "de", deck: "words" });
   // The course's second speaker was renamed; cards are stored under their text, so move what was learned to the new text.
   for (const id of Object.keys(srs.cards)) if (/^p:.*(Motia|M–O–T–I–A)/.test(id)) { srs.cards[id.replace("Motia H.", "Noa Levi.").replace("Motia", "Noa").replace("M–O–T–I–A", "N–O–A")] ??= srs.cards[id]; delete srs.cards[id]; }
+  // Phrases that were corrected later keep what was learned as well.
+  for (const [from, to] of [["p:Haben Sie etwas später?", "p:Haben Sie später noch etwas frei?"], ["p:In meiner Nähe gibt es einen Park.", "p:In der Nähe gibt es einen Park."], ["p:Achtung am Gleis drei!", "p:Achtung an Gleis drei!"], ["w:frei haben", "w:freihaben"]]) if (srs.cards[from]) { srs.cards[to] ??= srs.cards[from]; delete srs.cards[from]; }
   const saveSrs = () => persist("sprechen-srs-v1", srs);
   const resetDay = () => { if (srs.day !== dayKey()) { srs.day = dayKey(); srs.newCount = 0; saveSrs(); } };
 
@@ -423,7 +425,7 @@
       if (distractors) return mcQ("In context", esc(prompt), answer, distractors, esc(explain));
       const question = { type: "written", section: "Fill the gap", prompt: esc(prompt), answer, explain: esc(explain) };
       const words = tileWords(answer);
-      if (words.length === 1) return question;
+      if (words.length === 1) return { ...question, also: alternateOrders };
       const acceptedOrders = new Map([answer, ...alternateOrders].map(text => [tileWords(text).join(" "), text]));
       const tiles = shuffle(words);
       // Short questions can shuffle into a correct order by chance.
@@ -669,13 +671,14 @@
       field.reportValidity();
       return;
     }
-    const verdict = judge(chosen, [q.answer]);
+    const answers = [q.answer, ...(q.also || [])];
+    const verdict = judge(chosen, answers);
     const ok = verdict !== "wrong";
     quiz.answered = true;
     if (ok) quiz.score += 1; else quiz.wrong.push({ q, chosen });
     field.disabled = true;
     field.classList.add(ok ? "is-ok" : "is-wrong");
-    const model = `<b>${esc(q.answer)}</b>`;
+    const model = `<b>${esc(ok ? answers.find(a => judge(chosen, [a]) === verdict) : q.answer)}</b>`;
     const message = ok
       ? (verdict === "ok" ? "Correct!" : `Correct form: ${model}`)
       : `The expected answer is: ${model}`;

@@ -65,7 +65,7 @@ window.LessonPlay = (() => {
         for (let i = 0; i < tiles.length && accepted.includes(tiles.join(" ")); i++) tiles.push(tiles.shift());
         return { type: "tiles", prompt, answer, explain, tiles, accepted };
       }
-      return { type: "type", prompt, answer, explain };
+      return { type: "type", prompt, answer, also: alt, explain };
     });
     const gapRounds = gaps.map(([sentence, en]) => {
       const m = /^(.*)\[(.+?)\](.*)$/.exec(sentence);
@@ -260,7 +260,8 @@ window.LessonPlay = (() => {
     const input = el().querySelector("[data-lp-input]");
     const value = input.value.trim();
     if (!value) { input.focus(); return; }
-    const target = r.type === "gap" ? r.word : r.answer;
+    const wanted = r.type === "gap" ? r.word : r.answer;
+    const target = [wanted, ...(r.also || [])].find(a => fold(a) === fold(value)) || wanted;
     const exact = value.replace(/[.!?]$/, "") === target.replace(/[.!?]$/, "");
     const close = fold(value) === fold(target);
     input.disabled = true;

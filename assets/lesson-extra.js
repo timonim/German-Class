@@ -111,7 +111,7 @@ window.LESSON_EXTRA = [
     write: ["You haven’t written to a friend for months. Share two pieces of news and ask two questions.", "Hallo Tim! Wie geht es dir? Ich wohne jetzt in Haifa, und die Stadt gefällt mir sehr gut. Im Moment arbeite ich viel. Was gibt es Neues bei dir?\nLiebe Grüße\nNoa"],
     note: ["Wie geht’s? wants an answer", "Friends often answer honestly: Ganz gut, aber ich bin müde. With colleagues a short Gut, danke, und Ihnen? is enough. Not asking back can seem cold."] },
   { // 16
-    words: "der Alltag=everyday life|der Feierabend=end of the working day|die Pause=break|der Haushalt=housework|meistens=mostly|manchmal=sometimes|selten=rarely|frei haben=to be off work",
+    words: "der Alltag=everyday life|der Feierabend=end of the working day|die Pause=break|der Haushalt=housework|meistens=mostly|manchmal=sometimes|selten=rarely|freihaben=to be off work",
     ask: "Arbeiten die beiden zur gleichen Zeit?",
     q: [["Was macht Noa nach dem Aufstehen?", "Kaffee trinken und zur Arbeit fahren", "Duschen und frühstücken", "Sport machen"], ["Wo arbeitet Noa?", "Im Büro und manchmal zu Hause", "Immer im Büro", "Immer zu Hause"], ["Wann arbeitet Tim meistens?", "Am Abend", "Am Morgen", "Am Wochenende"]],
     traps: [["Ich arbeite manchmal zu Hause.", "Ich manchmal arbeite zu Hause.", "Frequency words come after the verb, or first with the verb right behind them."], ["Ich gehe nach Hause.", "Ich gehe zu Hause.", "Nach Hause is the direction. Zu Hause is where you already are."]],
@@ -134,7 +134,7 @@ window.LESSON_EXTRA = [
   { // 19
     words: "die Speisekarte=menu|die Rechnung=bill|das Trinkgeld=tip|der Kellner=waiter|die Suppe=soup|der Kuchen=cake|bestellen=to order|ohne=without",
     ask: "Was ist das Problem?",
-    q: [["Was bestellt der Gast?", "Tee mit Milch und Suppe", "Kaffee mit Milch und Suppe", "Tee ohne Milch und Kuchen"], ["Was bringt der Kellner zuerst?", "Einen Kaffee", "Einen Tee", "Die Rechnung"], ["Wie reagiert der Kellner?", "Freundlich, er bringt das Richtige.", "Er ist sauer.", "Er sagt, der Gast hat Kaffee bestellt."]],
+    q: [["Was bestellt der Gast?", "Tee mit Milch und Suppe", "Kaffee mit Milch und Suppe", "Tee ohne Milch und Kuchen"], ["Was bringt der Kellner zuerst?", "Einen Kaffee", "Einen Tee", "Die Rechnung"], ["Wie reagiert der Kellner?", "Er ist freundlich und sagt: „Einen Moment, bitte.“", "Er ist sauer.", "Er sagt, der Gast hat Kaffee bestellt."]],
     traps: [["Ich hätte gern einen Tee.", "Ich hätte gern ein Tee.", "Tee is masculine and the object: einen Tee."], ["ohne Zucker, für mich", "ohne Zucker, für mir", "Für and ohne take the accusative: mich, dich, einen Kaffee."]],
     write: ["Write a review of a café in four sentences: what you ordered, what was good, what wasn’t.", "Ich habe einen Kaffee und einen Kuchen bestellt. Der Kuchen war sehr gut. Der Kaffee war leider kalt. Aber der Kellner war nett!"],
     note: ["Say the total", "Waiters often come to the table to take payment and ask Zusammen oder getrennt? To tip, you say the amount you want to pay: the bill is 13.50, you say Fünfzehn, bitte or Stimmt so if they should keep the change. Five to ten percent is usual."] },

@@ -160,7 +160,7 @@ window.A1_EXAM = (() => {
         ],
         teil2: [
           { q: "Die U-Bahn fährt heute nur bis zum Hauptbahnhof.", a: true,
-            lines: [["D", "Liebe Fahrgäste, wegen Bauarbeiten fährt die U-Bahn Linie zwei heute nur bis zum Hauptbahnhof. Bitte steigen Sie dort in den Bus um."]] },
+            lines: [["D", "Liebe Fahrgäste, wegen Bauarbeiten fährt die U-Bahn-Linie zwei heute nur bis zum Hauptbahnhof. Bitte steigen Sie dort in den Bus um."]] },
           { q: "Herr Brandt soll in den ersten Stock kommen.", a: false,
             lines: [["D", "Eine Durchsage für Herrn Michael Brandt. Ihre Frau wartet auf Sie an der Information im Erdgeschoss. Herr Brandt, bitte zur Information im Erdgeschoss."]] },
           { q: "Die Schuhe sind die ganze Woche billiger.", a: false,
@@ -279,7 +279,7 @@ window.A1_EXAM = (() => {
             lines: [["F", "Guten Tag, ich rufe wegen des Tisches an. Kostet er wirklich fünfundsechzig Euro?"], ["M", "Nein, das war der alte Preis. Jetzt möchte ich nur noch vierundfünfzig Euro."], ["F", "Hm, ich kann Ihnen fünfundvierzig Euro geben und ihn heute abholen."], ["M", "Okay, abgemacht: fünfundvierzig Euro!"]] },
           { q: "Wo liegt das Wörterbuch?", o: ["Auf dem Schreibtisch.", "Im Regal.", "In der Tasche."], a: 2,
             lines: [["M", "Sara, wo ist mein Wörterbuch? Es liegt nicht auf dem Schreibtisch."], ["F", "Schau mal im Regal neben dem Fenster."], ["M", "Da ist es auch nicht … Ach, warte! Ich hatte es gestern im Kurs dabei. Ja, hier ist es – in meiner Tasche!"]] },
-          { q: "Wann treffen sich Ben und Clara?", o: ["Am Freitag.", "Am Samstag.", "Am Sonntag."], a: 1,
+          { q: "Wann treffen sich die beiden?", o: ["Am Freitag.", "Am Samstag.", "Am Sonntag."], a: 1,
             lines: [["M", "Clara, wollen wir am Freitagabend ins Konzert gehen?"], ["F", "Am Freitag muss ich leider lange arbeiten. Geht es bei dir auch am Wochenende?"], ["M", "Am Sonntag besuche ich meine Eltern, aber am Samstag habe ich den ganzen Tag Zeit."], ["F", "Super, dann machen wir das am Samstag!"]] }
         ],
         teil2: [
@@ -302,7 +302,7 @@ window.A1_EXAM = (() => {
           { q: "Wo findet der Yogakurs heute statt?", o: ["Im Sportzentrum.", "Im Park.", "In der Schule."], a: 0,
             lines: [["F", "Liebe Kursteilnehmer, hier ist Jana vom Yogakurs. Eigentlich wollten wir heute im Park üben, aber es ist leider zu kalt. Wir treffen uns deshalb im Sportzentrum, Raum zwei. Nicht in der Schule, da ist heute zu. Bis um sechs!"]] },
           { q: "Welche Nummer soll Frau Hartmann anrufen?", o: ["28 49 16", "28 94 16", "82 49 16"], a: 0,
-            lines: [["M", "Guten Tag, Frau Hartmann, hier ist die Autowerkstatt Müller. Ihr Auto ist fertig! Bitte rufen Sie uns kurz an, wann Sie es abholen möchten. Unsere Nummer ist: achtundzwanzig, neunundvierzig, sechzehn. Ich wiederhole: achtundzwanzig, neunundvierzig, sechzehn. Danke!"]] }
+            lines: [["M", "Guten Tag, Frau Hartmann, hier ist die Autowerkstatt Müller. Ihr Auto ist fertig! Bitte rufen Sie uns kurz an und sagen Sie uns, wann Sie es abholen möchten. Unsere Nummer ist: achtundzwanzig, neunundvierzig, sechzehn. Ich wiederhole: achtundzwanzig, neunundvierzig, sechzehn. Danke!"]] }
         ]
       },
       lesen: {
@@ -510,7 +510,7 @@ window.A1_EXAM = (() => {
     ["Umleitung", "detour / diversion", "Wegen Bauarbeiten gibt es eine Umleitung."],
     ["Voranmeldung", "advance registration", "Teilnahme nur mit Voranmeldung."],
     ["Notdienst", "emergency service", "Notdienst: Apotheke am Bahnhof."],
-    ["ab … bis …", "from … until …", "Geöffnet ab 8 Uhr bis 19 Uhr."],
+    ["von … bis …", "from … until …", "Geöffnet von 8 Uhr bis 19 Uhr."],
     ["außer", "except", "Täglich geöffnet außer sonntags."],
     ["Ausgang / Eingang", "exit / entrance", "Bitte gehen Sie zu Ausgang C 4."],
     ["Aufzug / Treppe", "elevator / stairs", "Bitte benutzen Sie die Treppe."],
