@@ -1,4 +1,4 @@
-/* Wortbahn — the two standalone pages: welcome.html and design.html. Everything shared is in theme.css. */
+/* Wortbahn — the standalone pages: welcome.html, design.html, impressum.html and privacy.html. Everything shared is in theme.css. */
 .page main p { max-width: 58ch; }
 .page { padding-bottom: 0 !important; overflow-x: clip; }
 .wrap { width: min(1080px, 100% - 48px); margin-inline: auto; }
@@ -7,6 +7,12 @@
 .page section > .wrap > .lead, .copy p { max-width: 54ch; margin: 0; color: var(--muted); font-size: var(--text-body); line-height: 1.5; }
 .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 40px; padding: 34px 0 44px; color: var(--muted); font-size: var(--text-small); } .foot p { max-width: 62ch; margin: 0; } .foot nav { display: flex; flex-wrap: wrap; gap: 6px 22px; }
 .foot a { color: var(--ink); text-underline-offset: 3px; }
+
+/* ---------------------------------------------------------------- impressum.html and privacy.html */
+.legal { padding-block: 56px 72px; } .legal :is(p, ul, address) { max-width: var(--measure); margin: 0 0 14px; } .legal address { font-style: normal; }
+.legal h2 { margin: 40px 0 10px; font-size: var(--text-title); line-height: 1.12; } .legal h3 { margin: 28px 0 8px; } .legal h2.big { margin-top: 0; font-size: var(--text-headline); }
+.legal ul { padding-left: 1.2em; } .legal li { margin-bottom: 6px; } .legal hr { margin: 56px 0; border: 0; border-top: 1px solid var(--line); } .legal [id] { scroll-margin-top: 84px; }
+.todo { padding: 1px 6px; border-radius: var(--r-s); color: var(--note-ink); background: var(--note-bg); }
 
 /* ---------------------------------------------------------------- welcome: the platform */
 .platform { --s: .8; position: relative; height: clamp(600px, calc(100svh - 200px), 800px); overflow: hidden; background: #2b2a26; }

@@ -88,6 +88,9 @@ p a:not(.button), .link { color: var(--accent); text-decoration: underline; text
 .topnav nav a.active { color: var(--ink); }
 .topnav nav a.active::after { content: ""; position: absolute; right: 12px; bottom: -1px; left: 12px; height: 4px; background: var(--yellow); }
 main { padding: 0; }
+/* The footer starts below the first screen and waits for a view, so it never moves while a page loads. */
+main:has(+ .site-foot) { min-height: calc(100svh - 60px); } main:not(:has(> .view.is-active)) + .site-foot { display: none; }
+.site-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; max-width: 1080px; margin: 0 auto; padding: 22px 24px 28px; border-top: 1px solid var(--line); color: var(--muted); font-size: var(--text-label); } .site-foot p { margin: 0; } .site-foot nav { display: flex; gap: 20px; } .site-foot a { text-underline-offset: 3px; }
 main:focus { outline: none; }
 .view { display: none; max-width: 1080px; margin: 0 auto; padding: 44px 24px 88px; animation: none; }
 .view.is-active { display: block !important; }
@@ -403,6 +406,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 @media (max-width: 1050px) {
   .topnav { gap: 12px; height: 56px; padding: 0 16px; } .topnav nav { display: none; } .topnav .icon-btn { margin-left: auto; }
   body { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); }
+  .site-foot { padding-inline: 16px; }
   .tabbar { position: fixed; z-index: 40; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: repeat(5, 1fr); height: auto; padding: 0 6px env(safe-area-inset-bottom); overflow: visible; border-top: 1px solid var(--line); background: var(--card); box-shadow: none; }
   .tabbar a, .tabbar button { position: relative; display: grid; justify-items: center; align-content: center; gap: 3px; height: var(--tabbar-h); padding: 0; border: 0; border-radius: 0; color: var(--muted); background: none; font: 500 var(--text-label) "Fira Sans", "Fira Arial", "Fira Roboto", system-ui, sans-serif; text-decoration: none; }
   .tabbar .active { color: var(--ink); background: none; } .tabbar .active::before { content: ""; position: absolute; top: -1px; left: 20%; right: 20%; height: 4px; background: var(--yellow); }

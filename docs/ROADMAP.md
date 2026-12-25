@@ -42,9 +42,9 @@ Names ruled out for German, because German courses already use them: Linie 1, Bi
 - [ ] Have a native speaker read the lessons, stories and exams.
 - [ ] Test on a real iPhone and Android phone, including the microphone.
 - [ ] Move to the new domain. **Progress belongs to the web address**, so learners must save a backup on the old address and restore it on the new one. Tell them before the switch.
-- [ ] Add an imprint and a privacy page. A German site that is advertised usually needs both; check what applies.
-- [ ] Say on the site that it has no connection to BVG, Deutsche Bahn or the Goethe-Institut. Keep their logos and the BVG seat pattern out.
-- [ ] Add a link preview image.
+- [ ] Finish `impressum.html` and `privacy.html`. Both are drafted in the working folder but not in git yet (listed in `.git/info/exclude`); the yellow marks show what is missing (name, address, contact, date). When they are ready, link them from the footers and Settings and add them to the file list in `sw.js`. Have a lawyer read them before publishing. Update the privacy page whenever the site starts storing or sending something new, or moves to another host.
+- [x] Say on the site that it has no connection to BVG, Deutsche Bahn or the Goethe-Institut (in every footer). Keep their logos and the BVG seat pattern out.
+- [x] Add a link preview image: `assets/share.jpg`, made by `tools/share-image.cjs`. Its full address is in `index.html` and `welcome.html`; change it there when the domain changes.
 - [ ] Decide whether to rename the GitHub repository. That changes the GitHub Pages address, with the same effect on progress as a new domain.
 
 ### 2. After launch
