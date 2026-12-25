@@ -1030,7 +1030,7 @@ window.A1Exam = (() => {
       body = `<p class="subtle">Tap a letter to hear its German name. The tricky ones are highlighted. In Sprechen Teil 1 the examiner asks you to spell your name or your town, so learn these.</p>
         <div class="ex-alphabet">${Object.entries(X.letterNames).map(([ch, name]) => `<button type="button" class="ex-abc ${"eijvwyzqäöüß".includes(ch) ? "tricky" : ""}" data-say="${esc(name)}"><b>${ch.toUpperCase()}</b><span lang="de">${esc(name)}</span></button>`).join("")}</div>
         <div class="ex-speak"><h3>Spell it yourself</h3><p>Spell these out loud, then tap to hear the model.</p><div class="word-bank">${shuffle(X.spellWords).slice(0, 6).map(w => `<button type="button" class="bank-word" data-say="${esc(spellOut(w))}" lang="de">${esc(w)} </button>`).join("")}</div>
-        <p class="subtle">Useful: <i lang="de">„Müller mit ü“, „Weiß mit Eszett“, „doppel-l“</i>. Spell your own name and street until it’s automatic.</p></div>`;
+        <p class="subtle">Useful: <i lang="de">„Müller mit ü“, „Weiß mit Eszett“, „Doppel-L“</i>. Spell your own name and street until it’s automatic.</p></div>`;
     } else if (tab === "schilder") {
       body = `
         <div class="ex-sign-drill">

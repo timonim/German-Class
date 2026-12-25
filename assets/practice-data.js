@@ -41,7 +41,7 @@ window.PRACTICE_DATA = (() => {
         { h: "Special verbs", p: "<b>nehmen</b> also changes consonants: du ni<b>mm</b>st. <b>essen</b>: du isst, er isst. <b>wissen</b> (to know a fact) is irregular in the whole singular: ich weiß, du weißt, er weiß.",
           examples: [["Sprichst du Englisch?", "Do you speak English?"], ["Er isst gern Pizza.", "He likes eating pizza."], ["Was nimmst du?", "What are you having?"], ["Sie fährt mit dem Bus.", "She takes the bus."], ["Ich weiß es nicht.", "I don’t know."]] }
       ],
-      mistakes: [["Ich spreche → ich sprichst", "ich spreche", "The ich-form never changes the vowel."], ["Wir fähren.", "Wir fahren.", "Plural forms keep the original vowel."], ["Du nehmst.", "Du nimmst.", "nehmen changes to nimm-."]],
+      mistakes: [["Ich spriche.", "Ich spreche.", "With these verbs only du and er/sie/es change the vowel."], ["Wir fähren.", "Wir fahren.", "Plural forms keep the original vowel."], ["Du nehmst.", "Du nimmst.", "nehmen changes to nimm-."]],
       tip: "When you learn a new verb, learn three forms: <i>fahren – du fährst – er fährt</i>.",
       practice: { gaps: "vokalwechsel", table: "vokalwechsel" }
     },
@@ -205,7 +205,7 @@ window.PRACTICE_DATA = (() => {
           examples: [["einundzwanzig", "21"], ["siebenundvierzig", "47"], ["dreihundertzwölf", "312"], ["Das kostet neun Euro neunzig.", "That costs €9.90."]] },
         { h: "Telling the time", table: { head: ["Uhr", "offiziell", "informell"], rows: [["8:00", "acht Uhr", "acht"], ["8:15", "acht Uhr fünfzehn", "Viertel nach acht"], ["8:30", "acht Uhr dreißig", "<b>halb neun</b>"], ["8:45", "acht Uhr fünfundvierzig", "Viertel vor neun"], ["8:50", "acht Uhr fünfzig", "zehn vor neun"], ["20:00", "zwanzig Uhr", "acht (abends)"]] },
           p: "Careful: <b>halb neun</b> means <i>half <u>to</u> nine</i> = 8:30! Ask: <i>Wie spät ist es?</i> / <i>Wann …? – Um …</i>" },
-        { h: "Dates", p: "Ordinal numbers: 1–19 add <b>-te</b>, 20+ add <b>-ste</b>. Irregular: der <b>erste</b>, <b>dritte</b>, <b>siebte</b>. With <i>am</i> the ending is <b>-en</b>: <i>am ersten Mai, am zwanzigsten Juni</i>.",
+        { h: "Dates", p: "Ordinal numbers: 1–19 add <b>-te</b>, 20+ add <b>-ste</b>. Irregular: der <b>erste</b>, <b>dritte</b>, <b>siebte</b>, <b>achte</b>. With <i>am</i> the ending is <b>-en</b>: <i>am ersten Mai, am zwanzigsten Juni</i>.",
           examples: [["Heute ist der dritte Oktober.", "Today is the 3rd of October."], ["Mein Geburtstag ist am siebten Juli.", "My birthday is on the 7th of July."], ["Ich bin am 12.03.1994 geboren.", "I was born on 12 March 1994."]] }
       ],
       mistakes: [["zwanzigeins", "einundzwanzig", "Ones before tens."], ["halb neun = 9:30", "halb neun = 8:30", "halb points to the next hour."], ["am drei Mai", "am dritten Mai", "Dates use ordinals."]],
@@ -233,12 +233,12 @@ window.PRACTICE_DATA = (() => {
     ]},
     { id: "praesens", title: "Präsens (regelmäßig)", icon: "🔁", items: [
       ["Ich [wohne] in Haifa.", "wohnen"], ["Wo [wohnst] du?", "wohnen"], ["Er [lernt] Deutsch.", "lernen"], ["Wir [kommen] aus Israel.", "kommen"],
-      ["Ihr [spielt] gern Fußball.", "spielen"], ["Was [machst] du am Wochenende?", "machen"], ["Sie [arbeitet] in Tel Aviv.", "arbeiten"], ["Du [arbeitest] sehr viel.", "arbeiten"],
+      ["Ihr [spielt] gern Fußball.", "spielen"], ["Was [machst] du am Wochenende?", "machen"], ["Sie [arbeitet] in Tel Aviv.", "arbeiten · sie = she"], ["Du [arbeitest] sehr viel.", "arbeiten"],
       ["Wie [heißt] du?", "heißen"], ["Wann [beginnt] der Kurs?", "beginnen"], ["Wir [kaufen] Brot und Käse.", "kaufen"], ["[Trinkst] du gern Kaffee?", "trinken"]
     ]},
     { id: "vokalwechsel", title: "Verbs with a vowel change", icon: "🔀", items: [
-      ["[Sprichst] du Englisch?", "sprechen"], ["Er [isst] gern Pizza.", "essen"], ["Sie [liest] ein Buch.", "lesen"], ["Du [fährst] mit dem Bus.", "fahren"],
-      ["Was [nimmst] du?", "nehmen"], ["Mein Bruder [schläft] lange.", "schlafen"], ["[Siehst] du das Haus?", "sehen"], ["Sie [gibt] mir das Buch.", "geben"],
+      ["[Sprichst] du Englisch?", "sprechen"], ["Er [isst] gern Pizza.", "essen"], ["Sie [liest] ein Buch.", "lesen · sie = she"], ["Du [fährst] mit dem Bus.", "fahren"],
+      ["Was [nimmst] du?", "nehmen"], ["Mein Bruder [schläft] lange.", "schlafen"], ["[Siehst] du das Haus?", "sehen"], ["Sie [gibt] mir das Buch.", "geben · sie = she"],
       ["Er [läuft] jeden Morgen.", "laufen"], ["Ich [weiß] das nicht.", "wissen"], ["Anna [hilft] ihrer Mutter.", "helfen"], ["Wir [sprechen] Deutsch.", "sprechen"]
     ]},
     { id: "nominativ", title: "Artikel im Nominativ", icon: "🏷️", items: [
@@ -261,7 +261,7 @@ window.PRACTICE_DATA = (() => {
     { id: "possessiv", title: "Possessivartikel", icon: "👪", items: [
       ["Das ist [mein] Bruder.", "ich"], ["Ist das [dein] Handy?", "du"], ["Maya und [ihr] Mann wohnen in Berlin.", "sie (Maya)"], ["Tim und [seine] Frau kommen heute.", "er (Tim)"],
       ["Wir besuchen [unsere] Eltern.", "wir"], ["Wie ist [Ihr] Name?", "Sie"], ["Wo ist [eure] Wohnung?", "ihr"], ["Das ist [unser] Haus.", "wir"],
-      ["Ich suche [meinen] Schlüssel.", "ich · Akkusativ"], ["Tim, wie heißt [deine] Schwester?", "du"], ["Er wohnt bei [seinen] Eltern.", "er · Dativ Plural"]
+      ["Ich suche [meinen] Schlüssel.", "ich · Akkusativ Singular"], ["Tim, wie heißt [deine] Schwester?", "du"], ["Er wohnt bei [seinen] Eltern.", "er · Dativ Plural"]
     ]},
     { id: "negation", title: "nicht oder kein?", icon: "🚫", items: [
       ["Ich habe [kein] Auto.", "nicht / kein"], ["Ich arbeite heute [nicht].", "nicht / kein"], ["Das ist [nicht] richtig.", "nicht / kein"], ["Er hat [keine] Geschwister.", "nicht / kein"],
@@ -270,18 +270,18 @@ window.PRACTICE_DATA = (() => {
     ]},
     { id: "modalverben", title: "Modal verbs", icon: "💪", items: [
       ["Ich [kann] gut schwimmen.", "können"], ["[Kannst] du mir helfen?", "können"], ["Wir [müssen] jetzt gehen.", "müssen"], ["Er [muss] heute arbeiten.", "müssen"],
-      ["Ich [möchte] einen Tee.", "möchten"], ["[Möchtest] du etwas trinken?", "möchten"], ["Hier [darf] man nicht rauchen.", "dürfen"], ["Sie [will] Ärztin werden.", "wollen"],
+      ["Ich [möchte] einen Tee.", "möchten"], ["[Möchtest] du etwas trinken?", "möchten"], ["Hier [darf] man nicht rauchen.", "dürfen"], ["Sie [will] Ärztin werden.", "wollen · sie = she"],
       ["[Wollt] ihr ins Kino gehen?", "wollen"], ["Du [sollst] mehr Wasser trinken.", "sollen"], ["Ich kann heute nicht [kommen].", "kommen"], ["Wir müssen morgen früh [aufstehen].", "aufstehen"]
     ]},
     { id: "trennbar", title: "Trennbare Verben", icon: "✂️", items: [
       ["Ich [stehe] um sieben Uhr [auf].", "aufstehen"], ["Wann [kommt] der Zug [an]?", "ankommen"], ["Wir [kaufen] im Supermarkt [ein].", "einkaufen"], ["[Rufst] du mich morgen [an]?", "anrufen"],
       ["Er [sieht] am Abend [fern].", "fernsehen"], ["Der Bus [fährt] um acht Uhr [ab].", "abfahren"], ["Ich [lade] dich zum Geburtstag [ein].", "einladen"], ["[Kommst] du [mit]?", "mitkommen"],
-      ["Sie [macht] das Fenster [auf].", "aufmachen"], ["Ich möchte dich [einladen].", "einladen · mit Modalverb"]
+      ["Sie [macht] das Fenster [auf].", "aufmachen · sie = she"], ["Ich möchte dich [einladen].", "einladen · mit Modalverb"]
     ]},
     { id: "perfekt", title: "Perfekt", icon: "🕰️", items: [
       ["Ich [habe] gestern Fußball [gespielt].", "spielen"], ["Wir [sind] nach Berlin [gefahren].", "fahren"], ["Was [hast] du am Wochenende [gemacht]?", "machen"], ["Er [hat] eine Pizza [gegessen].", "essen"],
-      ["[Bist] du gestern ins Kino [gegangen]?", "gehen"], ["Sie [hat] bis zehn Uhr [geschlafen].", "schlafen"], ["Ich [bin] um sieben Uhr [aufgestanden].", "aufstehen"], ["Wir [haben] im Supermarkt [eingekauft].", "einkaufen"],
-      ["Hast du die Rechnung [bezahlt]?", "bezahlen"], ["Ich habe das nicht [verstanden].", "verstehen"], ["Sie [ist] zu Hause [geblieben].", "bleiben"], ["Er hat mit seiner Mutter [telefoniert].", "telefonieren"],
+      ["[Bist] du gestern ins Kino [gegangen]?", "gehen"], ["Sie [hat] bis zehn Uhr [geschlafen].", "schlafen · sie = she"], ["Ich [bin] um sieben Uhr [aufgestanden].", "aufstehen"], ["Wir [haben] im Supermarkt [eingekauft].", "einkaufen"],
+      ["Hast du die Rechnung [bezahlt]?", "bezahlen"], ["Ich habe das nicht [verstanden].", "verstehen"], ["Sie [ist] zu Hause [geblieben].", "bleiben · sie = she"], ["Er hat mit seiner Mutter [telefoniert].", "telefonieren"],
       ["Gestern [war] ich am Meer.", "sein · Präteritum"], ["Ich [hatte] keine Zeit.", "haben · Präteritum"]
     ]},
     { id: "praepositionen", title: "Präpositionen: Zeit & Ort", icon: "🧭", items: [
@@ -293,7 +293,7 @@ window.PRACTICE_DATA = (() => {
     { id: "w-fragen", title: "W-Fragen", icon: "❓", items: [
       ["[Wie] heißt du?", "— Ich heiße Noa."], ["[Woher] kommst du?", "— Aus Israel."], ["[Wo] wohnst du?", "— In Haifa."], ["[Wie] alt bist du?", "— Dreißig."],
       ["[Wann] beginnt der Film?", "— Um acht Uhr."], ["[Was] machst du gern?", "— Ich lese gern."], ["[Wer] ist das?", "— Das ist meine Schwester."], ["[Wohin] fährst du?", "— Nach München."],
-      ["[Wie] viel kostet das?", "— Drei Euro."], ["[Warum] lernst du Deutsch?", "— Weil ich in Berlin arbeiten möchte."], ["[Welche] Sprachen sprichst du?", "— Hebräisch und Englisch."]
+      ["[Wie] viel kostet das?", "— Drei Euro."], ["[Warum|Wieso|Weshalb] lernst du Deutsch?", "— Weil ich in Berlin arbeiten möchte."], ["[Welche] Sprachen sprichst du?", "— Hebräisch und Englisch."]
     ]},
     { id: "imperativ", title: "Imperative (commands)", icon: "📣", items: [
       ["[Komm] bitte her!", "kommen · du"], ["[Nimm] den Bus!", "nehmen · du"], ["[Lies] den Text!", "lesen · du"], ["[Kommen] Sie bitte herein!", "kommen · Sie"],
@@ -382,7 +382,7 @@ window.PRACTICE_DATA = (() => {
     { unit: 2, q: "Ich fahre ___ Bus.", o: ["mit dem", "mit der", "mit den", "mit das"], x: "mit + Dativ, der Bus → dem." },
     { unit: 2, q: "Eine Fahrkarte ___ Berlin, bitte.", o: ["nach", "zu", "in", "bei"], x: "Cities → nach." },
     { unit: 3, q: "Mein Geburtstag ist ___ Mai.", o: ["im", "am", "um", "in"], x: "Months → im." },
-    { unit: 3, q: "Wann hast du Geburtstag? – Am ___ Juli.", o: ["siebten", "sieben", "siebte", "siebenten"], x: "am + ordinal + -en: am siebten Juli." },
+    { unit: 3, q: "Wann hast du Geburtstag? – Am ___ Juli.", o: ["siebten", "sieben", "siebte", "siebter"], x: "am + ordinal + -en: am siebten Juli." },
     { unit: 3, q: "___ du am Samstag Zeit?", o: ["Hast", "Bist", "Habt", "Hat"], x: "Zeit haben: du hast." },
     { unit: 3, q: "Ich ___ leider nicht kommen.", o: ["kann", "kannst", "könne", "können"], x: "können: ich kann (no ending)." },
     { unit: 3, q: "Hast du keine Zeit? – ___, ich habe Zeit!", o: ["Doch", "Ja", "Nein", "Nicht"], x: "Doch contradicts a negative question." },
@@ -473,7 +473,7 @@ window.PRACTICE_DATA = (() => {
       points: ["Entschuldigen Sie sich.", "Nennen Sie einen Grund.", "Bitten Sie um einen neuen Termin."],
       translation: "You have a doctor’s appointment on Friday but can’t go. Write an email of about 30 words: apologise, give a reason, and ask for a new appointment.",
       checks: ["I used a greeting and a sign-off.", "I apologised for missing the appointment.", "I gave a reason.", "I asked for a new appointment."],
-      model: "Sehr geehrte Damen und Herren,\nleider kann ich am Freitag nicht zum Termin kommen, denn ich muss arbeiten. Können Sie mir bitte einen neuen Termin geben? Am Montag oder Dienstag habe ich Zeit.\nMit freundlichen Grüßen\nNoa Levi"
+      model: "Sehr geehrte Damen und Herren,\nes tut mir leid, aber ich kann am Freitag nicht zum Termin kommen. Ich muss arbeiten. Können Sie mir bitte einen neuen Termin geben? Am Montag oder Dienstag habe ich Zeit.\nMit freundlichen Grüßen\nNoa Levi"
     }
   };
 

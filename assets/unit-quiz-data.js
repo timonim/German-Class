@@ -68,7 +68,7 @@ const unitQuizLessons = [
     ["A party moves from August 12 to August 20. Which wording gives the new date?", "am zwanzigsten August", "20 takes -sten, so use am zwanzigsten.", ["am zwölften August", "am zwanzigten August", "am zweiundzwanzigsten August"]]
   ],
   [
-    ["Say ‘Then I go home.’", "Dann fahre ich nach Hause.", "If dann comes first, fahre comes before ich. Either way, fahre stays in position two.", null, ["Ich fahre dann nach Hause."]],
+    ["Say ‘Then I go home’ (by bus, train or car).", "Dann fahre ich nach Hause.", "If dann comes first, fahre comes before ich. Either way, fahre stays in position two.", null, ["Ich fahre dann nach Hause."]],
     ["Say ‘I like cooking, but I don’t like baking.’", "Ich koche gern, aber ich backe nicht gern.", "Aber connects the clauses and the second clause keeps subject + verb order."],
     ["Which sentence keeps both verbs in position two within their clause?", "Ich wohne in Haifa, aber heute arbeite ich in Tel Aviv.", "Heute fills the first slot after aber, so arbeite goes before ich.", ["Ich wohne in Haifa, aber heute ich arbeite in Tel Aviv.", "Ich in Haifa wohne, aber heute arbeite ich in Tel Aviv.", "Ich wohne in Haifa, aber heute in Tel Aviv ich arbeite."]]
   ],
@@ -148,8 +148,8 @@ const unitQuizLessons = [
     ["The heater is broken and you want to change rooms. Which request matches?", "Die Heizung funktioniert nicht. Könnte ich ein anderes Zimmer bekommen?", "This describes the heating problem and asks for a different room.", ["Die Heizung funktioniert nicht. Könnte ich ein anderes Heizgerät bekommen?", "Das Zimmer ist zu laut. Könnte ich ein anderes Zimmer bekommen?", "Die Heizung funktioniert nicht. Könnten Sie sie reparieren?"]]
   ],
   [
-    ["Give the reason ‘because I work in Berlin.’", "weil ich in Berlin arbeite", "Weil sends the finite verb to the end."],
-    ["Explain why you get up early: ‘because I work in Berlin.’", "denn ich arbeite in Berlin", "Denn leaves the following main clause in normal subject–verb order."],
+    ["Give the reason ‘because I work in Berlin.’ Use weil.", "weil ich in Berlin arbeite", "Weil sends the finite verb to the end."],
+    ["Explain why you get up early: ‘because I work in Berlin.’ Use denn.", "denn ich arbeite in Berlin", "Denn leaves the following main clause in normal subject–verb order."],
     ["Which sentence starts with the reason and keeps the verb in the right place in both clauses?", "Da ich früh anfange, stehe ich um sechs auf.", "Anfange goes last within the da clause. Stehe follows the whole opening clause.", ["Da ich fange früh an, stehe ich um sechs auf.", "Da ich früh anfange, ich stehe um sechs auf.", "Da ich anfange früh, stehe ich um sechs auf."]]
   ],
   [

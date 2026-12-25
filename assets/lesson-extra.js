@@ -49,7 +49,7 @@ window.LESSON_EXTRA = [
     note: ["Five minutes early is on time", "For appointments, trains and work, pünktlich means there at the agreed minute, better a little before. For dinner at a friend’s home, five to ten minutes late is fine. If it’s going to be more, people send a short message."] },
   { // 7
     words: "das Brot=bread|der Käse=cheese|das Ei=egg|die Milch=milk|das Wasser=water|der Kaffee=coffee|der Tee=tea|trinken=to drink",
-    ask: "The scene changes halfway through. Where are they then?",
+    ask: "Halfway through, Tim plays a different part. Who is he then?",
     q: [["What does Tim like to drink?", "Tea", "Coffee", "Milk"], ["What does Noa order?", "A coffee and a cheese roll", "A tea and a cheese roll", "Only a coffee"], ["What does Sonst noch etwas? mean here?", "Would you like anything more?", "Is something wrong?", "Do you want to pay?"]],
     traps: [["Ich trinke gern Tee.", "Ich gern trinke Tee.", "The verb is always second, so gern comes after it."], ["Ich mag Kaffee.", "Ich mage Kaffee.", "Mögen is irregular: ich mag, du magst, er mag. No -e."]],
     write: ["A friend is cooking for you. Write what you like to eat, what you don’t like, and what you like to drink.", "Ich esse gern Käse und Brot. Fisch esse ich nicht so gern. Ich trinke lieber Wasser. Danke!"],
@@ -94,7 +94,7 @@ window.LESSON_EXTRA = [
     ask: "When is the birthday, and when is the party?",
     q: [["When is Noa’s birthday?", "12 August", "2 August", "20 August"], ["Where is the party?", "At Noa’s home", "At Tim’s home", "In a café"], ["When should Tim come?", "Saturday at seven", "Saturday at six", "Sunday at seven"]],
     traps: [["am zwölften August", "am zwölf August", "A date is ‘the twelfth’: up to 19 add -ten, from 20 on -sten."], ["Ich habe am Montag Geburtstag.", "Mein Geburtstag ist in Montag.", "Days and dates go with am. Months go with im: im August."]],
-    write: ["Invite a friend to your birthday: date, time and place.", "Liebe Lena, ich habe am zwölften August Geburtstag. Ich feiere am Samstag um sieben bei mir zu Hause. Hast du Zeit? Viele Grüße, Noa"],
+    write: ["Invite a friend to your birthday: date, time and place.", "Liebe Lena, ich habe am zwölften August Geburtstag. Ich feiere am Samstag um sieben bei mir zu Hause. Hast du Zeit?\nViele Grüße\nNoa"],
     note: ["Never congratulate early", "Wishing someone a happy birthday before the day is thought to bring bad luck. Wait until midnight: then it’s Herzlichen Glückwunsch or Alles Gute zum Geburtstag. In the office, the person with the birthday usually brings the cake."] },
   { // 14
     words: "die Freizeit=free time|das Hobby=hobby|der Beruf=profession|kochen=to cook|spazieren gehen=to go for a walk|lesen=to read|zusammen=together|normalerweise=normally",
@@ -108,7 +108,7 @@ window.LESSON_EXTRA = [
     ask: "Was ist neu bei Noa?",
     q: [["Wo wohnt Noa jetzt?", "In Haifa", "In Berlin", "In Tel Aviv"], ["Wie findet Noa die Stadt?", "Interessant", "Langweilig", "Zu laut"], ["Was macht Tim im Moment?", "Er arbeitet viel.", "Er hat Urlaub.", "Er sucht eine Wohnung."]],
     traps: [["Ich kenne Berlin gut.", "Ich weiß Berlin gut.", "Kennen is for people and places. Wissen is for facts: Ich weiß, wo das ist."], ["Die Stadt gefällt mir.", "Ich gefalle die Stadt.", "The thing you like is the subject, and you are mir."]],
-    write: ["You haven’t written to a friend for months. Share two pieces of news and ask two questions.", "Hallo Tim! Wie geht es dir? Ich wohne jetzt in Haifa, und die Stadt gefällt mir sehr gut. Im Moment arbeite ich viel. Was gibt es Neues bei dir? Liebe Grüße, Noa"],
+    write: ["You haven’t written to a friend for months. Share two pieces of news and ask two questions.", "Hallo Tim! Wie geht es dir? Ich wohne jetzt in Haifa, und die Stadt gefällt mir sehr gut. Im Moment arbeite ich viel. Was gibt es Neues bei dir?\nLiebe Grüße\nNoa"],
     note: ["Wie geht’s? wants an answer", "Friends often answer honestly: Ganz gut, aber ich bin müde. With colleagues a short Gut, danke, und Ihnen? is enough. Not asking back can seem cold."] },
   { // 16
     words: "der Alltag=everyday life|der Feierabend=end of the working day|die Pause=break|der Haushalt=housework|meistens=mostly|manchmal=sometimes|selten=rarely|frei haben=to be off work",
@@ -129,7 +129,7 @@ window.LESSON_EXTRA = [
     ask: "Welcher Termin geht nicht, und welcher geht?",
     q: [["Warum nimmt der Anrufer nicht den ersten Termin?", "Dienstag um zehn passt nicht.", "Der Termin ist zu spät.", "Die Praxis ist zu."], ["Wann ist der Termin?", "Am Mittwoch um 15:15 Uhr", "Am Mittwoch um 14:45 Uhr", "Am Dienstag um 15:15 Uhr"], ["Warum sagt der Anrufer die Zeit noch einmal?", "Er möchte sicher sein.", "Er möchte einen anderen Tag.", "Er hat den Namen vergessen."]],
     traps: [["am Mittwoch um drei", "um Mittwoch am drei", "Days take am, clock times take um."], ["Passt es Ihnen?", "Passt es Sie?", "Passen needs the dative: mir, dir, Ihnen."]],
-    write: ["Write to a hairdresser: you can’t come on Tuesday and need a new appointment.", "Guten Tag, ich habe am Dienstag um zehn Uhr einen Termin. Leider kann ich nicht kommen. Haben Sie am Mittwochnachmittag etwas frei? Vielen Dank und freundliche Grüße, Noa Levi"],
+    write: ["Write to a hairdresser: you can’t come on Tuesday and need a new appointment.", "Guten Tag, ich habe am Dienstag um zehn Uhr einen Termin. Leider kann ich nicht kommen. Haben Sie am Mittwochnachmittag etwas frei?\nVielen Dank und freundliche Grüße\nNoa Levi"],
     note: ["Cancel in good time", "Doctors, hairdressers and offices work with appointments. If you can’t come, call at least a day before. Some practices charge for a missed appointment. Say Ich möchte meinen Termin absagen or, if you still need one, verschieben."] },
   { // 19
     words: "die Speisekarte=menu|die Rechnung=bill|das Trinkgeld=tip|der Kellner=waiter|die Suppe=soup|der Kuchen=cake|bestellen=to order|ohne=without",
@@ -143,14 +143,14 @@ window.LESSON_EXTRA = [
     ask: "Kauft die Person die Jacke?",
     q: [["Was sucht die Kundin oder der Kunde?", "Eine leichte Jacke", "Eine warme Jacke", "Einen blauen Mantel"], ["Wie passt die Jacke?", "Gut", "Sie ist zu groß.", "Sie ist zu eng."], ["Was kostet die Jacke?", "59 Euro", "95 Euro", "49 Euro"]],
     traps: [["Der Pullover ist schön. Ich nehme ihn.", "Der Pullover ist schön. Ich nehme es.", "The pronoun follows the article: der → ihn, die → sie, das → es."], ["Die Jacke steht dir gut.", "Die Jacke passt dich gut.", "Passen is about size and stehen about looks. Both take the dative: mir, dir."]],
-    write: ["You bought a pullover online and it’s too small. Write to the shop: what’s wrong and what you want.", "Guten Tag, ich habe einen Pullover in Größe M gekauft. Leider ist er zu klein. Kann ich ihn umtauschen? Ich brauche Größe L. Vielen Dank, Noa Levi"],
+    write: ["You bought a pullover online and it’s too small. Write to the shop: what’s wrong and what you want.", "Guten Tag, ich habe einen Pullover in Größe M gekauft. Leider ist er zu klein. Kann ich ihn umtauschen? Ich brauche Größe L.\nVielen Dank\nNoa Levi"],
     note: ["Keep the receipt", "If something is broken, you have a legal right to a repair or replacement. If you simply don’t like it, a shop decides for itself whether it takes the item back, and it will want the Kassenbon. For online orders there is usually a right to return within 14 days."] },
   { // 21
     words: "die Nachricht=message|die Durchsage=announcement|die Verspätung=delay|der Anruf=call|das Büro=office|zurückrufen=to call back|abholen=to pick up|mitbringen=to bring along",
     ask: "Was ist morgen anders?",
     q: [["Wann beginnt der Kurs morgen?", "Um 9:30 Uhr", "Um 9:00 Uhr", "Um 10:30 Uhr"], ["Was soll Noa tun?", "Tim zurückrufen", "Eine E-Mail schreiben", "Zu Hause bleiben"], ["Was braucht Noa morgen?", "Das Wörterbuch", "Den Ausweis", "Das Handy"]],
     traps: [["Rufen Sie mich bitte zurück.", "Zurückrufen Sie mich bitte.", "In a request the prefix zurück goes to the end."], ["nicht am Montag, sondern am Dienstag", "nicht am Montag, aber am Dienstag", "After nicht, the correction starts with sondern."]],
-    write: ["Leave a written message for a colleague: the meeting has moved. Give the old time, the new time and your number.", "Hallo Anna, der Termin ist nicht um neun, sondern um elf Uhr. Ruf mich bitte zurück. Meine Nummer ist 0176 345678. Danke, Noa"],
+    write: ["Leave a written message for a colleague: the meeting has moved. Give the old time, the new time and your number.", "Hallo Anna, der Termin ist nicht um neun, sondern um elf Uhr. Ruf mich bitte zurück. Meine Nummer ist 0176 345678.\nDanke\nNoa"],
     note: ["Answering the phone", "In Germany many people answer with their surname: Klein, guten Tag. As the caller you say who you are first: Guten Tag, hier ist Noa Levi. You end with Auf Wiederhören, literally ‘until we hear each other again’."] },
   { // 22
     words: "das Schild=sign|der Eingang=entrance|der Ausgang=exit|geöffnet=open|geschlossen=closed|der Feiertag=public holiday|verboten=forbidden|erlaubt=allowed",
@@ -164,7 +164,7 @@ window.LESSON_EXTRA = [
     ask: "Wem schreiben sie, und warum?",
     q: [["Wem schreibt Noa?", "Der Sprachschule", "Einer Freundin", "Dem Vermieter"], ["Was möchte Noa?", "Einen Deutschkurs am Abend", "Einen neuen Termin", "Einen Job"], ["Welchen Gruß benutzt Noa am Ende?", "Mit freundlichen Grüßen", "Liebe Grüße", "Bis bald"]],
     traps: [["Sehr geehrte Damen und Herren,", "Hallo Sehr geehrte Damen und Herren,", "One salutation is enough. For an office, use the formal one."], ["Ich kann nicht kommen, denn ich bin krank.", "Ich kann nicht kommen, denn ich krank bin.", "Denn doesn’t move the verb. It stays in second place."]],
-    write: ["Exam task: write to a language school. You want an evening course. Ask about the start date and the price. About 30 words.", "Sehr geehrte Damen und Herren, ich möchte einen Deutschkurs am Abend machen. Wann beginnt der nächste Kurs? Was kostet er? Vielen Dank für Ihre Antwort. Mit freundlichen Grüßen, Noa Levi"],
+    write: ["Exam task: write to a language school. You want an evening course. Ask about the start date and the price. About 30 words.", "Sehr geehrte Damen und Herren, ich möchte einen Deutschkurs am Abend machen. Wann beginnt der nächste Kurs? Was kostet er? Vielen Dank für Ihre Antwort.\nMit freundlichen Grüßen\nNoa Levi"],
     note: ["After the comma, small letters", "In a German letter the salutation ends with a comma, and the next line starts with a small letter unless it’s a noun or Sie: Liebe Anna, vielen Dank für … Mit freundlichen Grüßen has no comma after it."] },
   { // 24
     words: "die Bitte=request|das Thema=topic|der Kuli=ballpoint pen|das Salz=salt|die Tasche=bag|geben=to give|aufmachen=to open|zumachen=to close",
@@ -185,14 +185,14 @@ window.LESSON_EXTRA = [
     ask: "Was gefällt Noa an der neuen Wohnung?",
     q: [["Wie viele Zimmer hat die Wohnung?", "Zwei", "Drei", "Eins"], ["Wo steht der Tisch?", "Vor dem Fenster in der Küche", "Neben der Tür", "Im Wohnzimmer"], ["Was gibt es im Viertel?", "Einen Park und viele Cafés", "Einen Bahnhof", "Viele Geschäfte"]],
     traps: [["Ich hänge das Bild an die Wand.", "Ich hänge das Bild an der Wand.", "The picture is moving to the wall. Wohin? takes the accusative: die Wand."], ["Es gibt einen Park.", "Es ist einen Park.", "‘There is’ is es gibt, always with the accusative."]],
-    write: ["You’re looking for a flat share. Describe what you need and what matters to you in about 40 words.", "Hallo, ich suche ein Zimmer in einer WG. Ich brauche ein helles Zimmer, und die Miete darf nicht mehr als 500 Euro sein. Eine gute Lage ist mir wichtig. Ich bin ruhig und koche gern. Liebe Grüße, Noa"],
+    write: ["You’re looking for a flat share. Describe what you need and what matters to you in about 40 words.", "Hallo, ich suche ein Zimmer in einer WG. Ich brauche ein helles Zimmer, und die Miete darf nicht mehr als 500 Euro sein. Eine gute Lage ist mir wichtig. Ich bin ruhig und koche gern.\nLiebe Grüße\nNoa"],
     note: ["Living in a WG", "WG is short for Wohngemeinschaft, a shared flat. It’s common well beyond student age. Before you move in, you’re invited to a meeting where everyone checks whether you’d get on. Ask about cleaning: many WGs have a Putzplan."] },
   { // 27
     words: "der Kopf=head|der Hals=throat, neck|der Bauch=stomach|der Husten=cough|das Fieber=fever|das Rezept=prescription|die Krankenkasse=health insurance|sich ausruhen=to rest",
     ask: "Was soll die Person tun?",
     q: [["Welche Beschwerden hat die Person?", "Halsschmerzen, Müdigkeit und Fieber", "Kopfschmerzen und Husten", "Bauchschmerzen"], ["Seit wann hat sie Schmerzen?", "Seit zwei Tagen", "Seit einer Woche", "Seit heute"], ["Was sagt die Ärztin oder der Arzt?", "Zu Hause bleiben und viel trinken", "Ins Krankenhaus gehen", "Wieder arbeiten"]],
     traps: [["Mir tut der Kopf weh.", "Ich tue der Kopf weh.", "The head does the hurting, and you feel it: mir."], ["Ich habe seit zwei Tagen Fieber.", "Ich habe Fieber für zwei Tage gehabt.", "It’s still going on, so German uses seit and the present."]],
-    write: ["You’re ill. Write to your teacher or boss: what’s wrong, since when, how long you’ll stay at home.", "Guten Morgen, Frau Klein, ich bin leider krank. Seit gestern habe ich Fieber und Halsschmerzen. Ich bleibe bis Mittwoch zu Hause. Viele Grüße, Noa Levi"],
+    write: ["You’re ill. Write to your teacher or boss: what’s wrong, since when, how long you’ll stay at home.", "Guten Morgen, Frau Klein, ich bin leider krank. Seit gestern habe ich Fieber und Halsschmerzen. Ich bleibe bis Mittwoch zu Hause.\nViele Grüße\nNoa Levi"],
     note: ["Numbers that help", "For an emergency, call 112. For a doctor at night or at the weekend when it isn’t life-threatening, there’s 116 117. Medicine, even simple painkillers, is sold in an Apotheke. A Drogerie sells shampoo and vitamins."] },
   { // 28
     words: "das Wochenende=weekend|das Meer=sea|der Strand=beach|der Markt=market|gestern=yesterday|letzte Woche=last week|zuerst=first of all|danach=after that",
@@ -206,14 +206,14 @@ window.LESSON_EXTRA = [
     ask: "Was funktioniert nicht?",
     q: [["Wie lange bleibt der Gast?", "Drei Nächte", "Zwei Nächte", "Eine Woche"], ["Wann gibt es Frühstück?", "Von 7 bis 10 Uhr", "Von 6 bis 10 Uhr", "Von 7 bis 11 Uhr"], ["Was macht das Hotel?", "Es kümmert sich sofort um die Heizung.", "Es gibt Geld zurück.", "Es schließt das Zimmer."]],
     traps: [["ein Zimmer für einen Gast", "ein Zimmer für einem Gast", "Für always takes the accusative."], ["Könnte ich ein anderes Zimmer bekommen?", "Könnte ich bekommen ein anderes Zimmer?", "With könnte the infinitive goes to the end, just as with kann."]],
-    write: ["Write an e-mail to a hotel: book a room for two nights and ask two questions.", "Sehr geehrte Damen und Herren, ich möchte ein Einzelzimmer für zwei Nächte reservieren, vom 3. bis zum 5. Mai. Ist das Frühstück inklusive? Gibt es einen Aufzug? Vielen Dank. Mit freundlichen Grüßen, Noa Levi"],
+    write: ["Write an e-mail to a hotel: book a room for two nights and ask two questions.", "Sehr geehrte Damen und Herren, ich möchte ein Einzelzimmer für zwei Nächte reservieren, vom 3. bis zum 5. Mai. Ist das Frühstück inklusive? Gibt es einen Aufzug? Vielen Dank.\nMit freundlichen Grüßen\nNoa Levi"],
     note: ["Polite complaints work", "Start with the fact, then say what you’d like: Entschuldigung, die Heizung funktioniert nicht. Könnten Sie bitte jemanden schicken? The ground floor is the Erdgeschoss, so the erster Stock is one floor up."] },
   { // 30
     words: "der Beruf=profession|die Firma=company|der Chef=boss|die Aufgabe=task|die Bewerbung=application|das Gehalt=salary|die Erfahrung=experience|selbstständig=self-employed",
     ask: "Was ist Tims Plan für später?",
-    q: [["Was ist Noa von Beruf?", "Grafikdesigner", "Programmierer", "Kellner"], ["Wo arbeitet Tim am Wochenende?", "In einem Café", "In einem Büro", "An der Universität"], ["Was möchte Tim später machen?", "Als Programmierer arbeiten", "Ein Café aufmachen", "Grafik studieren"]],
+    q: [["Was ist Noa von Beruf?", "Grafikdesignerin", "Programmiererin", "Kellnerin"], ["Wo arbeitet Tim am Wochenende?", "In einem Café", "In einem Büro", "An der Universität"], ["Was möchte Tim später machen?", "Als Programmierer arbeiten", "Ein Café aufmachen", "Grafik studieren"]],
     traps: [["Ich arbeite als Designer.", "Ich arbeite wie ein Designer.", "Als names your real job. Wie only compares: he works like a robot."], ["…, weil ich gern mit Menschen arbeite.", "…, weil ich arbeite gern mit Menschen.", "After weil the verb goes to the end."]],
-    write: ["Write a short profile for a job portal: job, tasks, what you like, what you want next. Use weil.", "Ich arbeite als Grafikdesigner in einer kleinen Firma. Ich spreche oft mit Kunden. Die Arbeit gefällt mir, weil sie kreativ ist. Später möchte ich selbstständig arbeiten."],
+    write: ["Write a short profile for a job portal: job, tasks, what you like, what you want next. Use weil.", "Ich arbeite als Grafikdesignerin in einer kleinen Firma. Ich spreche oft mit Kunden. Die Arbeit gefällt mir, weil sie kreativ ist. Später möchte ich selbstständig arbeiten."],
     note: ["The Ausbildung", "About half of young people in Germany learn a job in an Ausbildung: two to three and a half years, partly in a company and partly at school, and paid from the start. In job talk you’ll hear Ich habe eine Ausbildung als … gemacht."] },
   { // 31
     words: "der Hörer=receiver|die Vorwahl=area code|die Durchwahl=extension|besetzt=engaged, busy|verbinden=to connect|ausrichten=to pass on (a message)|erreichen=to reach|sich verwählen=to dial the wrong number",
@@ -255,6 +255,6 @@ window.LESSON_EXTRA = [
     ask: "Warum treffen sie sich nicht am Samstag?",
     q: [["Was hat Noa gestern gemacht?", "Noa war am Meer.", "Noa hat gearbeitet.", "Noa hat ein Picknick gemacht."], ["Warum passt Samstag nicht?", "Es soll regnen.", "Tim muss arbeiten.", "Der Park ist geschlossen."], ["Was bringt Tim mit?", "Getränke", "Das Essen", "Eine Decke"]],
     traps: [["Ich habe dich falsch verstanden.", "Ich habe dich falsch verstehen.", "The Perfekt needs the participle: verstanden, without ge-."], ["Am Sonntag treffen wir uns um elf.", "Am Sonntag wir treffen uns um elf.", "The verb keeps position two, whatever comes first."]],
-    write: ["Write to a friend about your week and suggest something for the weekend. About 50 words.", "Hallo Tim! Meine Woche war anstrengend, weil ich viel gearbeitet habe. Aber gestern war ich am Meer, und das war schön. Hast du am Sonntag Zeit? Wie wäre es mit einem Picknick im Park? Ich kümmere mich um das Essen. Liebe Grüße, Noa"],
+    write: ["Write to a friend about your week and suggest something for the weekend. About 50 words.", "Hallo Tim! Meine Woche war anstrengend, weil ich viel gearbeitet habe. Aber gestern war ich am Meer, und das war schön. Hast du am Sonntag Zeit? Wie wäre es mit einem Picknick im Park? Ich kümmere mich um das Essen.\nLiebe Grüße\nNoa"],
     note: ["Pausing is allowed", "German speakers fill pauses with ähm, also, na ja and genau. Use them too. Lass mich kurz überlegen buys you five seconds, and people will wait. From here the line goes on: change to the S-Bahn for the rest of A2."] }
 ];

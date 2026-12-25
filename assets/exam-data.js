@@ -21,7 +21,7 @@ window.A1_EXAM = (() => {
       title: "Modelltest 1",
       hoeren: {
         teil1: [
-          { q: "Wo ist die Toilette?", o: ["Im Erdgeschoss.", "Im ersten Stock.", "Im Keller."], a: 1,
+          { q: "Wohin soll die Frau gehen?", o: ["Ins Erdgeschoss.", "In den ersten Stock.", "In den Keller."], a: 1,
             lines: [["F", "Entschuldigung, gibt es hier eine Toilette?"], ["M", "Ja. Die Toilette hier im Erdgeschoss ist leider kaputt. Gehen Sie bitte in den ersten Stock, gleich neben dem Aufzug."], ["F", "Erster Stock, neben dem Aufzug. Danke schön!"]] },
           { q: "Was kauft der Mann?", o: ["Tomaten.", "Kartoffeln.", "Zwiebeln."], a: 1,
             lines: [["M", "Guten Tag. Ich hätte gern ein Kilo Tomaten."], ["F", "Tomaten habe ich heute leider nicht mehr. Möchten Sie vielleicht Kartoffeln oder Zwiebeln?"], ["M", "Hm, Zwiebeln habe ich noch zu Hause. Dann nehme ich zwei Kilo Kartoffeln."]] },
@@ -174,7 +174,7 @@ window.A1_EXAM = (() => {
           { q: "Was möchte Tom am Samstag machen?", o: ["Schwimmen gehen.", "Fußball spielen.", "Ins Museum gehen."], a: 0,
             lines: [["M", "Hey Lukas, hier ist Tom. Am Samstag regnet es. Fußball spielen geht dann nicht. Wollen wir lieber schwimmen gehen? Das Museum ist am Samstag ja leider geschlossen. Ruf mich an!"]] },
           { q: "Wie viel kostet der Kochkurs?", o: ["120 Euro.", "150 Euro.", "210 Euro."], a: 1,
-            lines: [["F", "Guten Tag, hier ist die Volkshochschule. Sie haben nach dem Kochkurs gefragt. Letztes Jahr hat der Kurs hundertzwanzig Euro gekostet. Jetzt kostet er hundertfünfzig Euro. Das Essen ist im Preis. Bitte melden Sie sich bis Freitag an."]] },
+            lines: [["F", "Guten Tag, hier ist die Volkshochschule. Sie haben nach dem Kochkurs gefragt. Letztes Jahr hat der Kurs hundertzwanzig Euro gekostet. Jetzt kostet er hundertfünfzig Euro. Das Essen ist im Preis inklusive. Bitte melden Sie sich bis Freitag an."]] },
           { q: "Wo ist der Schlüssel?", o: ["Im Briefkasten.", "Bei der Nachbarin.", "Im Auto."], a: 1,
             lines: [["F", "Hallo Schatz, ich bin’s. Ich komme heute erst um acht nach Hause. Der Schlüssel ist nicht im Briefkasten. Ich habe ihn Frau Klein gegeben, unserer Nachbarin im ersten Stock. Bis heute Abend!"]] },
           { q: "Wann soll Herr Novak in die Praxis kommen?", o: ["Um 8.30 Uhr.", "Um 9.30 Uhr.", "Um 10.30 Uhr."], a: 0,
@@ -271,12 +271,12 @@ window.A1_EXAM = (() => {
         teil1: [
           { q: "Was trinkt die Frau im Café?", o: ["Kaffee.", "Tee.", "Orangensaft."], a: 1,
             lines: [["M", "Hallo, was möchten Sie trinken? Einen Kaffee?"], ["F", "Nein, danke, ich habe heute schon zwei Tassen Kaffee getrunken. Haben Sie frischen Orangensaft?"], ["M", "Orangensaft ist leider aus. Aber wir haben sehr guten Pfefferminztee."], ["F", "Prima, dann nehme ich einen Tee, bitte."]] },
-          { q: "Wie fährt Herr Klein zur Arbeit?", o: ["Mit dem Auto.", "Mit dem Fahrrad.", "Mit der S-Bahn."], a: 2,
+          { q: "Wie ist Herr Klein heute zur Arbeit gefahren?", o: ["Mit dem Auto.", "Mit dem Fahrrad.", "Mit der S-Bahn."], a: 2,
             lines: [["F", "Herr Klein, kommen Sie immer mit dem Fahrrad ins Büro?"], ["M", "Normalerweise ja, im Sommer fahre ich gern Rad. Aber heute regnet es so stark!"], ["F", "Dann haben Sie das Auto genommen?"], ["M", "Nein, mein Auto ist in der Werkstatt. Ich bin mit der S-Bahn gefahren."]] },
           { q: "Wann öffnet die Bank am Donnerstag?", o: ["Um 8.30 Uhr.", "Um 9.00 Uhr.", "Um 9.30 Uhr."], a: 0,
             lines: [["M", "Entschuldigung, ist die Bank jetzt schon offen? Es ist doch schon neun Uhr."], ["F", "Heute ist Mittwoch, da öffnen wir erst um halb zehn."], ["M", "Ach so! Und morgen, am Donnerstag?"], ["F", "Am Donnerstag öffnen wir schon um halb neun."]] },
           { q: "Was kostet der Tisch?", o: ["45 Euro.", "54 Euro.", "65 Euro."], a: 0,
-            lines: [["F", "Guten Tag, ich rufe wegen dem Tisch an. Kostet er wirklich fünfundsechzig Euro?"], ["M", "Nein, das war der alte Preis. Jetzt möchte ich nur noch vierundfünfzig Euro."], ["F", "Hm, ich kann Ihnen fünfundvierzig Euro geben und ihn heute abholen."], ["M", "Okay, abgemacht: fünfundvierzig Euro!"]] },
+            lines: [["F", "Guten Tag, ich rufe wegen des Tisches an. Kostet er wirklich fünfundsechzig Euro?"], ["M", "Nein, das war der alte Preis. Jetzt möchte ich nur noch vierundfünfzig Euro."], ["F", "Hm, ich kann Ihnen fünfundvierzig Euro geben und ihn heute abholen."], ["M", "Okay, abgemacht: fünfundvierzig Euro!"]] },
           { q: "Wo liegt das Wörterbuch?", o: ["Auf dem Schreibtisch.", "Im Regal.", "In der Tasche."], a: 2,
             lines: [["M", "Sara, wo ist mein Wörterbuch? Es liegt nicht auf dem Schreibtisch."], ["F", "Schau mal im Regal neben dem Fenster."], ["M", "Da ist es auch nicht … Ach, warte! Ich hatte es gestern im Kurs dabei. Ja, hier ist es – in meiner Tasche!"]] },
           { q: "Wann treffen sich Ben und Clara?", o: ["Am Freitag.", "Am Samstag.", "Am Sonntag."], a: 1,
@@ -295,7 +295,7 @@ window.A1_EXAM = (() => {
         teil3: [
           { q: "Wie ist die neue Hausnummer von Frau Beck?", o: ["17.", "70.", "71."], a: 0,
             lines: [["F", "Hallo, hier ist Katja Beck. Ich habe eine neue Adresse und wollte sie Ihnen schnell durchgeben: Ich wohne jetzt in der Gartenstraße siebzehn. Nicht siebzig – siebzehn, eins sieben. Vielen Dank und auf Wiederhören!"]] },
-          { q: "Wann ist das Paket da?", o: ["Am Dienstag.", "Am Mittwoch.", "Am Donnerstag."], a: 1,
+          { q: "Wann ist das Buch angekommen?", o: ["Am Dienstag.", "Am Mittwoch.", "Am Donnerstag."], a: 1,
             lines: [["M", "Guten Tag, Herr König, hier ist die Buchhandlung Stern. Das Buch, das Sie am Dienstag bestellt haben, ist heute schon angekommen! Sie können es heute, am Mittwoch, bis achtzehn Uhr abholen, oder natürlich auch am Donnerstag."]] },
           { q: "Was hat Paul vergessen?", o: ["Seinen Schlüssel.", "Seine Brille.", "Seinen Regenschirm."], a: 1,
             lines: [["F", "Hi Paul, hier ist Nina. Danke für den schönen Abend gestern! Du hast deinen Regenschirm mitgenommen, aber deine Brille liegt noch hier auf dem Küchentisch. Ich bringe sie dir morgen mit, okay? Tschüss!"]] },

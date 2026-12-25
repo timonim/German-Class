@@ -122,7 +122,7 @@ details.panel > summary, .lesson-resource-body {
 #writeTask { max-width: var(--measure); font-size: var(--text-body); }
 #writeText { display: block; width: 100%; padding: 14px 16px; border: 1.5px solid var(--line-strong); border-radius: var(--r-control); color: var(--ink); background: var(--card); font: inherit; font-size: var(--text-body); line-height: 1.6; resize: vertical; }
 .write-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 12px; } .write-foot .button { margin-left: auto; }
-.write-model { margin-top: 8px; } .write-model > p:first-of-type { padding: 18px 20px; border-radius: var(--r-control); background: var(--field); font-size: var(--text-body); line-height: 1.6; } .write-model .icon-btn { vertical-align: middle; }
+.write-model { margin-top: 8px; } .write-model > p:first-of-type { white-space: pre-line; padding: 18px 20px; border-radius: var(--r-control); background: var(--field); font-size: var(--text-body); line-height: 1.6; } .write-model .icon-btn { vertical-align: middle; }
 .lesson-note > p:last-child { max-width: var(--measure); margin: 0; font-size: var(--text-body); line-height: 1.6; }
 @media (max-width: 1050px) {
   .lesson-rail > nav:nth-of-type(2) { order: 3; width: 100%; }
