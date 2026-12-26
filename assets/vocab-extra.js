@@ -1,5 +1,5 @@
 /* Wortbahn — 200 more words for the A1 exam, in 20 topics of 10. Nouns carry their article.
-   They extend usefulWordGroups in index.html; a word must not appear in both lists. */
+   They extend usefulWordGroups in course-data.js; a word must not appear in both lists. */
 window.EXTRA_WORDS = [
   ["Formular & Person", [["der Name", "name"], ["der Vorname", "first name"], ["der Familienname", "surname"], ["die Adresse", "address"], ["die Postleitzahl", "postcode"], ["das Geburtsdatum", "date of birth"], ["der Geburtsort", "place of birth"], ["die Unterschrift", "signature"], ["der Ausweis", "ID card"], ["das Formular", "form"]]],
   ["Familie & Status", [["der Bruder", "brother"], ["die Schwester", "sister"], ["die Großmutter", "grandmother"], ["der Großvater", "grandfather"], ["der Sohn", "son"], ["die Tochter", "daughter"], ["verheiratet", "married"], ["ledig", "single"], ["geschieden", "divorced"], ["der Nachbar", "neighbour"]]],

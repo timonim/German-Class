@@ -1,6 +1,6 @@
 /* Wortbahn — practice features: dashboard, flashcards (spaced repetition), gap texts,
    fill-in tables, article trainer, quizzes / A1 mock exam and grammar chapters.
-   Relies on globals from index.html: course, usefulWordGroups, speakGerman, canSpeak, state, chooseLesson. */
+   Relies on shared globals: course, usefulWordGroups, speakGerman, canSpeak, state, chooseLesson. */
 (() => {
   const D = window.PRACTICE_DATA;
   const byId = id => document.getElementById(id);
@@ -185,13 +185,15 @@
   }
   let activeCard = null, cardFlipped = false;
 
+  // Search can open a particular word once, without changing the daily queue or saved deck.
+  let requestedWord = null;
   function renderCards() {
     if (!decks.length) buildDecks();
-    const deck = currentDeck();
+    const deck = requestedWord ? decks[0] : currentDeck();
     const stats = deckStats(deck);
     const groups = [...new Set(decks.map(d => d.group))];
     byId("view-cards").innerHTML = `
-      <header class="view-head"><h1>Flashcards</h1><p class="lead">Works like Anki: you see a card, try to remember the answer, flip it, and rate yourself honestly. Hard cards come back soon; easy ones only after days.</p></header>
+      <header class="view-head"><h1>Flashcards</h1><p class="lead">Say the answer, then flip the card. Hard cards come back sooner.</p></header>
       <div class="cards-layout">
       <div class="toolbar" id="cardsToolbar">
         <label class="field"><span>Deck</span><select id="deckSelect">${groups.map(g => `<optgroup label="${esc(g)}">${decks.filter(d => d.group === g).map(d => `<option value="${d.key}" ${d.key === deck.key ? "selected" : ""}>${esc(d.label)} (${d.cards.length})</option>`).join("")}</optgroup>`).join("")}</select></label>
@@ -207,7 +209,8 @@
   function renderCardStage() {
     const stage = byId("cardStage");
     if (!stage) return;
-    activeCard = nextCard();
+    activeCard = requestedWord || nextCard();
+    requestedWord = null;
     cardFlipped = false;
     if (!activeCard) {
       const stats = deckStats(currentDeck());
@@ -224,7 +227,7 @@
     const frontIsGerman = srs.dir === "de";
     const tag = !s ? `<span class="card-tag new">new</span>` : s.learning ? `<span class="card-tag learn">learning</span>` : `<span class="card-tag due">review</span>`;
     return `
-      <div class="flashcard ${cardFlipped ? "flipped" : ""}" id="flashcard" role="button" tabindex="0" aria-label="Flip card">
+      <div class="flashcard ${cardFlipped ? "flipped" : ""}" id="flashcard">
         <div class="flash-top">${tag}${frontIsGerman ? speakBtn(front) : ""}</div>
         <div class="flash-front ${frontIsGerman ? articleClass(front) : ""}">${esc(front)}</div>
         ${c.hint && frontIsGerman ? `<div class="flash-hint">${esc(c.hint)}</div>` : ""}
@@ -232,7 +235,7 @@
         ${cardFlipped ? "" : `<div class="flash-tap">Tap to flip</div>`}
       </div>
       ${cardFlipped ? `<div class="rate-row">${[[1, "Again", "again"], [2, "Hard", "hard"], [3, "Good", "good"], [4, "Easy", "easy"]].map(([r, label, cls]) => `<button class="rate ${cls}" type="button" data-rate="${r}"><b>${label}</b><small>${intervalLabel(s, r)}</small></button>`).join("")}</div>` : `<button class="button primary wide" type="button" data-flip>Show answer</button>`}
-      <p class="kbd-hint">Space flips the card, 1 to 4 rate it</p>`;
+      <p class="kbd-hint"><span><kbd>Space</kbd> or <kbd>Enter</kbd> to flip</span> <span><kbd>1</kbd>–<kbd>4</kbd> to rate</span>${audioOK ? " <span><kbd>R</kbd> to listen</span>" : ""}</p>`;
   }
   function flipCard() {
     if (!activeCard || cardFlipped) return;
@@ -835,8 +838,9 @@
     if (event.target.id === "gapLessonSelect" && event.target.value !== "") go(`#/ueben/luecken/stunde-${event.target.value}`);
   });
   document.addEventListener("keydown", event => {
-    if (byId("revisionDialog")?.open) return;
-    const typing = event.target.matches?.("input, textarea, select");
+    if (event.defaultPrevented || event.isComposing || event.target.isContentEditable ||
+        document.querySelector("dialog[open], #moreMenu:popover-open")) return;
+    const typing = event.target.closest?.("input, textarea, select");
     if (typing && event.key === "Enter" && event.target.matches("input[data-answers], [data-field]")) {
       event.preventDefault();
       const scope = event.target.closest(".exercise, .quiz-card");
@@ -845,12 +849,25 @@
       if (next) next.focus(); else scope.querySelector("[data-gap-check], [data-form-check]")?.click();
       return;
     }
-    if (typing || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (typing || event.metaKey || event.ctrlKey) return;
+    if (currentView === "lektion" && !event.shiftKey) {
+      const prev = event.altKey ? "ArrowLeft" : "[", next = event.altKey ? "ArrowRight" : "]";
+      if (event.key === prev || event.key === next) {
+        event.preventDefault();
+        const index = lessonIndex + (event.key === prev ? -1 : 1);
+        if (!event.repeat && course[index]) go(lessonHref(index));
+        return;
+      }
+    }
+    if (event.altKey || event.repeat) return;
+    // Leave native activation alone when tabbing through audio, navigation and help.
+    if ((event.key === " " || event.key === "Enter") && event.target.closest?.("button, a, summary, [role=button]")) return;
     if (currentView === "karten" && activeCard) {
       if ((event.key === " " || event.key === "Enter") && !cardFlipped) { event.preventDefault(); flipCard(); }
       else if (cardFlipped && ["1", "2", "3", "4"].includes(event.key)) rateCard(Number(event.key));
-      else if (cardFlipped && event.key === " ") { event.preventDefault(); rateCard(3); }
+      else if (event.key.toLowerCase() === "r" && audioOK) speak(activeCard.de);
     }
+    VIEWS[currentView]?.shortcut?.(event);
     if (currentView === "test" && quiz && !quiz.answered && quiz.questions[quiz.i]?.options) {
       const n = "abcd1234".indexOf(event.key.toLowerCase()) % 4;
       if (n >= 0 && n < quiz.questions[quiz.i].options.length) answerOption(n);
@@ -920,7 +937,9 @@
   /* Used by the other views (today, speak, stories). boot() runs once every view has registered. */
   const allCards = uniqBy(decks.flatMap(d => d.cards), c => c.id);
   window.Practice = {
-    register, boot: route, go, judge, judgeNote, gapParts, speakBtn, speak, pct, uniqBy, nounPool, tileWords, progress, saveProgress, srs,
+    register, boot: route, go, fold, judge, judgeNote, gapParts, speakBtn, speak, pct, uniqBy, nounPool, tileWords, progress, saveProgress, srs,
+    openWord(card) { requestedWord = card; go("#/karten"); },
+    cardById: id => allCards.find(card => card.id === id),
     wordCards: () => decks[0].cards, lessonWords, phraseCards, UNITS, unitScore: u => progress.quiz[unitQuizKey(u)],
     dueCards: () => allCards.filter(c => { const s = srs.cards[c.id]; return s && s.due <= Date.now(); }).sort((a, b) => srs.cards[a.id].due - srs.cards[b.id].due),
     rate(id, rating) { resetDay(); if (!srs.cards[id]) srs.newCount += 1; srs.cards[id] = schedule(srs.cards[id], rating); saveSrs(); },

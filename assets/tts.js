@@ -43,7 +43,7 @@ window.TTS = (() => {
      Views redraw themselves, so the button is looked up again whenever the page changes. */
   const SAYS = ["data-say", "data-speak", "data-td-say", "data-lp-say", "data-x-say"];
   const KEYS = [...SAYS, "data-sp-hear", "data-st-line"];
-  const FLAGS = ["data-qk-hear", "data-qk-model", "data-hear", "data-x-num-play", "data-sp-hold"];
+  const FLAGS = ["data-qk-hear", "data-qk-model", "data-hear", "data-x-num-play", "data-sp-hold", "data-sp-model"];
   const BUTTONS = [...KEYS, ...FLAGS].map(a => `[${a}]`).join() + ",#listenPhrases,#listenDialogue,#listenRevision,#listenSentence,.turn [lang=de]";
   const PLAIN = ".reading-line, .turn [lang=de], .ex-abc, .bank-word"; // these keep their text and get a small badge
   const keyOf = el => {
@@ -128,7 +128,7 @@ window.TTS = (() => {
     const my = ++token;
     let started = false, ended = false, paused = false, round = 0, curIndex = 0;
     let gapTimer = null, pendingStep = null, activeWatchdog = null, activePoll = null, resumeCheck = null;
-    let curAdvance = null, curTextLen = 0, spokenTo = 0, runs = 0;
+    let curAdvance = null, curTextLen = 0, curRate = rate, spokenTo = 0, runs = 0;
     const alive = () => my === token && !ended;
     const clearTimers = () => {
       clearTimeout(gapTimer); gapTimer = null;
@@ -145,7 +145,7 @@ window.TTS = (() => {
         if (!alive() || paused) return;
         if (!started && !synth.speaking) { clearInterval(activePoll); if (alive()) { token += 1; finish(onFail); } return; }
         curAdvance?.();
-      }, 2500 + curTextLen * 90 / rate);
+      }, 2500 + curTextLen * 90 / curRate);
       activePoll = setInterval(() => {
         if (!alive() || paused || !started || synth.speaking || synth.pending) { quietSince = 0; return; }
         if (!quietSince) quietSince = Date.now();
@@ -217,8 +217,10 @@ window.TTS = (() => {
       const u = new SpeechSynthesisUtterance(text);
       const v = voiceFor(who);
       if (v) u.voice = v;
-      u.lang = v?.lang || "de-DE";
-      u.rate = rate;
+      u.lang = v?.lang || window.LANG?.locale || "de-DE";
+      // Pick up speed changes between lines without interrupting the current one.
+      curRate = Math.max(.55, Math.min(1.1, rate * (window.UI?.settings.speed === "slow" ? .78 : 1)));
+      u.rate = curRate;
       u.pitch = PITCH[who] || 1;
       u.volume = 1;
       keep.add(u);

@@ -1,6 +1,6 @@
 /* Wortbahn — lessons 37 to 48, the S-Bahn lines S1 to S3: the A2 grammar and topics the first 36 leave out,
    ending with four lessons for the A2 exam. Unlike the older lessons, everything about a lesson is in one place.
-   The fields match the course list in index.html, plus: grammar [title, rule, examples], visual and activity
+   The fields match the course list in course-data.js, plus: grammar [title, rule, examples], visual and activity
    (see lesson-plans.js), say (pronunciation), gaps (lesson-gaps.js), quiz (unit-quiz-data.js), review (last stop
    of a line), and words, ask, q, traps, write, note (lesson-extra.js). */
 window.MORE_LESSONS = [

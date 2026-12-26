@@ -38,10 +38,10 @@ window.Speech = (() => {
   function listen({ onResult, onError, onEnd }) {
     stop(); window.TTS?.stop(); window.TTS?.recordSession();
     const r = new SR(); active = r;
-    r.lang = "de-DE"; r.maxAlternatives = 5; r.interimResults = false; r.continuous = false;
+    r.lang = window.LANG?.locale || "de-DE"; r.maxAlternatives = 5; r.interimResults = false; r.continuous = false;
     let answered = false;
-    r.onresult = e => { answered = true; onResult([...e.results[0]].map(a => a.transcript)); };
-    r.onerror = e => { if (answered || e.error === "aborted") return; answered = true; onError({ "not-allowed": "The microphone is blocked. Allow it for this page in your browser’s settings.", "service-not-allowed": "Speech recognition is switched off in this browser.", "no-speech": "I didn’t hear anything. Tap the microphone and speak right away.", network: "Speech recognition needs an internet connection.", "audio-capture": "No microphone found." }[e.error] || "Speech recognition didn’t work this time. Try again.", e.error); };
+    r.onresult = e => { if (r.stopped) return; answered = true; onResult([...e.results[0]].map(a => a.transcript)); };
+    r.onerror = e => { if (r.stopped || answered || e.error === "aborted") return; answered = true; onError({ "not-allowed": "The microphone is blocked. Allow it for this page in your browser’s settings.", "service-not-allowed": "Speech recognition is switched off in this browser.", "no-speech": "I didn’t hear anything. Tap the microphone and speak right away.", network: "Speech recognition needs an internet connection.", "audio-capture": "No microphone found." }[e.error] || "Speech recognition didn’t work this time. Try again.", e.error); };
     r.onend = () => { if (active === r) active = null; window.TTS?.playbackSession(); if (!answered && !r.stopped) onError("I didn’t hear anything. Tap the microphone and speak right away.", "no-speech"); onEnd?.(); };
     try { r.start(); } catch { answered = true; active = null; onError("The microphone is busy. Try again.", "busy"); onEnd?.(); }
   }
@@ -60,7 +60,127 @@ window.Speech = (() => {
 
   const spoken = r => `<p class="heard" lang="de">${r.words.map(x => `<span class="${x.ok ? "hit" : "miss"}">${esc(x.w)}</span>`).join(" ")}</p>`;
   const micButton = (label = "Speak") => `<button class="mic" type="button" data-sp-mic>${icon("mic")}<span>${label}</span></button>`;
-  const privacy = () => Speech.available ? `<p class="subtle">Your browser turns your speech into text. In Chrome and Safari this can run on Google’s or Apple’s servers. This site stores only your score.</p>` : `<p class="subtle">This browser can’t recognise speech, so you compare with the model and score yourself. Chrome, Edge and Safari can do it for you.</p>`;
+  const privacy = () => Speech.available ? `<p class="subtle">When you tap Speak or Answer, your browser turns your speech into text. In Chrome and Safari this can run on Google’s or Apple’s servers. This site stores only your score.</p>` : `<p class="subtle">This browser can’t recognise speech, so you compare with the model and score yourself. Chrome, Edge and Safari can do it for you.</p>`;
+
+  /* One take per learner turn. Only playback needs a URL, and each play releases its own. */
+  const canRecord = Boolean(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
+  let capture = null, clip = null, player = null, memoError = "";
+  const memoControls = () => `
+    <div class="voice-memo" role="group" aria-label="Record and compare">
+      <button class="button small" type="button" data-sp-record></button>
+      <div class="hold">
+        <span class="memo-note"></span>
+        <div class="turn-actions">
+          <button type="button" class="button small" data-sp-voice></button>
+          ${TTS.supported ? `<button type="button" class="button small" data-sp-model>${icon("sound")} Model</button>` : ""}
+        </div>
+      </div>
+    </div>`;
+
+  function paintMemo() {
+    const box = root().querySelector(".voice-memo");
+    if (!box || !s) return;
+    const button = box.querySelector("[data-sp-record]"), note = box.querySelector(".memo-note");
+    const recording = capture?.recorder?.state === "recording";
+    const finishing = capture?.recorder && !recording;
+    button.disabled = s.busy || finishing;
+    button.classList.toggle("recording", recording);
+    button.innerHTML = capture ? `${icon("stop")} ${capture.recorder ? "Stop" : "Cancel"}` : `${icon("mic")} ${clip ? "Record again" : "Record yourself"}`;
+    note.className = "memo-note" + (memoError ? " feedback bad" : recording ? " recording" : "");
+    note.textContent = memoError || (finishing ? "Finishing…" : recording ? "Recording…" : capture ? "Waiting for microphone…" : "Only on this device · 15 seconds");
+    note.classList.toggle("ghost", Boolean(clip));
+    box.querySelector(".turn-actions").classList.toggle("ghost", !clip);
+    const voice = box.querySelector("[data-sp-voice]");
+    voice.innerHTML = `${icon(player ? "stop" : "play")} Your voice`;
+    voice.setAttribute("aria-pressed", Boolean(player));
+    box.querySelectorAll("[data-sp-voice], [data-sp-model]").forEach(b => b.disabled = s.busy || !clip);
+    root().querySelectorAll("[data-sp-mic], [data-sp-self], [data-sp-hear]").forEach(b => b.disabled = Boolean(capture));
+  }
+
+  function stopVoice() {
+    if (!player) return;
+    player.onended = player.onerror = null;
+    player.pause();
+    URL.revokeObjectURL(player.src);
+    player = null;
+    paintMemo();
+  }
+  async function playVoice() {
+    if (player) { stopVoice(); return; }
+    if (!clip) return;
+    TTS.stop();
+    const audio = player = new Audio();
+    const failed = () => {
+      if (player !== audio) return;
+      clip = null; memoError = "Can’t play this take. Try again."; stopVoice();
+    };
+    try {
+      audio.onended = () => { if (player === audio) stopVoice(); };
+      audio.onerror = failed;
+      audio.src = URL.createObjectURL(clip);
+      paintMemo();
+      await audio.play();
+    } catch { failed(); }
+  }
+
+  const stopTracks = stream => stream?.getTracks().forEach(t => t.stop());
+  function releaseMic(take) {
+    if (take.stream === null) return;
+    clearTimeout(take.timer);
+    stopTracks(take.stream);
+    take.stream = null;
+    TTS.playbackSession();
+  }
+  function stopMemo(discard = false) {
+    const take = capture;
+    if (!take && !clip && !memoError) return;
+    if (discard) {
+      clip = null; memoError = ""; stopVoice();
+    }
+    if (!take) { paintMemo(); return; }
+    // Invalidate pending permission requests and late data from a previous turn.
+    if (discard || !take.recorder) capture = null;
+    try {
+      if (take.recorder?.state === "recording") take.recorder.stop();
+    } catch { capture = null; if (!discard) memoError = "Couldn’t finish. Try again."; }
+    releaseMic(take);
+    paintMemo();
+  }
+  async function startMemo() {
+    TTS.stop(); Speech.stop(); stopMemo(true);
+    const take = capture = {};
+    const fail = error => {
+      if (capture !== take) return;
+      stopMemo(true);
+      memoError = ({
+        NotAllowedError: "Allow microphone access to record.",
+        NotFoundError: "No microphone found.",
+        NotReadableError: "Microphone busy. Try again.",
+        NotSupportedError: "Audio format unavailable."
+      })[error?.name] || "Couldn’t record. Try again.";
+      paintMemo();
+    };
+    TTS.recordSession(); paintMemo();
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (capture !== take) { stopTracks(stream); return; }
+      take.stream = stream;
+      const recorder = take.recorder = new MediaRecorder(stream), chunks = [];
+      recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+      recorder.onerror = e => fail(e.error);
+      recorder.onstop = () => {
+        if (capture !== take) return;
+        releaseMic(take);
+        capture = null;
+        if (chunks.length) clip = new Blob(chunks, { type: recorder.mimeType || chunks[0].type });
+        else memoError = "No audio captured. Try again.";
+        paintMemo();
+      };
+      recorder.start();
+      take.timer = setTimeout(() => { if (capture === take) stopMemo(); }, 15000);
+      paintMemo();
+    } catch (error) { fail(error); }
+  }
 
   /* ---------------------------------------------------------------- Studio home */
   function home() {
@@ -85,6 +205,7 @@ window.Speech = (() => {
   const HELP = { read: "Read", hint: "First letters", none: "From memory" };
   const veil = (text, help) => help === "read" ? esc(text) : help === "hint" ? esc(text.replace(/([\p{L}])([\p{L}]*)/gu, (_, a, b) => a + "·".repeat(b.length))) : "";
   function start(mode, i) {
+    leaveStage();
     const l = course[i];
     s = { mode, i, help: "read", role: "B", at: 0, results: [], busy: false, note: "" };
     s.lines = mode === "rolle" ? l.dialogue.map(([who, de, en]) => ({ who, de, en })) : l.phrases.map(([de, en]) => ({ who: "B", de: de.split(" / ")[0], en }));
@@ -92,7 +213,7 @@ window.Speech = (() => {
     draw();
   }
   const mine = line => s.mode === "echo" || line.who === s.role;
-  const name = who => who === "A" ? "Tim" : "Noa";
+  const name = who => window.LANG?.speakers?.[who] ?? (who === "A" ? "Tim" : "Noa");
   function draw() {
     const l = course[s.i], over = s.at >= s.lines.length;
     const bubble = (line, n) => {
@@ -107,7 +228,7 @@ window.Speech = (() => {
     const controls = !s.started ? `<button class="button primary big" type="button" data-sp-begin>${s.mode === "rolle" ? "Start the scene" : "Start"}</button>`
       : over ? "" : !mine(line) ? `<p class="subtle" role="status">${name(line.who)} is speaking …</p><div class="turn-actions">${TTS.supported ? `<button class="button" type="button" data-sp-hold>${icon("sound")} Listen</button>` : ""}<button class="button" type="button" data-sp-skip>Continue</button></div>`
       : r ? `<div class="turn-actions"><button class="button" type="button" data-sp-again>Say it again</button><button class="button primary" type="button" data-sp-next>${s.at === s.lines.length - 1 ? "Finish" : "Next"}</button></div>`
-      : Speech.available && !s.noMic ? `${micButton(s.busy ? "Listening …" : "Speak")}<button class="button ghost small" type="button" data-sp-self>Check without microphone</button>`
+      : Speech.available && !s.noMic ? `${micButton(s.busy ? "Listening …" : "Speak")}<button class="button small" type="button" data-sp-self>Check without microphone</button>`
       : `<button class="button primary big" type="button" data-sp-self>I said it. Show the line</button>`;
     const mineDone = s.results.filter(Boolean), avg = mineDone.length ? Math.round(mineDone.reduce((a, x) => a + x.score, 0) / mineDone.length) : 0;
     root().innerHTML = `
@@ -115,11 +236,13 @@ window.Speech = (() => {
         <header class="stage-head"><a class="back-link" href="#/sprechen">All scenes</a><h1 lang="de">${esc(s.mode === "rolle" ? l.title : l.title)}</h1><p class="lead">${s.mode === "rolle" ? esc(l.dialogueTitle) : "Listen to each sentence, then say it back."}</p></header>
         <div class="stage-set">
           ${s.mode === "rolle" ? `<div class="seg" role="group" aria-label="Your role">${["B", "A"].map(w => `<button type="button" data-sp-role="${w}" class="${s.role === w ? "active" : ""}" aria-pressed="${s.role === w}">${w === "B" ? "Play yourself" : "Play Tim"}</button>`).join("")}</div>` : ""}
-          <div class="seg" role="group" aria-label="Help">${Object.entries(HELP).map(([k, v]) => `<button type="button" data-sp-help="${k}" class="${s.help === k ? "active" : ""}" aria-pressed="${s.help === k}">${v}</button>`).join("")}</div></div>
+          <div class="seg" role="group" aria-label="Help">${Object.entries(HELP).map(([k, v]) => `<button type="button" data-sp-help="${k}" class="${s.help === k ? "active" : ""}" aria-pressed="${s.help === k}">${v}</button>`).join("")}</div>
+          ${UI.speedButton()}</div>
         <ol class="talk">${s.lines.map(bubble).join("")}</ol>
-        ${over ? finish(avg) : `<div class="stage-controls" aria-live="polite">${s.note ? `<p class="feedback bad">${esc(s.note)}</p>` : ""}${r?.words ? `<p class="turn-score">${r.score >= PASS ? "Understood." : "Some words didn’t come through. They’re underlined."}</p>` : ""}${controls}</div>`}
+        ${over ? finish(avg) : `<div class="stage-controls" aria-live="polite">${s.note ? `<p class="feedback bad">${esc(s.note)}</p>` : ""}${r?.words ? `<p class="turn-score">${r.score >= PASS ? "Understood." : "Some words didn’t come through. They’re underlined."}</p>` : ""}${controls}${canRecord && s.started && mine(line) ? memoControls() : ""}</div>`}
         ${s.started ? "" : privacy()}
       </section>`;
+    paintMemo();
     root().querySelector(".bubble:last-child")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
   function finish(avg) {
@@ -128,6 +251,7 @@ window.Speech = (() => {
   }
   function advance() {
     if (!s) return;
+    stopMemo(true);
     s.note = "";
     if (s.at >= s.lines.length) {
       const done = s.results.filter(Boolean), avg = Math.round(done.reduce((a, x) => a + x.score, 0) / (done.length || 1));
@@ -147,7 +271,7 @@ window.Speech = (() => {
     const line = s.lines[s.at];
     s.results[s.at] = alternatives ? Speech.best(line.de, alternatives) : { score: 100, self: true };
     hit(1); s.note = ""; draw();
-    if (!alternatives) say(line.de, "F", null, `[data-sp-hear="${s.at}"]`);
+    if (!alternatives) say(line.de, line.who === "A" ? "M" : "F", null, `[data-sp-hear="${s.at}"]`);
   }
 
   /* ---------------------------------------------------------------- Antworte! */
@@ -163,7 +287,7 @@ window.Speech = (() => {
     const [de, en, model] = q.items[q.i];
     root().innerHTML = `
       <section class="stage"><header class="stage-head"><a class="back-link" href="#/sprechen">Speak</a><h1 lang="de">Antworte!</h1><p class="lead">Question ${q.i + 1} of ${q.items.length}. Answer in a full sentence, about yourself.</p></header>
-        <div class="ask"><button class="button" type="button" data-qk-hear>${icon("sound")} Hear the question</button>${q.text || !TTS.supported ? `<p class="ask-text" lang="de">${esc(de)}</p><p class="subtle">${esc(en)}</p>` : `<button class="button ghost" type="button" data-qk-text>Show it in writing</button>`}</div>
+        <div class="ask"><div class="action-row"><button class="button" type="button" data-qk-hear>${icon("sound")} Hear the question</button>${UI.speedButton()}</div>${q.text || !TTS.supported ? `<p class="ask-text" lang="de">${esc(de)}</p><p class="subtle">${esc(en)}</p>` : `<button class="button ghost" type="button" data-qk-text>Show it in writing</button>`}</div>
         <div class="stage-controls" aria-live="polite">${q.note ? `<p class="feedback bad">${esc(q.note)}</p>` : ""}${q.heard ? `<div class="said"><small>You said</small><p lang="de">${esc(q.heard)}</p></div>` : ""}
           ${q.shown ? `<div class="said model"><small>One possible answer</small><p lang="de">${esc(model)} <button class="icon-btn" type="button" data-qk-model aria-label="Listen to the answer">${icon("sound")}</button></p></div><button class="button primary big" type="button" data-qk-next>${q.i === q.items.length - 1 ? "Finish" : "Next question"}</button>`
           : `${Speech.available ? micButton(q.busy ? "Listening …" : q.heard ? "Say it again" : "Answer") : ""}<button class="button" type="button" data-qk-show>${q.heard || !Speech.available ? "Compare with an answer" : "Skip to an answer"}</button>`}</div></section>`;
@@ -177,11 +301,17 @@ window.Speech = (() => {
       if (d.spRole) { TTS.stop(); const keep = s.help; start(s.mode, s.i); s.role = d.spRole; s.help = keep; draw(); }
       if (d.spHelp) { s.help = d.spHelp; draw(); }
       if (d.spLevel) { const { mode, i, role } = s; start(mode, i); s.role = role; s.help = d.spLevel; s.started = true; advance(); }
-      if (d.spHear) say(s.lines[d.spHear].de, s.lines[d.spHear].who === "A" ? "M" : "F");
+      if ("spRecord" in d) { if (capture) stopMemo(); else startMemo(); }
+      if ("spVoice" in d) playVoice();
+      if ("spModel" in d || d.spHear || "spMic" in d || "spSelf" in d) stopVoice();
+      if ("spModel" in d || d.spHear) {
+        const line = s.lines[d.spHear ?? s.at];
+        say(line.de, line.who === "A" ? "M" : "F");
+      }
       if ("spHold" in d) partner();
       if ("spSkip" in d) { const at = s.at; TTS.stop(); if (s.at === at) { s.at += 1; advance(); } }
       if ("spSelf" in d) { Speech.stop(); s.busy = false; record(null); }
-      if ("spAgain" in d) { s.results[s.at] = null; draw(); }
+      if ("spAgain" in d) { TTS.stop(); stopMemo(true); s.results[s.at] = null; draw(); }
       if ("spNext" in d) { TTS.stop(); s.at += 1; advance(); }
       if ("spMic" in d) {
         if (s.busy) { Speech.stop(); s.busy = false; draw(); return; }
@@ -203,7 +333,11 @@ window.Speech = (() => {
       }
     }
   });
-  window.addEventListener("hashchange", () => { Speech.stop(); });
+  function leaveStage() { stopMemo(true); Speech.stop(); }
+  window.addEventListener("hashchange", leaveStage, true);
+  window.addEventListener("pagehide", leaveStage);
+  // Background tabs can suspend the safety timer.
+  document.addEventListener("visibilitychange", () => { if (document.hidden && capture) stopMemo(); });
 
   P.register("sprechen", { title: "Speak", el: "view-speak", render(sub, id) {
     const i = Math.min(course.length, Math.max(1, Number(id) || 1)) - 1;

@@ -3,7 +3,7 @@
    (what comes next?), lesson gaps and the lesson’s unit-quiz items (choices, sentence tiles, typing).
    Principle: the goal is to understand, not to be right. Every answer shows an explanation,
    a wrong choice also explains what the chosen option means, and missed rounds come back once.
-   Relies on globals from index.html: course, grammarTopics, speakGerman, canSpeak, lessonIndex;
+   Relies on shared globals: course, grammarTopics, speakGerman, canSpeak, lessonIndex;
    and lessonGaps (lesson-gaps.js), unitQuizLessons (unit-quiz-data.js). */
 window.LessonPlay = (() => {
   const STORE = "sprechen-lesson-play-v1";

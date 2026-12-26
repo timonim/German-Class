@@ -1,7 +1,7 @@
 /* Wortbahn — the route through one lesson: warm-up, words, scene, grammar check, game, speaking, writing, Germany.
    Order: meet the German in use first, then the rule, then produce it. Each step gets a tick when it has been done.
    Data: LESSON_EXTRA (lesson-extra.js, and the same fields in lessons-s-bahn.js), course, LessonPlay, speak.js results.
-   Relies on globals from index.html: course, lessonIndex, speakGerman, canSpeak. */
+   Relies on shared globals: course, lessonIndex, speakGerman, canSpeak. */
 window.LessonSteps = (() => {
   const { esc, icon, shuffle, read, write, hit } = window.UI;
   const $ = id => document.getElementById(id), STORE = "sprechen-lesson-steps-v1", TEXTS = "sprechen-writing-v1";
@@ -94,6 +94,7 @@ window.LessonSteps = (() => {
     const box = b.closest("[data-quick]"), group = bank[box.dataset.quick], k = Number(b.dataset.pick), q = group.list[k], ok = b.textContent === q.right;
     box.querySelectorAll("[data-pick]").forEach(o => { o.disabled = true; if (o.textContent === q.right) o.classList.add("right"); else if (o === b) o.classList.add("wrong"); });
     box.querySelector(".quick-why").innerHTML = `<p class="lp-explain ${ok ? "ok" : "learn"}"><b>${ok ? "Right." : "Not quite."}</b> ${why(q, ok)}</p>`;
+    if (!ok && box.dataset.quick === "grammar") window.Mistakes.missTrap(i, k);
     hit(1); group.left.delete(k);
     if (!group.left.size) finish(box.dataset.quick);
   }

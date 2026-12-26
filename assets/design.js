@@ -2,7 +2,6 @@
 (() => {
   const { esc, icon, wall, train, sign, skin, LINES, GLAZES } = window.UI;
   const $ = id => document.getElementById(id), root = document.documentElement;
-  const NAMES = ["First words", "Daily life", "Home and errands", "Dates and catching up", "Making plans", "A1 exam bridge", "Getting around", "Work, travel, phone", "Opinions and plans", "Feelings and memories", "Offices and mishaps", "A2 exam bridge"];
 
   $("dsRun").innerHTML = train({ unit: 6, dest: "Design system" });
   wall($("dsWall"), { unit: 6, glaze: 8, mosaic: "palette" });
@@ -20,7 +19,7 @@
 
   const lum = c => { const [r, g, b] = [1, 3, 5].map(i => { const v = parseInt(c.slice(i, i + 2), 16) / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return ((x + .05) / (y + .05)).toFixed(1); };
-  $("linesBody").innerHTML = LINES.map((l, u) => `<tr style="${skin(u)}"><td><span class="line-no">${window.UI.lineName(u)}</span></td><td>${NAMES[u]}</td><td class="hide-s"><code>${l.c}</code></td><td>${ratio(l.c, l.on)} : 1</td><td><span class="deep">${l.deep}</span></td></tr>`).join("");
+  $("linesBody").innerHTML = LINES.map((l, u) => `<tr style="${skin(u)}"><td><span class="line-no">${window.UI.lineName(u)}</span></td><td>${esc(window.LANG?.unitNames?.[u] ?? `Unit ${u + 1}`)}</td><td class="hide-s"><code>${l.c}</code></td><td>${ratio(l.c, l.on)} : 1</td><td><span class="deep">${l.deep}</span></td></tr>`).join("");
 
   const grid = (id, items, draw) => { $(id).innerHTML = items.map(x => `<li><canvas class="wall" aria-hidden="true"></canvas><span>${x}</span></li>`).join(""); $(id).querySelectorAll("canvas").forEach((c, i) => wall(c, draw(i))); };
   grid("glazes", GLAZES.map(g => g.name), i => ({ unit: 3, glaze: i }));
@@ -33,7 +32,7 @@
 
   $("dsTrain").innerHTML = train({ unit: 1, dest: "Was isst du gern?" });
 
-  $("icons").innerHTML = ["home", "line", "mic", "exam", "book", "cards", "train", "sound", "play", "pause", "stop", "check", "close", "gear", "person", "exit"].map(n => icon(n)).join("");
+  $("icons").innerHTML = ["home", "line", "mic", "exam", "book", "cards", "train", "sound", "play", "pause", "stop", "check", "close", "search", "gear", "person", "exit"].map(n => icon(n)).join("");
 
   const run = $("motionTrain");
   run.innerHTML = train({ unit: 4, dest: "Einsteigen, bitte" });

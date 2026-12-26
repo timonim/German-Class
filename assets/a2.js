@@ -75,7 +75,12 @@ window.A2Exam = (() => {
     if (id) { saved.text[id] = event.target.value; write(STORE, saved); view().querySelector(`[data-a2-count="${id}"]`).textContent = wordNote(count(event.target.value), X.schreiben.find(w => w.id === id).range); }
     if (event.target.dataset?.a2Tick) { saved.checks[event.target.dataset.a2Tick] = event.target.checked; write(STORE, saved); }
   });
-  return { render(sub) {
+  // Only reading and listening are automatically scored. Each part has five questions.
+  function score() {
+    const parts = taken("lesen") + taken("hoeren");
+    return parts ? { points: total("lesen") + total("hoeren"), max: 5 * (X.lesen.length + X.hoeren.length) } : null;
+  }
+  return { score, render(sub) {
     const m = /^(lesen|hoeren)-(\d)$/.exec(sub || "");
     if (m) part(m[1], Number(m[2])); else if (sub === "schreiben") writing(); else if (sub === "sprechen") speaking(); else home();
   } };

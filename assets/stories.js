@@ -27,7 +27,7 @@
     root().innerHTML = `
       <article class="story" style="${skin(unit(s))}">
         <header class="station low"><canvas class="wall" aria-hidden="true"></canvas><div class="station-in">${window.UI.sign({ unit: unit(s), to: `Episode ${i + 1} of ${STORIES.length}, ${s.level}`, title: esc(s.title), lang: "de" })}</div></header>
-        <div class="story-in"><div class="story-tools">${TTS.supported ? `<button class="button primary" type="button" data-st-play>${icon("sound")} Read it to me</button>` : ""}<button class="button" type="button" data-st-en aria-pressed="false">Show English</button><a class="button ghost" href="#/geschichten">All episodes</a></div>
+        <div class="story-in"><div class="story-tools">${TTS.supported ? `<button class="button primary" type="button" data-st-play>${icon("sound")} Read it to me</button>` : ""}${UI.speedButton()}<button class="button" type="button" data-st-en aria-pressed="false">Show English</button><a class="button ghost" href="#/geschichten">All episodes</a></div>
           <p class="subtle">Tap an underlined word for its meaning. Tap the speaker to hear one sentence.</p>
           <ol class="lines">${s.lines.map(([de, en], n) => `<li data-line="${n}"><button class="icon-btn" type="button" data-st-line="${n}" aria-label="Listen to sentence ${n + 1}">${icon("sound")}</button><div><p lang="de">${glossed(s, de)}</p><p class="en" lang="en">${esc(en)}</p></div></li>`).join("")}</ol>
           <section class="story-quiz"><h2>Did you get it?</h2><div data-st-quiz></div></section></div></article>`;

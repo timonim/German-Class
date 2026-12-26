@@ -23,6 +23,7 @@ window.UI = (() => {
     <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
     <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></symbol>
     <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></symbol>
     <symbol id="i-exit" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
@@ -142,8 +143,21 @@ window.UI = (() => {
 
   /* ---------------------------------------------------------------- Settings, theme, backup */
   const SET = "sprechen-settings-v1";
-  const settings = read(SET, { exam: "", theme: "system" });
-  function setSetting(key, value) { settings[key] = value; write(SET, settings); applyTheme(); }
+  const settings = read(SET, { exam: "", theme: "system", speed: "normal" });
+  if (settings.speed !== "slow") settings.speed = "normal";
+  function setSetting(key, value) {
+    settings[key] = value; write(SET, settings);
+    if (key === "theme") applyTheme();
+    if (key === "speed") syncSpeed();
+  }
+  const speedButton = () => window.TTS?.supported ? `<button class="button small" type="button" data-speed-toggle aria-label="Slow speech" aria-pressed="${settings.speed === "slow"}">${icon("check")} Slow</button>` : "";
+  function syncSpeed() {
+    document.querySelectorAll("[data-speed-toggle], [data-speed-pick]").forEach(b => {
+      const pressed = settings.speed === (b.dataset.speedPick || "slow");
+      b.setAttribute("aria-pressed", pressed);
+      if (b.dataset.speedPick) b.classList.toggle("active", pressed);
+    });
+  }
   function applyTheme() {
     if (settings.theme === "system") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = settings.theme;
     const dark = settings.theme === "dark" || (settings.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
@@ -151,6 +165,15 @@ window.UI = (() => {
   }
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
   applyTheme();
+  const offline = document.querySelector(".offline-status");
+  if (offline) {
+    const updateConnection = () => {
+      offline.innerHTML = navigator.onLine ? "" : 'Offline<span class="sr-only">. Progress stays saved in this browser.</span>';
+    };
+    window.addEventListener("online", updateConnection);
+    window.addEventListener("offline", updateConnection);
+    updateConnection();
+  }
   /* name: null = not asked yet, "" = skipped. The course had one learner before names existed, so progress saved back then keeps its greeting. */
   if (settings.name === undefined && document.getElementById("view-start")) {
     const used = ["sprechen-a1-a2-36", "sprechen-a1-a2-32", "sprechen-a1-a2", "sprechen-a12-a2"].some(k => read(k, {}).complete?.length) || Object.keys(read("sprechen-srs-v1", {}).cards || {}).length > 0;
@@ -161,7 +184,19 @@ window.UI = (() => {
     const d = new Date(settings.exam + "T12:00:00"), now = new Date(); now.setHours(12, 0, 0, 0);
     return Number.isNaN(+d) ? null : Math.round((d - now) / 864e5);
   }
-  const backup = () => JSON.stringify({ app: "sprechen", saved: day(), data: Object.fromEntries(Object.keys(localStorage).filter(k => k.startsWith("sprechen-")).map(k => [k, localStorage.getItem(k)])) });
+  function downloadBackup() {
+    const lastBackup = Date.now();
+    const data = Object.fromEntries(Object.keys(localStorage).filter(k => k.startsWith("sprechen-")).map(k => [k, localStorage.getItem(k)]));
+    data[SET] = JSON.stringify({ ...settings, lastBackup });
+    const file = JSON.stringify({ app: "sprechen", saved: day(), data });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([file], { type: "application/json" }));
+    a.download = `wortbahn-${day()}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    setSetting("lastBackup", lastBackup);
+    document.querySelector(".backup-reminder")?.remove();
+  }
   function parseBackup(text) {
     const file = JSON.parse(text);
     const entries = Object.entries(file?.data || {}).filter(([k, v]) => k.startsWith("sprechen-") && typeof v === "string");
@@ -178,11 +213,6 @@ window.UI = (() => {
         if (event.target === d || event.target.closest("[data-close]")) { d.close(); return; }
         const theme = event.target.closest("[data-theme-pick]");
         if (theme) { setSetting("theme", theme.dataset.themePick); paint(); d.querySelector(`[data-theme-pick="${settings.theme}"]`).focus(); return; }
-        if (event.target.closest("[data-export]")) {
-          const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([backup()], { type: "application/json" })); a.download = `wortbahn-${day()}.json`; a.click();
-          setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-          d.querySelector("[data-note]").textContent = "Backup saved to your downloads.";
-        }
         if (event.target.closest("[data-import]")) d.querySelector("input[type=file]").click();
       });
       d.addEventListener("change", async event => {
@@ -204,14 +234,24 @@ window.UI = (() => {
         <header><h2 id="settingsTitle">Settings</h2><button class="icon-btn" type="button" data-close aria-label="Close">${icon("close")}</button></header>
         <label class="set-row"><span><b>First name</b><small>For the greeting on the start page.</small></span><input type="text" id="setName" maxlength="24" autocomplete="given-name" autocapitalize="words" spellcheck="false" value="${esc(settings.name || "")}"></label>
         <label class="set-row"><span><b>Exam date</b><small>Shows a countdown and a weekly target on the start page.</small></span><input type="date" id="examDate" value="${esc(settings.exam)}"></label>
+        <div class="set-row"><span><b>Speech speed</b></span><div class="seg" role="group" aria-label="Speech speed"><button type="button" data-speed-pick="normal">Normal</button><button type="button" data-speed-pick="slow">Slow</button></div></div>
         <div class="set-row"><span><b>Appearance</b></span><div class="seg" role="group" aria-label="Appearance">${["system", "light", "dark"].map(t => `<button type="button" data-theme-pick="${t}" class="${settings.theme === t ? "active" : ""}" aria-pressed="${settings.theme === t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join("")}</div></div>
         <div class="set-row stack"><span><b>Backup</b><small>Progress is stored only in this browser. Safari can delete it after a week without a visit, so save a copy now and then, or use one to move to another device.</small></span>
           <div class="action-row"><button class="button" type="button" data-export>Save backup</button><button class="button" type="button" data-import>Restore backup</button><input type="file" accept="application/json,.json" hidden></div><p class="subtle" role="status" data-note></p></div>
         <div class="set-row"><a class="link" href="welcome.html">Welcome page</a><a class="link" href="design.html">Design system</a></div>`;
+      syncSpeed();
     };
     paint(); d.showModal();
   }
   document.addEventListener("click", event => {
+    const exportButton = event.target.closest("[data-export]");
+    if (exportButton) {
+      downloadBackup();
+      const note = exportButton.closest("dialog")?.querySelector("[data-note]");
+      if (note) note.textContent = "Backup download started.";
+    }
+    const speed = event.target.closest("[data-speed-toggle], [data-speed-pick]");
+    if (speed) setSetting("speed", speed.dataset.speedPick || (settings.speed === "slow" ? "normal" : "slow"));
     if (event.target.closest("[data-open-settings]")) { document.getElementById("moreMenu")?.hidePopover?.(); openSettings(); }
     if (event.target.closest("#moreMenu a")) document.getElementById("moreMenu").hidePopover?.();
   });
@@ -236,5 +276,5 @@ window.UI = (() => {
     return h;
   }
 
-  return { moveTile, reserve, esc, mark, shuffle, read, write, icon, unitOf, lineName, LINES, GLAZES, line, skin, glazeOf, wall, sign, train, hit, today, week, studyDays, settings, setSetting, daysToExam, openSettings };
+  return { moveTile, reserve, esc, mark, shuffle, read, write, icon, unitOf, lineName, LINES, GLAZES, line, skin, glazeOf, wall, sign, train, hit, today, week, studyDays, settings, setSetting, speedButton, daysToExam, openSettings };
 })();

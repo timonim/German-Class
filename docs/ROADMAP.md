@@ -2,7 +2,7 @@
 
 Start here when you come back to the project. It says what was decided and why, what comes next, and how to turn the course into another language. How the code works is in the [README](../README.md); how it looks is in [design.html](../design.html).
 
-Last updated: 25 December 2026. When something is decided or finished, change it here in the same piece of work.
+Last updated: 26 December 2026. When something is decided or finished, change it here in the same piece of work.
 
 ## Where it stands
 
@@ -14,7 +14,7 @@ Not checked yet:
 
 - the German, by a native speaker
 - Safari, a real iPhone and a real Android phone
-- speech recognition with a real microphone
+- speech recognition and local playback of a recorded line with a real microphone
 
 ## Decisions
 
@@ -37,7 +37,7 @@ Names ruled out for German, because German courses already use them: Linie 1, Bi
 
 ### 1. Before advertising Wortbahn
 
-- [ ] Search the trademark registers (DPMA, EUIPO, TMview) for Wortbahn. Get a lawyer's check before spending real money on ads.
+- [ ] Search the trademark registers (DPMA, EUIPO, TMview) for Wortbahn. Searched 25 Dec 2026: no hits for Wortbahn or close spellings at DPMA (German, EU and international marks) or EUIPO. TMview blocked the search, so other national registers are still open, and nobody has checked for similar-sounding marks. Get a lawyer's check before spending real money on ads.
 - [ ] Register wortbahn.com, wortbahn.app and wortbahn.de. All three looked free on 25 December 2026.
 - [ ] Have a native speaker read the lessons, stories and exams.
 - [ ] Test on a real iPhone and Android phone, including the microphone.
@@ -86,11 +86,11 @@ Draw the city's trains and signs yourself and leave out transport companies' log
 
 **Recommended, not decided: one shared app with a folder of content per language.** With a fork per language, every bug fix has to be made in every copy. A fork is only quicker for a throwaway trial.
 
-German is still mixed into the code. To separate it:
+Progress on separating German from the shared code:
 
-1. Move the 36 lessons, the grammar and the word list out of `index.html` into data files. Lessons 37 to 48 in `assets/lessons-s-bahn.js` already have the right shape.
-2. Put everything about the language in one settings file: name, `de-DE` voice, `lang="de"`, articles, special letters, line names, colours, people in the lessons, storage name.
-3. Make these read from it: `practice.js`, `lesson-play.js`, `today.js` (der/die/das), `exam.js` and `keyboard.js` (umlauts), `tts.js` and `speak.js` (voice, numbers, names).
+1. Lessons 1 to 36, grammar, pronunciation, revision and the first 200 words are in `assets/course-data.js`. `assets/course-state.js` appends lessons 37 to 48 from `assets/lessons-s-bahn.js` before restoring progress.
+2. `assets/lang-de.js` defines the course name, language code, locale, articles, special letters, speakers, unit names and storage prefix. Line colours and U/S numbers still live in `assets/ui.js`.
+3. Today and Design use the unit names. The daily session uses the articles, and speech and dialogue use the locale and speaker names. Still to adapt are article handling in practice and lesson games, the exam and keyboard letters, voice selection, number handling and German language tags.
 4. Treat the exam as separate for each language. `exam.js`, `a2.js` and their data follow the Goethe exam closely, so a DELF or DELE needs its own.
 5. Check that Wortbahn works exactly as before, with old progress. Only then add the second language.
 
