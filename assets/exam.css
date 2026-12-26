@@ -43,11 +43,11 @@
 @media (hover: hover) and (pointer: fine) { .ex-choice:hover:not(:disabled), .ex-ad:hover:not(:disabled), .ex-box:hover:not(:disabled), .ex-score-btn:hover { border-color: var(--line-strong); background: var(--card); } }
 .ex-letter { display: grid; flex: 0 0 auto; width: 30px; height: 30px; place-items: center; border-radius: var(--r-control); color: var(--muted); background: var(--chip); font-size: var(--text-small); font-weight: 600; }
 .ex-choice.chosen, .ex-ad.chosen, .ex-box.chosen, .ex-score-btn.chosen { border-color: var(--accent); background: var(--accent-bg); }
-.ex-choice.chosen .ex-letter, .ex-ad.chosen .ex-letter { color: #fff; background: var(--accent); }
+.ex-choice.chosen .ex-letter, .ex-ad.chosen .ex-letter { color: var(--card); background: var(--accent); }
 .ex-choice.right, .ex-ad.right { border-color: var(--ok); background: var(--ok-bg); }
-.ex-choice.right .ex-letter, .ex-ad.right .ex-letter { color: #fff; background: var(--ok); }
+.ex-choice.right .ex-letter, .ex-ad.right .ex-letter { color: var(--card); background: var(--ok); }
 .ex-choice.wrong, .ex-ad.wrong { border-color: var(--bad); background: var(--bad-bg); }
-.ex-choice.wrong .ex-letter, .ex-ad.wrong .ex-letter { color: #fff; background: var(--bad); }
+.ex-choice.wrong .ex-letter, .ex-ad.wrong .ex-letter { color: var(--card); background: var(--bad); }
 .ex-choice:disabled, .ex-ad:disabled, .ex-box:disabled { cursor: default; }
 .ex-why { margin: 12px 0 0; padding: 10px 14px; border-radius: var(--r-control); color: var(--muted); background: var(--field); font-size: var(--text-small); }
 .ex-item .transcript { margin: 12px 0 0; }
@@ -100,7 +100,7 @@
 .ex-speak-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .ex-rec { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 6px 0; }
 .ex-rec audio { height: 40px; max-width: 100%; }
-.ex-rec-on { color: #fff !important; border-color: var(--bad) !important; background: var(--bad) !important; }
+.ex-rec-on { color: var(--card) !important; border-color: var(--bad) !important; background: var(--bad) !important; }
 .ex-rec-dot { color: var(--bad); font-size: var(--text-small); font-weight: 600; }
 .ex-rec-dot::before { content: "● "; animation: ex-blink 1s steps(2) infinite; }
 @keyframes ex-blink { 50% { opacity: 0; } }

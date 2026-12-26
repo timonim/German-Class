@@ -839,7 +839,7 @@
   });
   document.addEventListener("keydown", event => {
     if (event.defaultPrevented || event.isComposing || event.target.isContentEditable ||
-        document.querySelector("dialog[open], #moreMenu:popover-open")) return;
+        document.querySelector("dialog[open], :is(#moreMenu:popover-open)")) return;
     const typing = event.target.closest?.("input, textarea, select");
     if (typing && event.key === "Enter" && event.target.matches("input[data-answers], [data-field]")) {
       event.preventDefault();

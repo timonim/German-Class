@@ -148,14 +148,20 @@ window.A1Exam = (() => {
     return esc(text).replace(TRAP_RE, match => `<mark class="ex-trap">${match}</mark>`);
   }
 
+  /* The label of a listening button. Icon and words change; the button keeps its size (.ex-play). */
+  const playLabel = (status, times, train) => {
+    const [name, text] = status === "playing" ? ["pause", "Pause"] : status === "paused" ? ["play", "Weiter"]
+      : status === "done" ? (train ? ["play", "Noch einmal"] : ["check", "Gehört"]) : ["play", `Abspielen (${times === 2 ? 2 : 1}×)`];
+    return `${UI.icon(name)}<span>${text}</span>`;
+  };
+
   function playButton(key, item, times, state) {
     const status = state.plays[key];
     if (!canTTS) return `<details class="transcript" open><summary>Audio unavailable in this browser. Read the transcript.</summary><div class="reading-text" lang="de">${item.lines.map(([, t]) => esc(t)).join("<br>")}</div></details>`;
     const active = status === "playing" || status === "paused";
-    const label = status === "done" ? (state.train ? "↻ Noch einmal" : "✓ Gehört") : status === "playing" ? "⏸ Pause" : status === "paused" ? "▶ Weiter" : times === 2 ? "▶ Abspielen (2×)" : "▶ Abspielen (1×)";
     const disabled = status === "done" && !state.train;
     const slowBtn = state.train ? `<button class="button small ghost ex-slow" type="button" data-x-play="${esc(key)}" data-times="1" data-rate="0.72">0.75×</button>` : "";
-    return `<button class="button small ex-play ${status === "done" ? "done" : active ? "playing" : ""}" type="button" data-x-play="${esc(key)}" data-times="${times}" ${disabled ? "disabled" : ""}>${label}</button>${slowBtn}`;
+    return `<button class="button small ex-play ${status === "done" ? "done" : active ? "playing" : ""}" type="button" data-x-play="${esc(key)}" data-times="${times}" ${disabled ? "disabled" : ""}>${playLabel(status, times, state.train)}</button>${slowBtn}`;
   }
 
   function choiceRow(key, options, value, state, item) {
@@ -316,7 +322,7 @@ window.A1Exam = (() => {
     const deadline = module && run.deadlines[module];
     return `
       <div class="ex-bar">
-        <button class="button small ghost" type="button" data-x-pause>✕ Pause</button>
+        <button class="button small" type="button" data-x-pause>${UI.icon("pause")}<span>Pause<span class="ex-pause-what"> exam</span></span></button>
         <span class="ex-bar-title">${esc(set.title)} · <b>${esc(STEP_LABEL[key])}</b></span>
         ${deadline ? `<span class="ex-timer" data-deadline="${deadline}" role="timer" aria-label="Time left"></span>` : key[0] === "h" ? `<span class="ex-timer muted">ca. 20 Min.</span>` : ""}
       </div>
@@ -1461,12 +1467,12 @@ window.A1Exam = (() => {
         const isCurrent = (s === "playing" || s === "paused") && (!activeBtn || btn === activeBtn);
         if (btn.dataset.rate) {
           btn.disabled = false;
-          btn.textContent = isCurrent ? (s === "paused" ? "▶ Weiter" : "⏸ Pause") : "0.75×";
+          btn.innerHTML = isCurrent ? playLabel(s) : "0.75×";
           btn.classList.toggle("playing", isCurrent);
           return;
         }
         btn.disabled = s === "done" && !state.train;
-        btn.textContent = isCurrent ? (s === "paused" ? "▶ Weiter" : "⏸ Pause") : s === "done" ? (state.train ? "↻ Noch einmal" : "✓ Gehört") : Number(btn.dataset.times) === 2 ? "▶ Abspielen (2×)" : "▶ Abspielen (1×)";
+        btn.innerHTML = playLabel(isCurrent || s === "done" ? s : "", Number(btn.dataset.times), state.train);
         btn.classList.toggle("done", s === "done");
         btn.classList.toggle("playing", isCurrent);
       });

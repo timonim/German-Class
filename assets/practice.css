@@ -102,7 +102,6 @@ body:not([data-view]) #view-lessons { display: block; }
 .flashcard { position: relative; min-height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 52px 28px 34px; border: 1px solid var(--line); border-radius: var(--r-panel); text-align: center; background: linear-gradient(180deg, var(--note-bg), var(--field)); box-shadow: var(--shadow); cursor: pointer; user-select: none; -webkit-user-select: none; transition: transform .15s ease; }
 .flashcard.flipped { cursor: default; }
 @media (hover: hover) and (pointer: fine) { .flashcard:not(.flipped):hover { border-color: var(--line-strong); } }
-.flashcard:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .flash-top { position: absolute; top: 14px; right: 14px; left: 14px; display: flex; align-items: center; justify-content: space-between; }
 .card-tag { padding: 3px 10px; border-radius: 999px; font-size: var(--text-label); font-weight: 600; }
 .card-tag.new { color: var(--accent); background: var(--accent-bg); }
@@ -125,7 +124,7 @@ body:not([data-view]) #view-lessons { display: block; }
 .rate.easy { border-color: var(--line-strong); background: var(--accent-bg); } .rate.easy b { color: var(--accent); }
 #cardStage > .button.wide { margin-top: 16px; min-height: 54px; font-size: var(--text-body); }
 .kbd-hint { display: none; }
-@media (hover: hover) and (pointer: fine) {
+@media (hover: hover) and (pointer: fine) and (min-width: 681px) {
   .kbd-hint { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px; margin: 12px 0 0; }
   .kbd-hint kbd { padding: 1px 5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: var(--r-s); background: var(--card); font: 500 var(--text-label)/1.4 "Fira Sans", sans-serif; }
 }
@@ -226,9 +225,9 @@ body:not([data-view]) #view-lessons { display: block; }
 .option:disabled { cursor: default; }
 .option-key { display: grid; flex: 0 0 auto; width: 30px; height: 30px; place-items: center; border-radius: var(--r-control); color: var(--muted); background: var(--chip); font-size: var(--text-label); font-weight: 600; }
 .option.correct { border-color: var(--ok); background: var(--ok-bg); }
-.option.correct .option-key { color: #fff; background: var(--ok); }
+.option.correct .option-key { color: var(--card); background: var(--ok); }
 .option.wrong { border-color: var(--bad); background: var(--bad-bg); }
-.option.wrong .option-key { color: #fff; background: var(--bad); }
+.option.wrong .option-key { color: var(--card); background: var(--bad); }
 .quiz-feedback:empty { display: none; }
 .quiz-feedback { display: grid; gap: 12px; margin-top: 18px; }
 .feedback { padding: 14px 16px; border-radius: var(--r-panel); }

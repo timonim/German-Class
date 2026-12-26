@@ -22,9 +22,9 @@
 @media (hover: hover) and (pointer: fine) { .lp-option:hover:not(:disabled) { border-color: var(--ink); background: var(--card); } }
 .lp-option:disabled { cursor: default; }
 .lp-option.right { border-color: var(--ok); background: var(--ok-bg); }
-.lp-option.right .ex-letter { color: #fff; background: var(--ok); }
+.lp-option.right .ex-letter { color: var(--card); background: var(--ok); }
 .lp-option.wrong { border-color: var(--bad); background: var(--bad-bg); }
-.lp-option.wrong .ex-letter { color: #fff; background: var(--bad); }
+.lp-option.wrong .ex-letter { color: var(--card); background: var(--bad); }
 
 .lp-bubble { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; max-width: 520px; padding: 12px 16px; border-radius: var(--r-panel); background: var(--accent-bg); font-size: var(--text-body); }
 .lp-hint, .lp-rule { color: var(--muted); font-size: var(--text-small); }

@@ -18,6 +18,18 @@ The start page asks for a first name once (optional, `settings.name`) and uses i
 
 Settings holds the name, exam date, appearance, speech speed and backup. The Slow buttons in lessons, stories and Speak share the same setting. Changes apply from the next spoken line. Progress lives only in the browser under keys that start with `sprechen-`; the backup file contains all of them. The course used to be called Sprechen!; those keys and the `sprechen` marker in backups keep the old name on purpose, so nobody loses progress.
 
+Today offers a backup after seven study days. Downloading a backup or choosing **Later** postpones the reminder for 14 days. The export and snooze times are stored in `sprechen-settings-v1` as `lastBackup` and `backupSnoozed`.
+
+## Keyboard shortcuts
+
+| View | Keys |
+|---|---|
+| Flashcards | Space or Enter reveals the answer. 1–4 choose Again, Hard, Good or Easy. R plays the German audio. |
+| Daily session | 1–4 select an available option. Enter continues after an answer. R replays available audio. |
+| Lesson | Alt+Left or `[` opens the previous lesson. Alt+Right or `]` opens the next. |
+
+These shortcuts pause in text fields, selectors, editable content and open dialogs. Space and Enter still activate focused buttons.
+
 ## Design
 
 The look comes from the Berlin U-Bahn. **[design.html](design.html) is the design system**: it explains the rules and shows every colour, sign, wall, train and control live, using the site's own code. In short:

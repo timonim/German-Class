@@ -94,8 +94,7 @@ details.panel > summary, .lesson-resource-body {
 .lesson-steps li::before { content: none !important; }
 .lesson-steps button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 36px; padding: 2px 0 2px 11px; border: 0; color: var(--muted); background: none; font: inherit; font-size: var(--text-small); text-align: start; cursor: pointer; }
 .lesson-steps i { display: grid; flex: none; width: 22px; height: 22px; place-items: center; border: 2px solid var(--line-strong); border-radius: 50%; }
-.lesson-steps .done i { border-color: var(--ok); color: #fff; background: var(--ok); }
-:root[data-theme="dark"] .lesson-steps .done i { color: #10201a; }
+.lesson-steps .done i { border-color: var(--ok); color: var(--card); background: var(--ok); }
 .lesson-steps i .ic { width: 14px; height: 14px; stroke-width: 3; }
 .recall { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .recall li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
