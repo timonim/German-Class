@@ -570,3 +570,15 @@ body.hide-english .reading-line.revealed .english { visibility: visible; } body.
 .ex-play .ic, .ex-slow .ic, .ex-bar [data-x-pause] .ic { flex: none; width: 18px; height: 18px; }
 .ex-play.playing, .ex-slow.playing { border-color: var(--accent); background: var(--card); } .playing .ic { color: var(--accent); }
 @media (max-width: 480px) { .ex-pause-what { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+
+/* Exam mix: the exam's own texts and signs inside the calm task screen of the daily session. */
+.mix .session-top { margin-bottom: 28px; } .mix .ex-letter-text { box-shadow: none; }
+.mix .task > div:first-child h1 { color: var(--ink); font-weight: 600; } .mix .task > div:first-child p { color: var(--muted); }
+.mix-play { display: flex; align-items: center; gap: 16px; } .mix-play .play { flex: none; width: 76px; height: 76px; }
+.mix-form { display: grid; gap: 14px; } .mix-form input { min-height: 54px; padding: 8px 14px; border: 1.5px solid var(--line-strong); border-radius: var(--r-control); color: var(--ink); background: var(--field); font: inherit; }
+.mix-form input.is-ok { border-color: var(--ok); background: var(--ok-bg); } .mix-form input.is-wrong { border-color: var(--bad); background: var(--bad-bg); }
+.mix-order ol { display: grid; gap: 8px; margin: 10px 0; padding: 0; list-style: none; } .mix-order li { border-radius: var(--r-control); } .mix-order li.correct { padding: 8px 12px; background: var(--ok-bg); } .mix-order li.wrong { padding: 8px 12px; background: var(--bad-bg); }
+.mix-order li button { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: var(--r-control); color: var(--ink); background: var(--field); font: inherit; text-align: left; cursor: pointer; } .mix-order .mix-hole { min-height: 44px; border: 1.5px dashed var(--line-strong); }
+.mix-cards { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; } .mix-cards li { padding: 8px 14px; border-radius: var(--r-control); background: var(--chip); }
+.look small { flex-basis: 100%; }
+.start + .start { margin-top: 20px; }

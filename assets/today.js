@@ -157,8 +157,8 @@
       if (kind === "trap") {
         const trap = LESSON_EXTRA[i]?.traps?.[k];
         if (trap) {
-          const [right, wrong, why] = trap;
-          found.push({ type: "trap", id, right, why, options: shuffle([right, wrong]) });
+          const [right, wrong, why, second, cue] = trap;
+          found.push({ type: "trap", id, right, why, cue, options: shuffle([right, wrong, second]) });
         }
       } else if (kind === "gap") {
         const item = gaps.find(([text]) => "gap:" + text === id);
@@ -174,6 +174,8 @@
     }
     return found.map(t => ({ ...t, review: true }));
   }
+  // One extra tile: the form learners mix up with a word in the sentence.
+  const MIXED_UP = { mich: "mir", mir: "mich", dich: "dir", dir: "dich", den: "dem", dem: "den", einen: "ein", eine: "einen", ein: "einen", einem: "einen", bin: "ist", ist: "bin", sind: "ist", habe: "hat", hat: "habe", hast: "habe", kann: "kannst", kannst: "kann", muss: "musst", möchte: "möchten", am: "im", im: "am", um: "am", nach: "zu", zur: "zum", zum: "zur", ins: "im", meine: "mein", deine: "dein", keine: "kein", uns: "sich" };
   function build() {
     const reach = P.nextLesson(), from = Math.max(0, reach - 7), near = course.slice(from, reach + 1);
     const phrases = P.uniqBy(near.flatMap(l => l.phrases), x => x[0]), take = (list, n) => shuffle(list).slice(0, n);
@@ -183,9 +185,9 @@
     const topics = [...D.gaps].sort((a, b) => (P.progress.gaps[a.id] || 0) - (P.progress.gaps[b.id] || 0));
     const lessonGap = take(lessonGaps.slice(from, reach + 1).flat(), 2), grammar = reach >= 5 ? take(topics[0].items, 1) : [];
     const gap = [...grammar, ...lessonGap].slice(0, 2).map(([text, hint]) => ({ type: "gap", text, hint, grammar: grammar.some(g => g[0] === text) }));
-    const listen = take(phrases, 2).map(([de, en]) => ({ type: "listen", de, en, options: shuffle([en, ...take(phrases.filter(p => p[1] !== en), 2).map(p => p[1])]) }));
+    const listen = take(phrases, 2).map(([de, en]) => ({ type: "listen", de, en, options: shuffle([en, ...UI.similar(phrases.map(p => p[1]), en, 2)]) }));
     const tiles = take(near.flatMap(l => l.dialogue).filter(([, de]) => { const n = words(de).length; return n >= 4 && n <= 8 && !/[.!?…] ./.test(de); }), 2)
-      .map(([, de, en]) => { const w = words(de).map(x => x.replace(/[.,!?;:]/g, "")); return { type: "tiles", de, en, first: w[0], rest: w.slice(1), bank: shuffle(w.slice(1).map((x, i) => ({ x, i }))), picked: [] }; });
+      .map(([, de, en]) => { const w = words(de).map(x => x.replace(/[.,!?;:]/g, "")); const odd = shuffle(w.slice(1).map(x => MIXED_UP[x]).filter(x => x && !w.includes(x)))[0]; return { type: "tiles", de, en, first: w[0], rest: w.slice(1), odd, bank: shuffle([...w.slice(1), ...(odd ? [odd] : [])].map((x, i) => ({ x, i }))), picked: [] }; });
     const nouns = take(P.nounPool(), 1).map(([art, noun, en]) => ({ type: "article", art, noun, en }));
     const speak = take(phrases.filter(p => words(p[0]).length >= 3 && words(p[0]).length <= 9), 1).map(([de, en]) => ({ type: "speak", de: de.split(" / ")[0], en }));
     // Replace tasks of the same kind first. Keep listening, tiles and speaking in the mix.
@@ -231,11 +233,11 @@
         ${a ? "" : `<div class="umlaut-bar">${["ä", "ö", "ü", "ß"].map(c => `<button type="button" data-insert="${c}">${c}</button>`).join("")}</div><button class="button primary big" type="submit">Check</button>`}</form>`;
     }
     if (t.type === "listen" || t.type === "trap") {
-      const cue = t.type === "trap" ? "" : TTS.supported ? `<button class="play" type="button" data-td-say="${esc(t.de)}" aria-label="Play the sentence">${icon("sound")}</button>` : `<p class="big-de" lang="de">${esc(t.de)}</p>`;
+      const cue = t.type === "trap" ? (t.cue ? `<p class="big-cue small">${esc(t.cue)}</p>` : "") : TTS.supported ? `<button class="play" type="button" data-td-say="${esc(t.de)}" aria-label="Play the sentence">${icon("sound")}</button>` : `<p class="big-de" lang="de">${esc(t.de)}</p>`;
       body = `${cue}<div class="options" lang="${t.type === "trap" ? "de" : "en"}">${t.options.map((o, i) => `<button class="option ${a ? (o === (t.right ?? t.en) ? "correct" : a.pick === i ? "wrong" : "") : ""}" type="button" data-td-pick="${i}" ${a ? "disabled" : ""}><span>${esc(o)}</span></button>`).join("")}</div>`;
     }
-    if (t.type === "tiles") body = `<p class="big-cue small">${esc(t.en)}</p><div class="tile-row tile-answer" lang="de" style="min-height:${t.hold || 0}px"><span class="word-tile fixed">${esc(t.first)}</span>${t.picked.map((k, n) => `<button class="word-tile" type="button" data-td-back="${n}" ${a ? "disabled" : ""}>${esc(t.bank[k].x)}</button>`).join("")}</div>
-      ${a ? "" : `<div class="tile-row" lang="de">${t.bank.map((b, k) => t.picked.includes(k) ? `<span class="word-tile gone" aria-hidden="true">${esc(b.x)}</span>` : `<button class="word-tile" type="button" data-td-tile="${k}">${esc(b.x)}</button>`).join("")}</div><button class="button primary big" type="button" data-td-tiles ${t.picked.length < t.bank.length ? "disabled" : ""}>Check</button>`}`;
+    if (t.type === "tiles") body = `<p class="big-cue small">${esc(t.en)}</p>${t.odd ? `<p class="subtle">One word is left over.</p>` : ""}<div class="tile-row tile-answer" lang="de" style="min-height:${t.hold || 0}px"><span class="word-tile fixed">${esc(t.first)}</span>${t.picked.map((k, n) => `<button class="word-tile" type="button" data-td-back="${n}" ${a ? "disabled" : ""}>${esc(t.bank[k].x)}</button>`).join("")}</div>
+      ${a ? "" : `<div class="tile-row" lang="de">${t.bank.map((b, k) => t.picked.includes(k) ? `<span class="word-tile gone" aria-hidden="true">${esc(b.x)}</span>` : `<button class="word-tile" type="button" data-td-tile="${k}">${esc(b.x)}</button>`).join("")}</div><button class="button primary big" type="button" data-td-tiles ${t.picked.length < 2 ? "disabled" : ""}>Check</button>`}`;
     if (t.type === "article") body = `<p class="big-de" lang="de"><span class="${a ? "art-" + t.art : "article-blank"}">${a ? t.art : "…"}</span> ${esc(t.noun)}</p><p class="subtle">${esc(t.en)}</p><div class="artikel-buttons">${articles.map(x => `<button type="button" class="art-btn art-${x} ${a ? (x === t.art ? "correct" : x === a.pick ? "wrong" : "dim") : ""}" data-td-art="${x}" ${a ? "disabled" : ""}>${x}</button>`).join("")}</div>`;
     if (t.type === "speak") body = `<p class="big-cue">${esc(t.en)}</p>${a ? "" : `${t.note ? `<p class="feedback bad" role="status">${esc(t.note)}</p>` : ""}${Speech.available ? `<button class="mic" type="button" data-td-mic>${icon("mic")}<span>${t.busy ? "Listening …" : "Speak"}</span></button>` : ""}<button class="button" type="button" data-td-said>I said it. Show the sentence</button>`}`;
     const model = { trap: () => t.right, gap: () => P.gapParts(t.text).map((p, i) => i % 2 ? p.split("|")[0] : p).join(""), listen: () => t.de, tiles: () => t.de, speak: () => t.de }[t.type]?.();

@@ -151,6 +151,36 @@ check("Course, plans, grammar, gaps and unit quizzes", expect => {
   return `${units} units × ${stops} lessons`;
 });
 
+check("Questions that give the answer away", expect => {
+  const data = snapshot(site, "{course, LESSON_EXTRA, lessonGaps, unitQuizLessons}");
+  const words = text => text.toLocaleLowerCase("de").replace(/[.,!?;:]/g, "").split(/\s+/);
+  const different = list => list.every(nonempty) && new Set(list.map(text => text.trim())).size === list.length;
+  let longest = 0, choices = 0;
+  for (let i = 0; i < lessons; i++) {
+    const label = `Lesson ${i + 1}`, extra = data.LESSON_EXTRA[i];
+    extra.q.forEach(([, ...rest], k) => {
+      const line = rest.pop();
+      expect(rest.length === 3 && different(rest), `${label}, scene question ${k + 1}: needs three different answers`);
+      expect(nonempty(data.course[i].dialogue[line]?.[1]), `${label}, scene question ${k + 1}: no dialogue line ${line}`);
+      choices++;
+      if (rest[0].length > Math.max(rest[1].length, rest[2].length) + 3) longest++;
+    });
+    extra.traps.forEach(([right, wrong, , second], k) =>
+      expect(different([right, wrong, second]), `${label}, grammar pair ${k + 1}: needs three different sentences`));
+    const gaps = data.lessonGaps[i].map(([text]) => text.match(/\[(.+?)\]/)?.[1]);
+    for (const [prompt, answer, , wrong, orders, decoys] of data.unitQuizLessons[i]) {
+      if (wrong) { expect(different([answer, ...wrong]), `${label}: repeated choice in "${prompt}"`); continue; }
+      if (words(answer).length === 1) { expect(!gaps.includes(answer), `${label}: "${answer}" is also a gap in this lesson`); continue; }
+      expect(decoys?.length >= 1 && decoys.length <= 2, `${label}: "${answer}" needs one or two extra tiles`);
+      for (const word of decoys || []) expect(!words(answer).includes(word), `${label}: extra tile "${word}" belongs in "${answer}"`);
+      for (const order of orders || []) expect(words(order).sort().join() === words(answer).sort().join(), `${label}: "${order}" uses other words`);
+    }
+  }
+  // If the right answer stands out by its length, nobody has to understand the dialogue.
+  expect(longest / choices < 0.2, `The right scene answer is clearly the longest in ${longest} of ${choices} questions`);
+  return `${choices} scene questions, the right answer stands out by length in ${longest}`;
+});
+
 check("Welcome route map", expect => {
   // UNITS is private to the welcome page's IIFE. Return it before drawing the map.
   const source = read("assets/welcome.js").replace(/\bconst\s+UNITS\s*=\s*/, "return ");
@@ -241,6 +271,50 @@ check("Goethe A1 mock exams", expect => {
     expect(gaps.every(field => field.a?.length), `${id}: form gap without an answer`);
   }
   return `${sets.length} complete sets`;
+});
+
+check("Exam mix tasks", expect => {
+  const A = snapshot(site, "window.EXAM_MIX_A1"), B = snapshot(site, "window.EXAM_MIX_A2");
+  let count = 0;
+  const pick = (where, options, right, ...texts) => {
+    count++;
+    expect(options.length > 1 && options.every(nonempty) && new Set(options).size === options.length, `${where}: options missing or repeated`);
+    expect(Number.isInteger(right) && right >= 0 && right < options.length, `${where}: no such right option`);
+    expect(texts.every(nonempty), `${where}: empty text`);
+  };
+  const spoken = (where, lines) => expect(lines.length > 0 && lines.every(x => /^[FMD]: \S/.test(x)), `${where}: a spoken line needs F:, M: or D:`);
+  const truth = (where, list) => {
+    list.forEach(([q, yes], i) => { count++; expect(nonempty(q) && typeof yes === "boolean", `${where} ${i + 1}: incomplete`); });
+    const share = list.filter(x => x[1]).length / list.length;
+    expect(share >= .35 && share <= .65, `${where}: ${Math.round(share * 100)}% true, one answer is too likely`);
+  };
+  const letters = (where, list) => list.forEach(([id, task, points, model]) => { count += points.length; expect(nonempty(id) && nonempty(task) && points.length === 3 && nonempty(model), `${where} ${id}: incomplete`); });
+  const shared = (level, D) => {
+    D.reply.forEach(([line, o, a, why], i) => { pick(`${level} reply ${i + 1}`, o, a, why); spoken(`${level} reply ${i + 1}`, [line]); });
+    D.gap.forEach(([task, text, o, a, why], i) => pick(`${level} gap ${i + 1}`, o, a, task, text, why));
+    D.order.forEach(([task, lines], i) => { count++; expect(nonempty(task) && lines.length >= 6 && new Set(lines).size === lines.length, `${level} order ${i + 1}: incomplete`); });
+  };
+  for (const part of ["hear1", "hear3"]) A[part].forEach(([q, o, a, ...lines], i) => { pick(`A1 ${part} ${i + 1}`, o, a, q); spoken(`A1 ${part} ${i + 1}`, lines); });
+  truth("A1 hear2", A.hear2); A.hear2.forEach((x, i) => spoken(`A1 hear2 ${i + 1}`, x.slice(2)));
+  truth("A1 texts", A.texts.flatMap(x => x[2])); truth("A1 signs", A.signs.map(x => x.slice(2)));
+  A.ads.forEach(([q, one, two, a, why], i) => pick(`A1 ads ${i + 1}`, [one[0], two[0]], a, q, one[1], two[1], why));
+  A.forms.forEach(([title, text, fields]) => fields.forEach(([label, answers, how]) => {
+    count++;
+    expect(nonempty(label) && answers.every(nonempty), `Form ${title}, ${label}: incomplete`);
+    const digits = x => x.replace(/\D/g, "");
+    expect(text.includes(answers[0]) || answers.some(x => text.includes(x)) || /insgesamt/.test(label) || how === "digits" && digits(text).includes(digits(answers[0])), `Form ${title}, ${label}: the answer is not in the text`);
+  }));
+  letters("A1 letter", A.letters); shared("A1", A);
+  count += A.ask.flatMap(x => x[1]).length + A.request.length + A.intro.length;
+  for (const part of ["hear1", "hear3"]) B[part].forEach(([q, o, a, why, ...lines], i) => { pick(`A2 ${part} ${i + 1}`, o, a, q, why); spoken(`A2 ${part} ${i + 1}`, lines); });
+  B.weeks.forEach(([name, o, days, ...lines]) => { spoken(`A2 week ${name}`, lines); days.forEach(([day, a, why]) => pick(`A2 week ${name} ${day}`, o, a, why)); expect(new Set(days.map(x => x[1])).size === days.length, `A2 week ${name}: an answer is used twice`); });
+  truth("A2 talks", B.talks.flatMap(x => x[0])); B.talks.forEach((x, i) => spoken(`A2 talk ${i + 1}`, x.slice(1)));
+  for (const part of ["articles", "boards", "mails"]) B[part].forEach(([title, text, items]) => items.forEach(([q, o, a, why]) => pick(`A2 ${title}`, o, a, q, text, why)));
+  B.ads.forEach(([text, people], i) => people.forEach(([q, right, why]) => { count++; expect((right === "X" || text.includes(`${right}) `)) && nonempty(q) && nonempty(why), `A2 ads ${i + 1}: ${q}`); }));
+  letters("A2 sms", B.sms); letters("A2 mail", B.mail); shared("A2", B);
+  for (const [topic, cards, model] of [...B.tell, ...B.plan]) { count++; expect(nonempty(topic) && cards.length === 4 && nonempty(model), `A2 speaking: ${topic}`); }
+  count += B.ask.length;
+  return `${count} tasks`;
 });
 
 check("Local page and service worker assets", expect => {

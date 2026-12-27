@@ -63,8 +63,13 @@ window.LessonSteps = (() => {
   }
 
   /* ---------------------------------------------------------------- a question with options: right or wrong at once, with the reason */
-  const why = (q, ok) => q.why ? esc(q.why) : ok ? "" : `The right answer is marked.${canSpeak ? " Listen once more for it." : ""}`;
-  const question = (q, k, group, german) => `<div class="quick" data-quick="${group}"><p class="quick-q"${german ? ' lang="de"' : ""}>${esc(q.q)}</p><div class="lp-options">${q.options.map(o => `<button class="lp-option" type="button" data-pick="${k}"${q.german ? ' lang="de"' : ""}>${esc(o)}</button>`).join("")}</div><div class="hold"><p class="lp-explain learn ghost" aria-hidden="true"><b>Not quite.</b> ${why(q, false)}</p><div class="quick-why" aria-live="polite"></div></div></div>`;
+  // The line with the answer. A short reply only makes sense after its question.
+  const proof = n => {
+    const lines = course[i].dialogue, [who, de] = lines[n], before = lines[n - 1];
+    return before && before[0] !== who && before[1].endsWith("?") && de.split(" ").length < 12 ? [before, lines[n]] : [lines[n]];
+  };
+  const why = q => q.why ? esc(q.why) : `<span lang="de">${q.proof.map(l => `„${esc(l[1])}“`).join(" ")}</span> <span class="subtle">${q.proof.map(l => esc(l[2])).join(" ")}</span>`;
+  const question = (q, k, group, german) => `<div class="quick" data-quick="${group}">${q.q ? `<p class="quick-q"${german ? ' lang="de"' : ""}>${esc(q.q)}</p>` : ""}<div class="lp-options">${q.options.map(o => `<button class="lp-option" type="button" data-pick="${k}"${q.german ? ' lang="de"' : ""}>${esc(o)}</button>`).join("")}</div><div class="hold"><p class="lp-explain learn ghost" aria-hidden="true"><b>Not quite.</b> ${why(q)}</p><div class="quick-why" aria-live="polite"></div></div></div>`;
   let bank = {};
   const ask = (group, list, german) => { bank[group] = { list, left: new Set(list.map((_, k) => k)) }; return list.map((q, k) => question(q, k, group, german)).join(""); };
 
@@ -83,10 +88,10 @@ window.LessonSteps = (() => {
   function scene() {
     $("sceneAsk").textContent = x.ask; $("sceneAsk").lang = i >= 14 ? "de" : "en";
     $("dialogue").hidden = canSpeak; $("sceneText").hidden = !canSpeak; $("sceneText").textContent = "Show the text"; $("sceneText").setAttribute("aria-expanded", "false");
-    $("sceneQuiz").innerHTML = ask("scene", x.q.map(([q, right, ...wrong]) => ({ q, right, german: i >= 14, options: shuffle([right, ...wrong]) })), i >= 14);
+    $("sceneQuiz").innerHTML = ask("scene", x.q.map(([q, right, a, b, line]) => ({ q, right, proof: proof(line), german: i >= 14, options: shuffle([right, a, b]) })), i >= 14);
   }
   function traps() {
-    $("trapQuiz").innerHTML = ask("grammar", x.traps.map(([right, wrong, why]) => ({ q: "", right, why, german: true, options: shuffle([right, wrong]) })));
+    $("trapQuiz").innerHTML = ask("grammar", x.traps.map(([right, wrong, why, second, cue = ""]) => ({ q: cue, right, why, german: true, options: shuffle([right, wrong, second]) })));
   }
   function writing() {
     const [task, model] = x.write;
@@ -132,7 +137,7 @@ window.LessonSteps = (() => {
   function pick(b) {
     const box = b.closest("[data-quick]"), group = bank[box.dataset.quick], k = Number(b.dataset.pick), q = group.list[k], ok = b.textContent === q.right;
     box.querySelectorAll("[data-pick]").forEach(o => { o.disabled = true; if (o.textContent === q.right) o.classList.add("right"); else if (o === b) o.classList.add("wrong"); });
-    box.querySelector(".quick-why").innerHTML = `<p class="lp-explain ${ok ? "ok" : "learn"}"><b>${ok ? "Right." : "Not quite."}</b> ${why(q, ok)}</p>`;
+    box.querySelector(".quick-why").innerHTML = `<p class="lp-explain ${ok ? "ok" : "learn"}"><b>${ok ? "Right." : "Not quite."}</b> ${why(q)}</p>`;
     if (!ok && box.dataset.quick === "grammar") window.Mistakes.missTrap(i, k);
     hit(1); group.left.delete(k);
     if (!group.left.size) finish(box.dataset.quick);

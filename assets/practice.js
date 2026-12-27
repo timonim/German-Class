@@ -433,18 +433,18 @@
 
   function unitQuestions(u) {
     const { from, to } = UNITS[u];
-    const questions = unitQuizLessons.slice(from, to + 1).flat().map(([prompt, answer, explain, distractors, alternateOrders = []]) => {
+    const questions = unitQuizLessons.slice(from, to + 1).flat().map(([prompt, answer, explain, distractors, alternateOrders = [], decoys = []]) => {
       if (distractors) return mcQ("In context", esc(prompt), answer, distractors, esc(explain));
       const question = { type: "written", section: "Fill the gap", prompt: esc(prompt), answer, explain: esc(explain) };
       const words = tileWords(answer);
       if (words.length === 1) return { ...question, also: alternateOrders };
       const acceptedOrders = new Map([answer, ...alternateOrders].map(text => [tileWords(text).join(" "), text]));
-      const tiles = shuffle(words);
+      const tiles = shuffle([...words, ...decoys]);
       // Short questions can shuffle into a correct order by chance.
       for (let i = 0; i < tiles.length && acceptedOrders.has(tiles.join(" ")); i++) {
         tiles.push(tiles.shift());
       }
-      return { ...question, type: "tiles", section: "Build the sentence", tiles, acceptedOrders };
+      return { ...question, type: "tiles", section: "Build the sentence", tiles, acceptedOrders, decoys };
     });
     return ["mc", "tiles", "written"].flatMap(type => shuffle(questions.filter(q => q.type === type)));
   }
@@ -455,14 +455,20 @@
     startQuiz(unitQuizKey(u), `Einheit ${u + 1}`, unitQuestions(u), { unit: u });
   }
 
+  // Nouns next to nouns and verbs next to verbs. Otherwise the form alone gives the answer away.
+  const wordKind = de => /^(der|die|das) /.test(de) ? "noun" : /^(sich )?[a-zäöüß]+(en|ern|eln)$/.test(de) ? "verb" : /\s/.test(de) ? "phrase" : "other";
+  const wordRivals = (list, de) => {
+    const same = list.filter(w => wordKind(w[0]) === wordKind(de));
+    return same.length > 3 ? same : list;
+  };
   function vocabQuestions() {
     const groups = allWordGroups;
     return Array.from({ length: 20 }, (_, i) => {
       const [, list] = groups[Math.floor(Math.random() * groups.length)];
       const [de, en] = list[Math.floor(Math.random() * list.length)];
       return i % 2
-        ? mcQ("Vocabulary", `What does <span class="q-big">${esc(de)}</span> mean?`, en, distract(list.map(w => w[1]), en), "", { sayPrompt: de })
-        : mcQ("Vocabulary", `How do you say <span class="q-big">${esc(en)}</span> in German?`, de, distract(list.map(w => w[0]), de), "", { say: de });
+        ? mcQ("Vocabulary", `What does <span class="q-big">${esc(de)}</span> mean?`, en, distract(wordRivals(list, de).map(w => w[1]), en), "", { sayPrompt: de })
+        : mcQ("Vocabulary", `How do you say <span class="q-big">${esc(en)}</span> in German?`, de, distract(wordRivals(list, de).map(w => w[0]), de), "", { say: de });
     });
   }
   function grammarQuestions() {
@@ -478,6 +484,7 @@
   }
   function renderQuizHome(sub) {
     if (sub === "a2" && window.A2Exam) { quiz = null; A2Exam.render(location.hash.split("/")[3]); return; }
+    if (sub === "mix" && window.ExamMix) { quiz = null; ExamMix.render(location.hash.split("/")[3]); return; }
     if (sub === "tastatur" && window.Keyboard) { quiz = null; Keyboard.render(); return; }
     if (window.A1Exam?.render(sub)) { quiz = null; return; }
     if (quiz && sub === "laufend") return renderQuizQuestion();
@@ -490,7 +497,10 @@
       <header class="view-head"><h1>Exam</h1><p class="lead">Goethe-Zertifikat A1: Start Deutsch 1. ${days > 0 ? `<b>${days} ${days === 1 ? "day" : "days"} to go.</b>` : `<button class="link" type="button" data-open-settings>Set your exam date</button>`}</p></header>
       <section class="start"><h2>A1 mock exam</h2><p>Four parts, timed and scored like the real one. You need 60 of 100 points.</p>
         <ul class="facts"><li>90 minutes</li><li>Pause whenever you like</li>${examBest ? `<li>Your best: <b>${examBest}</b></li>` : ""}</ul>
-        <div class="action-row"><a class="button primary big" href="#/test/pruefung">Choose an exam</a><a class="button big ghost" href="#/test/mini">Only 15 minutes? Mini exam</a></div></section>
+        <div class="action-row"><a class="button primary big" href="#/test/pruefung">Choose an exam</a></div></section>
+      <section class="start"><h2>Exam mix</h2><p>One short task from almost every part of the exam. You see the answer after each one.</p>
+        <ul class="facts"><li>About 8 minutes</li><li>No clock</li><li>New tasks each time</li></ul>
+        <div class="action-row"><a class="button primary big" href="#/test/mix/a1">A1 mix</a><a class="button big" href="#/test/mix/a2">A2 mix</a><a class="button big ghost" href="#/test/mini">With a clock: 15-minute mini exam</a></div></section>
       <div class="columns"><section><h2 class="rows-title">Get ready</h2>
         <ul class="rows">${[["#/test/training", "One part at a time", "Listening, reading and forms, with the answers at once"], ["#/test/sprechen", "Speaking", "Introduce yourself, word cards, picture cards"], ["#/test/schreiben", "Writing", "Eight short messages, scored with the official rubric"]].map(row).join("")}</ul></section>
         <section><h2 class="rows-title">Before the day</h2><ul class="rows">${[["#/test/a1", "Exam guide", "What happens in each part, and where points get lost"], ["#/test/tastatur", "German keyboard", "Find ä, ß, @ and the swapped Y and Z"], ["#/test/a2", "The A2 exam", "For after A1: a full practice set with all four skills"]].map(row).join("")}</ul></section></div>
@@ -536,7 +546,7 @@
       <div class="quiz-tiles">
         <p id="tile-answer-label">Your answer</p>
         <div class="tile-row tile-answer" lang="de" role="group" aria-labelledby="tile-answer-label" data-tile-answer></div>
-        <p id="tile-bank-label">Tap words to put them in order</p>
+        <p id="tile-bank-label">Tap words to put them in order.${q.decoys.length ? ` ${q.decoys.length === 1 ? "One word is" : "Two words are"} left over.` : ""}</p>
         <div class="tile-row" lang="de" role="group" aria-labelledby="tile-bank-label" data-tile-bank>
           ${q.tiles.map(word => `<button class="word-tile" type="button" data-quiz-tile>${esc(word)}</button>`).join("")}
         </div>
@@ -551,9 +561,10 @@
     const answer = group.querySelector("[data-tile-answer]");
     const bank = group.querySelector("[data-tile-bank]");
     const adding = tile.parentElement === bank;
-    const left = UI.moveTile(tile, answer, bank), next = (adding ? bank : answer).querySelector("button");
+    UI.moveTile(tile, answer, bank);
+    const next = (adding ? bank : answer).querySelector("button");
     const check = group.querySelector("[data-tile-check]");
-    check.disabled = left > 0;
+    check.disabled = answer.querySelectorAll("button").length < 2;
     group.querySelector("[data-tile-status]").textContent = [...answer.children].map(button => button.textContent).join(" ");
     (next || (adding && !check.disabled ? check : tile)).focus({ preventScroll: true });
   }

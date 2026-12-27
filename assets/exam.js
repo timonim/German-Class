@@ -1433,5 +1433,5 @@ window.A1Exam = (() => {
     return Math.max(...list.map(h => h.total ?? Math.round(h.written / 75 * 100)));
   }
 
-  return { render, best, nw, spellOut, informalTime, analyseLetter, formFieldRight, moduleScores };
+  return { pool: teil => itemsFor(teil, X.sets), record: updateMistakes, render, best, nw, spellOut, informalTime, analyseLetter, formFieldRight, moduleScores };
 })();

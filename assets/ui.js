@@ -279,5 +279,13 @@ window.UI = (() => {
     return h;
   }
 
-  return { moveTile, reserve, esc, mark, shuffle, read, write, icon, unitOf, lineName, LINES, GLAZES, line, skin, glazeOf, wall, sign, train, hit, today, week, studyDays, settings, setSetting, speedButton, daysToExam, openSettings };
+  /* The options most like the right one: same kind of sentence, shared words, similar length.
+     Random ones are too easy to rule out. A little chance keeps repeats from looking the same. */
+  function similar(list, right, n) {
+    const set = t => new Set(t.toLowerCase().match(/[\p{L}\d]+/gu) || []), kind = t => /[?!.]$/.exec(t.trim())?.[0] || "", goal = set(right);
+    const score = t => [...set(t)].filter(w => goal.has(w)).length * 2 + (kind(t) === kind(right) ? 2 : 0) - Math.abs(t.length - right.length) / 8 + Math.random() * 1.5;
+    return [...new Set(list)].filter(t => t !== right).map(t => [score(t), t]).sort((a, b) => b[0] - a[0]).slice(0, n).map(([, t]) => t);
+  }
+
+  return { moveTile, reserve, similar, esc, mark, shuffle, read, write, icon, unitOf, lineName, LINES, GLAZES, line, skin, glazeOf, wall, sign, train, hit, today, week, studyDays, settings, setSetting, speedButton, daysToExam, openSettings };
 })();

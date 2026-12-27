@@ -11,6 +11,7 @@ The pictures in `assets/scenes/` start as renders of 3D models. The models are P
 | `mosaics.js`, `stones.js`, `export.cjs` | The drawings, and the code that turns them into stones |
 | `mosaic.py` | Lays the stones and renders each mosaic |
 | `all.sh` | Renders everything; saves the mosaics as WebP |
+| `mosaic_sheet.py`, `mosaic_cut.py` | Put four mosaics on one sheet for the image model, and cut the answer apart |
 | `prompts/` | What the image model was asked for |
 | `ai_warp.py`, `ai_train.py`, `ai_station.py` | Put the edited pictures back on the exact geometry |
 
@@ -33,6 +34,15 @@ For a quick look, render one picture small: `blender -b --python station.py -- h
 
 The image model never returns the same picture twice. Always look at the joins and at the first and last door. Passengers stay stylised; never ask for realistic people.
 
+## The hand-laid mosaics
+
+`mosaic.py` lays every stone on a square grid. Nano Banana (Google's image model) then redraws the picture with tiles that follow the shapes. `all.sh` overwrites `assets/scenes/mosaic/` with the square versions, so repeat this step after it.
+
+1. Put the renders in `in/` and join four: `python mosaic_sheet.py sheets/A.in.png 2 5 38 4`. Write the four names under `A` in `plan.json`. With more than four on a sheet the tiles get soft.
+2. Give the sheet to Nano Banana with `prompts/mosaic.txt`. The second image is a finished mosaic, the phone (`31.webp`). Save the answer as `sheets/A.jpg`.
+3. Compare every picture with its render: faces, letters, numbers and clock hands can change. Describe what went wrong in one extra line and ask again.
+4. `python mosaic_cut.py A` writes `cut/<name>.png` at 920 × 673 px. Save as WebP, quality 80.
+
 ## Add a mosaic
 
 Add a drawing to `mosaics.js` under the lesson number or story id. Then export the stones and render only that one:
@@ -40,8 +50,9 @@ Add a drawing to `mosaics.js` under the lesson number or story id. Then export t
 ```
 node export.cjs mosaics.js stones.json
 blender -b --python mosaic.py -- stones.json out 100 64 49
-ffmpeg -i out/49.png -c:v libwebp -quality 80 ../../assets/scenes/mosaic/49.webp
 ```
+
+Then turn `out/49.png` into the hand-laid version as described above.
 
 A lesson without a picture shows a plain wall.
 

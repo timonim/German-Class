@@ -18,7 +18,7 @@
       [21, "Der Zug fährt um halb neun. Wann fährt er?", ["08:30", "09:30", "09:15"], 0],
       [28, "Gestern ___ ich nach Berlin gefahren.", ["habe", "werde", "bin"], 2],
       [30, "Ich bleibe zu Hause, weil ___.", ["bin ich krank", "ich krank bin", "ich bin krank"], 1],
-      [41, "Können Sie ___ sagen, wo das Amt ist?", ["mich", "ich", "mir"], 2]
+      [41, "Können Sie ___ sagen, wo das Amt ist?", ["mich", "meiner", "mir"], 2]
     ];
     const dialog = document.createElement("dialog");
     dialog.className = "sheet placement";

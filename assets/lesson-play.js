@@ -50,20 +50,19 @@ window.LessonPlay = (() => {
     const phrases = lesson.phrases;
     const rounds = [];
     const meaning = de => (phrases.find(([g]) => g === de) || lesson.dialogue.map(([, g, e]) => [g, e]).find(([g]) => g === de) || [, ""])[1];
-    const others = (list, keep, n) => shuffle(list.filter(x => x !== keep)).slice(0, n);
 
     const [p1, p2] = shuffle(phrases.map((_, i) => i)).slice(0, 2).map(i => phrases[i]);
-    if (p1) rounds.push({ type: "listen", de: p1[0], en: p1[1], options: shuffle([p1[1], ...others(phrases.map(p => p[1]), p1[1], 2)]), answer: p1[1] });
+    if (p1) rounds.push({ type: "listen", de: p1[0], en: p1[1], options: shuffle([p1[1], ...UI.similar(phrases.map(p => p[1]), p1[1], 2)]), answer: p1[1] });
 
     const quiz = (typeof unitQuizLessons !== "undefined" && unitQuizLessons[index]) || [];
     const gaps = (typeof lessonGaps !== "undefined" && lessonGaps[index]) || [];
-    const quizRounds = quiz.map(([prompt, answer, explain, distractors, alt = []]) => {
+    const quizRounds = quiz.map(([prompt, answer, explain, distractors, alt = [], decoys = []]) => {
       if (distractors) return { type: "choice", prompt, answer, explain, options: shuffle([answer, ...distractors]) };
       if (words(answer).length > 1) {
         const accepted = [answer, ...alt].map(a => words(a).join(" "));
-        let tiles = shuffle(words(answer));
+        let tiles = shuffle([...words(answer), ...decoys]);
         for (let i = 0; i < tiles.length && accepted.includes(tiles.join(" ")); i++) tiles.push(tiles.shift());
-        return { type: "tiles", prompt, answer, explain, tiles, accepted };
+        return { type: "tiles", prompt, answer, explain, tiles, accepted, decoys };
       }
       return { type: "type", prompt, answer, also: alt, explain };
     });
@@ -75,15 +74,16 @@ window.LessonPlay = (() => {
     if (quizRounds[0]) rounds.push(quizRounds[0]);
     if (gapRounds[0]) rounds.push(gapRounds[0]);
     if (quizRounds[1]) rounds.push(quizRounds[1]);
-    if (p2) rounds.push({ type: "pick-de", de: p2[0], en: p2[1], options: shuffle([p2[0], ...others(phrases.map(p => p[0]), p2[0], 2)]), answer: p2[0] });
+    if (p2) rounds.push({ type: "pick-de", de: p2[0], en: p2[1], options: shuffle([p2[0], ...UI.similar(phrases.map(p => p[0]), p2[0], 2)]), answer: p2[0] });
     if (gapRounds[1]) rounds.push(gapRounds[1]);
 
     const turns = lesson.dialogue;
     if (turns.length >= 4) {
       const at = 1 + Math.floor(Math.random() * (turns.length - 2));
       const prev = turns[at - 1], next = turns[at];
-      const pool = turns.filter((t, i) => i !== at && i !== at - 1).map(t => t[1]);
-      rounds.push({ type: "next", prev: prev[1], prevEn: prev[2], answer: next[1], answerEn: next[2], options: shuffle([next[1], ...shuffle(pool).slice(0, 2)]), meaning });
+      // Lines by the same speaker first: they fit the voice, only one fits the moment.
+      const pool = shuffle(turns.filter((t, i) => i !== at && i !== at - 1)).sort((a, b) => (b[0] === next[0]) - (a[0] === next[0])).map(t => t[1]);
+      rounds.push({ type: "next", prev: prev[1], prevEn: prev[2], answer: next[1], answerEn: next[2], options: shuffle([next[1], ...pool.slice(0, 2)]), meaning });
     }
     // One noun without its article, and one short phrase written from hearing.
     const vocab = LESSON_EXTRA[index].words.split("|").map(p => p.split("=")), nouns = vocab.filter(([de]) => /^(der|die|das) /.test(de) && !/^die (Eltern|Geschwister|Großeltern|Augen|Unterlagen|Nachrichten)$/.test(de));
@@ -170,7 +170,7 @@ window.LessonPlay = (() => {
         <div class="action-row"><button class="button primary" type="button" data-lp-check>Check</button><button class="button ghost" type="button" data-lp-hint>Hint</button></div>`;
     } else if (r.type === "tiles") {
       body = `<p class="lp-task">${esc(r.prompt)}</p>
-        <p class="lp-sub">Tap the words in the right order.</p>
+        <p class="lp-sub">Tap the words in the right order.${r.decoys.length ? ` ${r.decoys.length === 1 ? "One word is" : "Two words are"} left over.` : ""}</p>
         <div class="tile-row tile-answer lp-answer" lang="de" data-lp-answer aria-label="Your sentence"></div>
         <div class="tile-row" lang="de" data-lp-bank aria-label="Words">${r.tiles.map(w => `<button class="word-tile" type="button" data-lp-tile>${esc(w)}</button>`).join("")}</div>
         <div class="action-row"><button class="button primary" type="button" data-lp-check disabled>Check</button><button class="button ghost" type="button" data-lp-hint>Hint</button></div>`;
@@ -285,7 +285,8 @@ window.LessonPlay = (() => {
     if (st.answered) return;
     const answer = el().querySelector("[data-lp-answer]");
     const bank = el().querySelector("[data-lp-bank]");
-    el().querySelector("[data-lp-check]").disabled = UI.moveTile(tile, answer, bank) > 0;
+    UI.moveTile(tile, answer, bank);
+    el().querySelector("[data-lp-check]").disabled = answer.querySelectorAll("button").length < 2;
   }
   function checkTiles() {
     if (st.answered) return;
@@ -295,7 +296,7 @@ window.LessonPlay = (() => {
     el().querySelectorAll("[data-lp-tile]").forEach(b => { b.disabled = true; });
     el().querySelector("[data-lp-answer]").classList.add(ok ? "is-right" : "is-wrong");
     say(r.answer);
-    finishRound(ok, chosen, ok ? "" : `Your order: „${chosen}“.`);
+    finishRound(ok, chosen, ok ? "" : `Your sentence: „${chosen}“.`);
   }
 
   function flipCard(i) {

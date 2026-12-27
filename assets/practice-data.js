@@ -364,7 +364,7 @@ window.PRACTICE_DATA = (() => {
     { unit: 0, q: "___ heißt du?", o: ["Wie", "Was", "Wer", "Wo"], x: "Wie heißt du? is the fixed question for a name." },
     { unit: 0, q: "Ich ___ Noa.", o: ["bin", "ist", "bist", "sind"], x: "sein: ich bin." },
     { unit: 0, q: "Wie geht es ___?", o: ["dir", "du", "dich", "dein"], x: "Fixed Dativ phrase: Wie geht es dir?" },
-    { unit: 0, q: "You didn’t understand. You say:", o: ["Noch einmal, bitte.", "Bis bald!", "Freut mich.", "Gute Nacht."], x: "Noch einmal, bitte = once again, please." },
+    { unit: 0, q: "You didn’t understand. You say:", o: ["Noch einmal, bitte.", "Das stimmt so.", "Sonst noch etwas?", "Kein Problem."], x: "Noch einmal, bitte = once again, please." },
     { unit: 0, q: "Woher kommst du? – Ich komme ___ Israel.", o: ["aus", "in", "nach", "von"], x: "Origin: aus + country." },
     { unit: 0, q: "Wie alt bist du? – Ich bin dreißig ___.", o: ["Jahre alt", "Jahren", "alt Jahre", "Jahr alt"], x: "Ich bin dreißig Jahre alt." },
     { unit: 0, q: "Du ___ Deutsch.", o: ["lernst", "lerne", "lernt", "lernen"], x: "du → -st." },
