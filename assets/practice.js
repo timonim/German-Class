@@ -951,7 +951,7 @@
     register, boot: route, go, fold, judge, judgeNote, gapParts, speakBtn, speak, pct, uniqBy, nounPool, tileWords, progress, saveProgress, srs,
     openWord(card) { requestedWord = card; go("#/karten"); },
     cardById: id => allCards.find(card => card.id === id),
-    wordCards: () => decks[0].cards, lessonWords, phraseCards, UNITS, unitScore: u => progress.quiz[unitQuizKey(u)],
+    wordCards: () => decks[0].cards, allWords: () => uniqBy([...wordCards(), ...course.flatMap((_, i) => lessonWords(i))], c => c.id), lessonWords, phraseCards, UNITS, unitScore: u => progress.quiz[unitQuizKey(u)],
     dueCards: () => allCards.filter(c => { const s = srs.cards[c.id]; return s && s.due <= Date.now(); }).sort((a, b) => srs.cards[a.id].due - srs.cards[b.id].due),
     rate(id, rating) { resetDay(); if (!srs.cards[id]) srs.newCount += 1; srs.cards[id] = schedule(srs.cards[id], rating); saveSrs(); },
     nextLesson
