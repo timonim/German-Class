@@ -4,7 +4,7 @@
   const $ = id => document.getElementById(id), phone = matchMedia("(max-width: 760px)");
 
   /* ---------------------------------------------------------------- The train arrives, then the doors open */
-  wall($("heroWall"), { unit: 0, glaze: 4 });
+  wall($("heroWall"), { unit: 0, glaze: 0 });
   $("heroTrain").innerHTML = train({ unit: 0, dest: "Hallo, ich bin …" });
   $("heroTrain").addEventListener("animationend", () => $("platform").classList.add("doors-open"));
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) $("platform").classList.add("doors-open");

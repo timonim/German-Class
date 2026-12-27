@@ -29,6 +29,11 @@ Not checked yet:
 | 25 Dec 2026 | Yellow marks the way to the next step. Controls used while answering are dark. | So much yellow distracted from the task. |
 | 25 Dec 2026 | Nothing on the page moves when an answer appears. | Jumping content makes people lose their place or tap the wrong thing. |
 | 25 Dec 2026 | The people in the lessons are fictional: Tim and Noa Levi. The learner's own name appears only in the greeting and in letter sign-offs. | The lessons used the first learner's real name. A learner's name inside every sentence would break spelling exercises, endings and audio. |
+| 26 Dec 2026 | **The railway marks a moment, not every screen.** Full station and train only on Today, at the top of a lesson and after finishing something. | On every screen it became tiring and made simple tasks look heavy. |
+| 26 Dec 2026 | Everyday German (clock, numbers, spelling, signs, situations) has its own place at `#/alltag`. Old links still work. | It was hidden inside the exam pages, though it is what people need first in Germany. |
+| 26 Dec 2026 | A lesson shows one step per screen. | The long page hid how little there is to do next. |
+| 26 Dec 2026 | The course starts in blue: U1 and U7 swapped line colours. | The green first station was the least liked picture and the first one people saw. |
+| 26 Dec 2026 | Trains and stations look like glazed ceramic models. **People are never realistic.** Blender gives the geometry, an image model the surface. | Realistic passengers had no style of their own. Ceramic belongs with the tiles and the mosaics. |
 | 25 Dec 2026 | Storage keys and backups keep the old `sprechen` name. | Renaming them would lose people's progress. |
 
 Names ruled out for German, because German courses already use them: Linie 1, Bitte einsteigen!, Einstieg Deutsch. Hallohalt and Zugvogel were the runners-up.

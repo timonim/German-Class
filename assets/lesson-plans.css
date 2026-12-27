@@ -92,10 +92,11 @@ details.panel > summary, .lesson-resource-body {
 .lesson-shell .panel > h2:focus { outline: none; }
 .lesson-steps { margin-top: 22px !important; padding-top: 18px !important; border-top: 1px solid var(--line); }
 .lesson-steps li::before { content: none !important; }
-.lesson-steps button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 36px; padding: 2px 0 2px 11px; border: 0; color: var(--muted); background: none; font: inherit; font-size: var(--text-small); text-align: start; cursor: pointer; }
-.lesson-steps i { display: grid; flex: none; width: 22px; height: 22px; place-items: center; border: 2px solid var(--line-strong); border-radius: 50%; }
-.lesson-steps .done i { border-color: var(--ok); color: var(--card); background: var(--ok); }
-.lesson-steps i .ic { width: 14px; height: 14px; stroke-width: 3; }
+.lesson-steps a { display: flex !important; align-items: center; gap: 12px !important; min-height: 38px; padding: 2px 0 2px 11px !important; }
+:is(.lesson-steps, #lessonOverview) i { display: grid; flex: none; width: 24px; height: 24px; place-items: center; border: 2px solid var(--line-strong); border-radius: 50%; }
+:is(.lesson-steps, #lessonOverview) .done i { border-color: var(--ok); color: var(--card); background: var(--ok); }
+:is(.lesson-steps, #lessonOverview) i .ic { width: 14px; height: 14px; stroke-width: 3; }
+.lesson-steps .now a { color: var(--ink); font-weight: 600; } .lesson-steps .now:not(.done) i { border: 6px solid var(--yellow-deep); }
 .recall { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .recall li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
 .recall b { display: block; font-size: var(--text-large); font-weight: 500; }
@@ -124,9 +125,7 @@ details.panel > summary, .lesson-resource-body {
 .write-model { margin-top: 8px; } .write-model > p:first-of-type { white-space: pre-line; padding: 18px 20px; border-radius: var(--r-control); background: var(--field); font-size: var(--text-body); line-height: 1.6; } .write-model .icon-btn { vertical-align: middle; }
 .lesson-note > p:last-child { max-width: var(--measure); margin: 0; font-size: var(--text-body); line-height: 1.6; }
 @media (max-width: 1050px) {
-  .lesson-rail > nav:nth-of-type(2) { order: 3; width: 100%; }
-  .lesson-rail .lesson-steps { display: flex; gap: 4px 18px; flex-wrap: wrap; margin: 0 !important; padding-top: 14px !important; }
-  .lesson-steps button { min-height: 44px; padding: 0; gap: 8px; }
+  .lesson-rail > nav:nth-of-type(2) { display: none; }
 }
 @media (max-width: 760px) { .word-list, #trapQuiz .lp-options { grid-template-columns: minmax(0, 1fr); } .write-foot .button { margin-left: 0; } }
 @media print { .lesson-scene .dialogue[hidden] { display: grid; } #sceneQuiz, #trapQuiz, .quick, .icon-btn, #stepScene h3, #stepGrammar h3 { display: none !important; } }

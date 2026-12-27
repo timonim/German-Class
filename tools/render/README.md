@@ -1,15 +1,18 @@
 # Stations, trains and mosaics
 
-The pictures in `assets/scenes/` are renders of 3D models. The models are Python scripts for Blender; there are no `.blend` files.
+The pictures in `assets/scenes/` start as renders of 3D models. The models are Python scripts for Blender; there are no `.blend` files. For trains and stations an image model then adds the glazed ceramic surface (see below).
 
 | File | What it makes |
 |---|---|
 | `kit.py` | Shared parts: materials, tiles, boxes, lights, the camera |
 | `station.py` | Three stations: `hall` (U1 to U4), `modern` (U5 to U9), `sbahn` (S1 to S3). Each in a wide view and a tall one for phones, with white and with black tiles |
-| `train.py` | The train as a transparent strip, U-Bahn or S-Bahn, doors closed or open. Prints the door and display positions for `DOORS` and `SIGNS` in `assets/ui.js` |
+| `people.py` | The passengers and the dog |
+| `train.py` | The train as a transparent strip with open doorways (`strip`), and one pair of door leaves (`doors`), U-Bahn or S-Bahn. Prints the door and display positions for `DOORS` and `SIGNS` in `assets/ui.js` |
 | `mosaics.js`, `stones.js`, `export.cjs` | The drawings, and the code that turns them into stones |
 | `mosaic.py` | Lays the stones and renders each mosaic |
-| `all.sh` | Renders everything and saves it as WebP |
+| `all.sh` | Renders everything; saves the mosaics as WebP |
+| `prompts/` | What the image model was asked for |
+| `ai_warp.py`, `ai_train.py`, `ai_station.py` | Put the edited pictures back on the exact geometry |
 
 ## Render
 
@@ -20,6 +23,15 @@ BLENDER=/path/to/blender CH=/path/to/chromium ./all.sh /some/work/folder
 ```
 
 For a quick look, render one picture small: `blender -b --python station.py -- hall wide white /tmp/out 40 40` (percent of full size, then samples).
+
+## The ceramic surface
+
+1. Cut the train strip (on plain grey) into four pieces of 1392 × 464 px, starting at 0, 1136, 2272 and 3408. Give each to ChatGPT's image tool with the prompt from `prompts/`. Make one piece first and attach it as the second image for all the others, so they match. Save them as `c-uaa.png` to `c-uad.png` (`c-saa.png` … for the S-Bahn), next to the cut pieces without `c-`. Doors: `c-udoors.png`, `c-sdoors.png`.
+2. `python ai_train.py <render folder>` moves every part back to its place in the render, matches the paint and joins the pieces. The doors in the page only fit because of this step.
+3. Stations: edit only the white-tile render and save it as `c-st-<kind>-<form>.png`. `python ai_station.py <render folder> hall-wide …` splits it into the two pictures the site mixes: the wall in white, and only its shine.
+4. Save as WebP: strips quality 82 with alpha 60, doors 86/80, stations 78.
+
+The image model never returns the same picture twice. Always look at the joins and at the first and last door. Passengers stay stylised; never ask for realistic people.
 
 ## Add a mosaic
 

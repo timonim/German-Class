@@ -8,10 +8,10 @@
   window.Stories = { done: id => saved.done[id] !== undefined };
 
   function home() {
-    const reach = P.nextLesson() + 1;
+    const reach = P.nextLesson() + 1, next = STORIES.find(s => saved.done[s.id] === undefined) || STORIES[0], order = [next, ...STORIES.filter(s => s !== next)];
     root().innerHTML = `
-      <header class="view-head"><h1 lang="de">Nächster Halt</h1><p class="lead">A story in twelve short episodes. Lina moves to Leipzig with two suitcases and very little German. Each episode uses what you know by that point in the course.</p></header>
-      <ol class="episodes">${STORIES.map((s, i) => `<li style="${skin(unit(s))}"><a href="#/geschichten/${s.id}"><canvas class="wall" data-ep="${i}" aria-hidden="true"></canvas><span class="ep"><b lang="de">${esc(s.title)}</b><small>${esc(s.teaser)}</small><span class="ep-meta">${i + 1}. ${s.level}${saved.done[s.id] !== undefined ? `, read (${saved.done[s.id]} of 3)` : s.after > reach ? `, best after lesson ${s.after}` : ""}</span></span></a></li>`).join("")}</ol>`;
+      <header class="view-head"><h1 lang="de">Nächster Halt</h1><p class="lead">Lina moves to Leipzig with two suitcases and very little German. Twelve short episodes.</p></header>
+      <ol class="episodes">${order.map((s, k, all, i = STORIES.indexOf(s)) => `<li ${k ? "" : 'class="next"'} style="${skin(unit(s))}"><a href="#/geschichten/${s.id}"><canvas class="wall" data-ep="${i}" aria-hidden="true"></canvas><span class="ep"><b lang="de">${esc(s.title)}</b><small>${esc(s.teaser)}</small><span class="ep-meta">${k ? "" : saved.done[s.id] === undefined ? "Read next: " : ""}Episode ${i + 1}, ${s.level}${saved.done[s.id] !== undefined ? `, read (${saved.done[s.id]} of 3)` : s.after > reach ? `, best after lesson ${s.after}` : ""}</span></span></a></li>`).join("")}</ol>`;
     root().querySelectorAll("canvas").forEach(c => { const s = STORIES[c.dataset.ep]; wall(c, { unit: unit(s), stop: +c.dataset.ep + 3, mosaic: s.id }); });
   }
   function glossed(s, text) {

@@ -69,7 +69,7 @@ def mat(name, color, rough=.5, metal=0, coat=0, emit=0, trans=0, bump=0, bump_sc
     return m
 
 
-def tiles(name, w, h, color="#ffffff", grout="#8d8a80", stagger=0, gap=.006, rough=.08, tilt=.03, axes=("X", "Z"), vary=.16, round_=.012):
+def tiles(name, w, h, color="#ffffff", grout="#8d8a80", stagger=0, gap=.006, rough=.2, tilt=.012, axes=("X", "Z"), vary=.16, round_=.012):
     """Glazed tiles. Every tile is tilted a hair and has its own shade, which is what breaks up the lamp reflections."""
     m = bpy.data.materials.new(name); m.use_nodes = True; n = m.node_tree; N = n.nodes; L = n.links; p = N["Principled BSDF"]
     def math_(op, a, b=None, c=None):
@@ -102,8 +102,8 @@ def tiles(name, w, h, color="#ffffff", grout="#8d8a80", stagger=0, gap=.006, rou
     mix = N.new("ShaderNodeMix"); mix.data_type = "RGBA"; mix.inputs["A"].default_value = (*srgb(grout), 1); L.new(base.outputs["Result"], mix.inputs["B"])
     face = math_("GREATER_THAN", r.outputs[0], .12); L.new(face, mix.inputs["Factor"]); L.new(mix.outputs["Result"], p.inputs["Base Color"])
     ro = N.new("ShaderNodeMapRange"); L.new(face, ro.inputs["Value"]); ro.inputs["To Min"].default_value = .85; ro.inputs["To Max"].default_value = rough; L.new(ro.outputs[0], p.inputs["Roughness"])
-    b = N.new("ShaderNodeBump"); b.inputs["Strength"].default_value = .8; b.inputs["Distance"].default_value = .006
-    L.new(math_("ADD", r.outputs[0], math_("MULTIPLY", no.outputs["Fac"], .5)), b.inputs["Height"])
+    b = N.new("ShaderNodeBump"); b.inputs["Strength"].default_value = .45; b.inputs["Distance"].default_value = .005
+    L.new(math_("ADD", r.outputs[0], math_("MULTIPLY", no.outputs["Fac"], .10)), b.inputs["Height"])
     va = N.new("ShaderNodeVectorMath"); va.operation = "SUBTRACT"; L.new(wn.outputs["Color"], va.inputs[0]); va.inputs[1].default_value = (.5, .5, .5)
     vs = N.new("ShaderNodeVectorMath"); vs.operation = "SCALE"; L.new(va.outputs[0], vs.inputs[0]); vs.inputs["Scale"].default_value = tilt
     ad = N.new("ShaderNodeVectorMath"); ad.operation = "ADD"; L.new(b.outputs[0], ad.inputs[0]); L.new(vs.outputs[0], ad.inputs[1])
@@ -137,17 +137,38 @@ def rrect(x0, x1, z0, z1, r, n=8):
     return out
 
 
+def unit(name, make, m):
+    """Round shapes share one mesh per material and resolution, or building a train full of people takes minutes."""
+    key = f"{name}|{m.name}"; me = bpy.data.meshes.get(key)
+    if not me:
+        make(); o = bpy.context.object; me = o.data; me.name = key; me.materials.append(m); bpy.data.objects.remove(o)
+    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); return o
+
+
 def cyl(p, q, r, m, verts=32, smooth=True):
     p, q = Vector(p), Vector(q)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=verts, radius=r, depth=(q - p).length, location=(p + q) / 2)
-    o = bpy.context.object; o.rotation_euler = (q - p).to_track_quat("Z", "Y").to_euler(); o.data.materials.append(m)
-    if smooth: bpy.ops.object.shade_auto_smooth(angle=.7)
-    return o
+    def make():
+        bpy.ops.mesh.primitive_cylinder_add(vertices=verts, radius=1, depth=1)
+        for f in bpy.context.object.data.polygons: f.use_smooth = smooth and len(f.vertices) == 4
+    o = unit(f"cyl{verts}{smooth}", make, m); o.location = (p + q) / 2; o.scale = (r, r, (q - p).length); o.rotation_euler = (q - p).to_track_quat("Z", "Y").to_euler(); return o
 
 
 def ball(p, r, m, scale=(1, 1, 1), seg=48):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=seg, ring_count=seg // 2, radius=r, location=p); o = bpy.context.object; o.scale = scale
-    bpy.ops.object.shade_smooth(); o.data.materials.append(m); return o
+    def make(): bpy.ops.mesh.primitive_uv_sphere_add(segments=seg, ring_count=seg // 2, radius=1); bpy.ops.object.shade_smooth()
+    o = unit(f"ball{seg}", make, m); o.location = p; o.scale = [r * k for k in scale]; return o
+
+
+def lamp(p, r, color="#ffe3b3", strength=7):
+    """An opal glass ball that stays round on the picture. A real ball away from the middle of a wide view turns into an egg, so
+    this one is a disc facing the wall, bright in the middle and warmer at the rim, like lit milk glass."""
+    m = bpy.data.materials.get("lamp") or bpy.data.materials.new("lamp")
+    if not m.use_nodes:
+        m.use_nodes = True; n = m.node_tree; n.nodes.clear(); N, L = n.nodes, n.links; o = N.new("ShaderNodeOutputMaterial"); e = N.new("ShaderNodeEmission")
+        g = N.new("ShaderNodeTexCoord"); ln = N.new("ShaderNodeVectorMath"); ln.operation = "LENGTH"; L.new(g.outputs["Object"], ln.inputs[0])
+        c = N.new("ShaderNodeValToRGB"); el = c.color_ramp.elements; el[0].position = 0; el[0].color = (1, .90, .60, 1); el[1].position = 1; el[1].color = (.80, .42, .10, 1)
+        x = el.new(.55); x.color = (1, .83, .46, 1); x = el.new(.86); x.color = (1, .62, .22, 1)
+        L.new(ln.outputs["Value"], c.inputs[0]); L.new(c.outputs[0], e.inputs[0]); e.inputs[1].default_value = strength; L.new(e.outputs[0], o.inputs[0])
+    o = ball(p, r, m, (1, .02, 1), 64); return o
 
 
 def rivets(points, r, m, axis="y"):

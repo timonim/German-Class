@@ -65,9 +65,10 @@
         <div>
         <section class="board" aria-labelledby="boardTitle">
           <header><h2 id="boardTitle">Today</h2><span>${t.n ? `${count(t.n, "answer", "answers")}, ${Math.max(1, Math.round(t.s / 60))} min` : "Nothing yet"}</span></header>
-          <a class="board-main" href="#/heute"><span class="to"><b>${t.session ? "Another daily session" : "Daily session"}</b><small>Words, grammar, listening and speaking, mixed from your lessons</small></span><span class="gate">${t.session ? "Done" : "Start"}</span><span class="min">10 min</span></a>
+          <a class="board-main" href="#/heute"><span class="to"><b>${t.session ? "Another daily session" : "Daily session"}</b><small>A mix from your lessons</small></span><span class="gate">${t.session ? "Done" : "Start"}</span><span class="min">10 min</span></a>
           <a href="#/karten"><span class="to"><b>Flashcards</b><small>${due ? `${count(due, "card is", "cards are")} due` : "Learn new words"}</small></span><span class="gate">${due || icon("cards")}</span><span class="min">5 min</span></a>
           <a href="#/sprechen/rolle/${next + 1}"><span class="to"><b>Role-play</b><small>${esc(lesson.dialogueTitle)}</small></span><span class="gate">${icon("mic")}</span><span class="min">5 min</span></a>
+          <a href="#/alltag"><span class="to"><b>Everyday German</b><small>The clock, signs, the café, the doctor</small></span><span class="gate">${icon("clock")}</span><span class="min">3 min</span></a>
           <a href="#/geschichten/${story.id}"><span class="to"><b>Story: <span lang="de">${esc(story.title)}</span></b><small>${esc(story.teaser)}</small></span><span class="gate">${icon("book")}</span><span class="min">4 min</span></a>
         </section>
         ${state.complete.length < 6 ? placement("Already know some German?") : ""}
@@ -107,12 +108,14 @@
   /* ================================================================ Route map: 48 lessons, nine U-Bahn and three S-Bahn lines */
   function map() {
     const next = P.nextLesson(), done = state.complete.length;
+    const at = unitOf(next);
     byId("view-map").innerHTML = `
-      <header class="view-head"><h1>Lessons</h1><p class="lead">Twelve lines, four stops each. After the U9 you change to the S-Bahn, which takes you through the rest of A2. Every lesson has its own words, a scene to listen to, one piece of grammar, a game, and something to say and write. ${done ? `You’ve finished ${done} of ${course.length}.` : ""}</p>${placement("Not sure where to start?")}</header>
-      <div class="routes">${P.UNITS.map(({ u, from, level }) => `
-        <section class="route" style="${skin(u)}"><header><span class="line-no">${UI.lineName(u)}</span><div><h2>${esc(window.LANG?.unitNames?.[u] ?? `Unit ${u + 1}`)}</h2><small>${level.replace(" · Prüfung", ", exam prep")}</small></div></header>
-          <ol>${[0, 1, 2, 3].map(k => { const i = from + k, l = course[i], ok = state.complete.includes(i); return `<li class="${ok ? "done" : ""} ${i === next ? "next" : ""}"><a href="#/stunden/${i + 1}"><span class="stop" aria-hidden="true">${ok ? icon("check") : ""}</span><span><b lang="de">${esc(l.title)}</b><small>${i + 1}. ${esc(l.topic)}${ok ? '<span class="sr-only">, finished</span>' : ""}</small></span>${i === next ? `<span class="you">You’re here</span>` : ""}</a></li>`; }).join("")}</ol>
-          <a class="unit-end" href="#/test" data-unit-quiz="${u}">Unit quiz${P.unitScore(u) ? `: ${P.unitScore(u)}%` : ""}</a></section>`).join("")}</div>`;
+      <header class="view-head"><h1>Lessons</h1><p class="lead">${done ? `You’ve finished ${done} of ${course.length}. ` : ""}Twelve lines, four lessons each, from your first <span lang="de">Hallo</span> to the end of A2.</p>${done < 6 ? placement("Already know some German?") : ""}</header>
+      <div class="routes">${P.UNITS.map(({ u, from, level }) => { const n = [0, 1, 2, 3].filter(k => state.complete.includes(from + k)).length, score = P.unitScore(u); return `
+        <details class="route" style="${skin(u)}" ${u === at ? "open" : ""}><summary><span class="line-no">${UI.lineName(u)}</span><span class="route-name"><b>${esc(window.LANG?.unitNames?.[u] ?? `Lessons ${from + 1}–${from + 4}`)}</b><small>${level.replace(" · Prüfung", ", exam prep")}, lessons ${from + 1}–${from + 4}</small></span>${n === 4 ? `<span class="row-end good">${icon("check")}<span class="sr-only">finished</span></span>` : n ? `<span class="row-end">${n} of 4</span>` : ""}</summary>
+          <ol>${[0, 1, 2, 3].map(k => { const i = from + k, l = course[i], ok = state.complete.includes(i); return `<li class="${ok ? "done" : ""} ${i === next ? "next" : ""}"><a href="#/stunden/${i + 1}"${i === next ? ' aria-current="step"' : ""}><span class="stop" aria-hidden="true">${ok ? icon("check") : ""}</span><span><b lang="de">${esc(l.title)}</b><small>${i + 1}. ${esc(l.topic)}${ok ? '<span class="sr-only">, finished</span>' : ""}</small></span>${i === next ? `<span class="you">${done ? "Continue" : "Start here"}</span>` : ""}</a></li>`; }).join("")}</ol>
+          <a class="unit-end" href="#/test" data-unit-quiz="${u}">Quiz for these four lessons${score ? `: ${score}%` : ""}</a></details>`; }).join("")}</div>`;
+    if (at) requestAnimationFrame(() => { const open = byId("view-map").querySelector(".route[open]"); if (scrollY < 40 && open.getBoundingClientRect().bottom > innerHeight) scrollTo({ top: open.getBoundingClientRect().top + scrollY - 84, behavior: "instant" }); });
   }
   document.addEventListener("click", event => {
     const link = event.target.closest?.("[data-unit-quiz]");

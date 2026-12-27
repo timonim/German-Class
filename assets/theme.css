@@ -223,16 +223,17 @@ body:not([data-view]) #view-lessons, body[data-view] .view:not(.is-active) { dis
 /* Hidden until ui.js has set the scale, or the train would jump to its size. */
 :is(.station, .platform):not([style*="--s"]) .train-run { visibility: hidden; }
 .train-run { position: absolute; z-index: 1; bottom: calc(70px * var(--s)); left: calc(9% - 144px * var(--s)); pointer-events: none; }
-.train { position: relative; width: calc(2400px * var(--s)); height: calc(232px * var(--s)); --closed: url(scenes/train-u-closed.webp); --open: url(scenes/train-u-open.webp); }
-.train.s { --closed: url(scenes/train-s-closed.webp); --open: url(scenes/train-s-open.webp); }
-.train::before, .train .leaf, .train .door, .train::after { background: var(--closed) 0 0 / calc(2400px * var(--s)) calc(232px * var(--s)) no-repeat; }
-.train::before { content: ""; position: absolute; inset: 0; }
+.train { position: relative; width: calc(2400px * var(--s)); height: calc(232px * var(--s)); --strip: url(scenes/train-u.webp); --leaves: url(scenes/train-u-doors.webp); }
+.train.s { --strip: url(scenes/train-s.webp); --leaves: url(scenes/train-s-doors.webp); }
+.train::before, .train::after { content: ""; position: absolute; background: var(--strip) 0 0 / 100% 100% no-repeat; }
+.train::before { inset: 0; }
 /* its reflection in the polished floor */
-.train::after { content: ""; position: absolute; top: 100%; left: 0; right: 0; height: 100%; transform: scaleY(-1); opacity: .34; filter: blur(2px); -webkit-mask: linear-gradient(transparent 68%, #000); mask: linear-gradient(transparent 68%, #000); }
-.train .door { position: absolute; bottom: 0; left: calc((var(--x) - 53) * 1px * var(--s)); width: calc(106px * var(--s)); height: calc(166px * var(--s)); overflow: hidden; background-image: var(--open); background-position: calc((53 - var(--x)) * 1px * var(--s)) 100%; }
-.train .leaf { position: absolute; inset: 0 50% 0 0; background-position: calc((53 - var(--x)) * 1px * var(--s)) 100%; transition: transform .7s cubic-bezier(.4, 0, .2, 1); }
-.train .leaf.right { inset: 0 0 0 50%; background-position-x: calc((0 - var(--x)) * 1px * var(--s)); }
-.doors-open .leaf.left { transform: translateX(-88%); } .doors-open .leaf.right { transform: translateX(88%); }
+.train::after { top: 100%; left: 0; right: 0; height: 100%; transform: scaleY(-1); opacity: .30; filter: blur(3px); -webkit-mask: linear-gradient(transparent 66%, #000); mask: linear-gradient(transparent 66%, #000); }
+/* The strip has its doors open and people inside. Two leaves of one picture close every opening; the glass in them is see-through, so the people stay put while the doors slide. */
+.train .door { position: absolute; bottom: 0; left: calc((var(--x) - 53) * 1px * var(--s)); width: calc(106px * var(--s)); height: calc(168px * var(--s)); overflow: hidden; }
+.train .leaf { position: absolute; inset: 0 50% 0 0; background: var(--leaves) 0 100% / 200% 100% no-repeat; transition: transform .9s cubic-bezier(.45, 0, .15, 1); }
+.train .leaf.right { inset: 0 0 0 50%; background-position-x: 100%; }
+.doors-open .leaf.left { transform: translateX(-101%); } .doors-open .leaf.right { transform: translateX(101%); }
 .train .dest { position: absolute; bottom: calc(163px * var(--s)); left: calc((var(--x) - 90) * 1px * var(--s)); display: flex; align-items: center; gap: .4em; width: calc(180px * var(--s)); height: calc(23px * var(--s)); overflow: hidden; color: var(--led); font: 600 calc(16px * var(--s))/1 var(--sign-type); white-space: nowrap; text-shadow: 0 0 6px #ffb81c80; }
 .train .dest b { padding: .12em .35em; border-radius: 2px; color: var(--on-lc); background: var(--lc); text-shadow: none; }
 .arriving .train { animation: arrive 2.4s cubic-bezier(.12, .72, .16, 1) backwards; }
@@ -509,7 +510,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 @media (pointer: coarse), (max-width: 760px) {
   input, select, textarea { font-size: max(16px, 1em) !important; }
   .icon-btn, .basics-line, .word-line, .umlaut-bar button { min-width: 44px; min-height: 44px; }
-  .button.small, .seg button, .help-box summary, .topnav .brand, .rail-head, button.link, .lesson-steps button { min-height: 44px; }
+  .button.small, .seg button, .help-box summary, .topnav .brand, .rail-head, button.link { min-height: 44px; }
   .unit-end, .strip-head a, #unitQuizzes + p a, .link-out, .foot a, .site-foot a, .go > a:not(.exit), .stage-head .back-link { display: inline-flex; align-items: center; min-height: 44px; }
   .lines li { grid-template-columns: 44px minmax(0, 1fr); }
   .flashcard { padding-block: 62px 38px; }

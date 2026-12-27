@@ -56,12 +56,15 @@
   let firstRoute = true;
   function route() {
     const [rawName, sub, id] = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
+    // The clock, numbers and signs moved out of the exam; old links still arrive.
+    const moved = rawName === "test" && { uhrzeit: "uhr", zahlen: "zahlen" }[sub];
+    if (moved) { location.replace(`#/alltag/${moved}`); return; }
     let name = VIEWS[rawName] ? rawName : "start";
     const requested = name === "stunden" && /^\d+$/.test(sub) ? Number(sub) - 1 : -1;
     const lesson = requested >= 0 && requested < course.length;
     const view = lesson ? { title: course[requested].title, el: "view-lessons" } : VIEWS[name];
     // Tabs and drills inside one view keep their scroll position; a new page starts at the top.
-    const key = lesson ? `lesson${requested}` : ["ueben", "test", "karten"].includes(name) ? name : [name, sub, id].join("/");
+    const key = lesson ? `lesson${requested}` : ["ueben", "test", "karten"].includes(name) ? name : name === "alltag" && sub ? `alltag/${sub}` : [name, sub, id].join("/");
     const changed = key !== currentKey;
     currentView = lesson ? "lektion" : name; currentKey = key;
     document.body.dataset.view = currentView;
@@ -73,8 +76,8 @@
     });
     document.querySelector(".more-btn")?.classList.toggle("active", Boolean(document.querySelector(`#moreMenu [data-route="${name}"]`)));
     if (audioOK && changed) TTS.stop();
-    if (lesson) chooseLesson(requested); else view.render(sub, id);
-    document.title = `${view.title} — Wortbahn`;
+    if (lesson) { if (changed) chooseLesson(requested); LessonSteps.go(id, changed); } else view.render(sub, id);
+    document.title = `${typeof view.title === "function" ? view.title(sub) : view.title} — Wortbahn`;
     if (changed) {
       window.scrollTo({ top: 0, behavior: "instant" });
       if (firstRoute) firstRoute = false;
@@ -86,9 +89,14 @@
   }
   const go = hash => { if (location.hash === hash) route(); else location.hash = hash; };
 
+  /* The first lesson that isn't finished: where the reader is on the line. */
+  const nextLesson = () => { const i = course.findIndex((_, n) => !state.complete.includes(n)); return i < 0 ? course.length - 1 : i; };
+
   /* ================================================================ Flashcards (SRS) */
   const MIN = 60e3, DAY = 864e5;
-  const srs = load("sprechen-srs-v1", { cards: {}, day: "", newCount: 0, newPerDay: 15, dir: "de", deck: "words" });
+  const srs = load("sprechen-srs-v1", { cards: {}, day: "", newCount: 0, newPerDay: 15, dir: "de", deck: "mine" });
+  // The course now starts with the words of the reader's own lessons. Whoever chose a deck themselves keeps it.
+  if (srs.deck === "words" && !srs.chosen) srs.deck = "mine";
   // The course's second speaker was renamed; cards are stored under their text, so move what was learned to the new text.
   for (const id of Object.keys(srs.cards)) if (/^p:.*(Motia|M–O–T–I–A)/.test(id)) { srs.cards[id.replace("Motia H.", "Noa Levi.").replace("Motia", "Noa").replace("M–O–T–I–A", "N–O–A")] ??= srs.cards[id]; delete srs.cards[id]; }
   // Phrases that were corrected later keep what was learned as well.
@@ -109,7 +117,9 @@
       const t = tableById(id);
       return t.head.slice(1).map((verb, col) => ({ id: "v:f:" + verb, de: `du ${t.rows[1][col + 1]} · er ${t.rows[2][col + 1]} · ihr ${t.rows[4][col + 1]}`, en: `${verb}: du / er / ihr`, deFront: verb, hint: "du · er · ihr forms?" }));
     });
+    const reached = nextLesson(), mine = [reached, ...Array.from({ length: reached }, (_, i) => reached - 1 - i)];
     decks = [
+      { key: "mine", group: "Your lessons", label: reached ? `Lessons 1 to ${reached + 1}` : "Lesson 1", cards: uniqBy(mine.flatMap(i => lessonWords(i)), c => c.id), more: "all words" },
       { key: "words", group: "Vocabulary", label: `All ${wordCards().length} A1 words`, cards: wordCards() },
       { key: "lw", group: "Vocabulary", label: "Words from the lessons", cards: uniqBy(course.flatMap((_, i) => lessonWords(i)), c => c.id) },
       { key: "nouns", group: "Vocabulary", label: "60 nouns with articles", cards: nounCards },
@@ -164,9 +174,9 @@
   }
   function nextDueNote() {
     const dues = currentDeck().cards.map(c => srs.cards[c.id]).filter(s => s && !s.learning).map(s => s.due);
-    if (!dues.length) return "Due cards are cards you have already learned and need to repeat. You have none yet, because you started today. They show up here automatically, starting tomorrow.";
+    if (!dues.length) return "The first cards come back tomorrow.";
     const days = Math.max(1, Math.ceil((Math.min(...dues) - Date.now()) / DAY));
-    return `Nothing is due right now. Your next review cards appear here automatically in ${days === 1 ? "about a day" : days + " days"} — there is no separate due screen.`;
+    return `The next cards come back ${days === 1 ? "tomorrow" : `in ${days} days`}.`;
   }
   let lastCardId = null;
   function nextCard() {
@@ -186,24 +196,28 @@
   let activeCard = null, cardFlipped = false;
 
   // Search can open a particular word once, without changing the daily queue or saved deck.
-  let requestedWord = null;
+  let requestedWord = null, optionsOpen = false;
+  function cardsLeft(s) {
+    const back = s.due + s.learning, parts = [back && `${back} to repeat`, s.newToday && `${s.newToday} new`].filter(Boolean);
+    return `<b>${parts.join(" · ") || "Nothing left today"}</b>`;
+  }
   function renderCards() {
-    if (!decks.length) buildDecks();
-    const deck = requestedWord ? decks[0] : currentDeck();
+    buildDecks();
+    const deck = requestedWord ? decks.find(d => d.key === "words") : currentDeck();
     const stats = deckStats(deck);
     const groups = [...new Set(decks.map(d => d.group))];
     byId("view-cards").innerHTML = `
-      <header class="view-head"><h1>Flashcards</h1><p class="lead">Say the answer, then flip the card. Hard cards come back sooner.</p></header>
-      <div class="cards-layout">
-      <div class="toolbar" id="cardsToolbar">
-        <label class="field"><span>Deck</span><select id="deckSelect">${groups.map(g => `<optgroup label="${esc(g)}">${decks.filter(d => d.group === g).map(d => `<option value="${d.key}" ${d.key === deck.key ? "selected" : ""}>${esc(d.label)} (${d.cards.length})</option>`).join("")}</optgroup>`).join("")}</select></label>
-        <div class="field"><span>Direction</span><div class="seg" role="group" aria-label="Direction"><button type="button" data-dir="de" class="${srs.dir === "de" ? "active" : ""}">DE → EN</button><button type="button" data-dir="en" class="${srs.dir === "en" ? "active" : ""}">EN → DE</button></div></div>
-        <label class="field"><span>New cards / day</span><select id="newPerDay">${[5, 10, 15, 20, 30, 50].map(n => `<option ${n === srs.newPerDay ? "selected" : ""}>${n}</option>`).join("")}</select></label>
-      </div>
-      <div class="srs-counts" aria-live="polite"><span class="count new"><b>${stats.newToday}</b> new</span><span class="count learn" title="Cards you saw today that come back within minutes"><b>${stats.learning}</b> learning</span><span class="count due" title="Cards you already learned that are ready to repeat today"><b>${stats.due}</b> due</span><span class="count mature"><b>${stats.mature}</b>/${stats.total} mastered</span></div>
-      <div id="cardStage"></div>
-      <details class="help-box"><summary>How does this work?</summary><ol><li>Read the front of the card and say the answer <b>out loud</b>.</li><li>Flip the card (tap it, or press space) and compare.</li><li>Rate yourself: <b>Again</b> = wrong, <b>Hard</b> = remembered with effort, <b>Good</b> = correct, <b>Easy</b> = instant. Keys 1–4.</li><li><b>Due</b> = cards you learned earlier that are ready to repeat. They appear automatically in this same stack, before new cards — there is no separate screen. On your first day it shows 0; the first due cards arrive the next day.</li><li>Come back every day for about 10 minutes — the <b>due</b> cards matter most. The time under each button shows when you will see the card next.</li></ol></details>
-      </div>`;
+      <section class="drill cards">
+        <header class="drill-top"><span></span><h1>Flashcards</h1><span></span></header>
+        <p class="cards-now" aria-live="polite">${cardsLeft(stats)}<span class="subtle">${esc(deck.key === "mine" ? `Words from ${deck.label.replace("L", "l")}` : deck.label)}</span></p>
+        <div id="cardStage"></div>
+        <details class="options-box"${optionsOpen ? " open" : ""}><summary>${UI.icon("gear")} Choose your cards</summary><div>
+          <label class="field"><span>Deck</span><select id="deckSelect">${groups.map(g => `<optgroup label="${esc(g)}">${decks.filter(d => d.group === g).map(d => `<option value="${d.key}" ${d.key === deck.key ? "selected" : ""}>${esc(d.label)} (${d.cards.length})</option>`).join("")}</optgroup>`).join("")}</select></label>
+          <div class="field"><span>Which side first</span><div class="seg" role="group" aria-label="Which side first"><button type="button" data-dir="de" class="${srs.dir === "de" ? "active" : ""}" aria-pressed="${srs.dir === "de"}">German</button><button type="button" data-dir="en" class="${srs.dir === "en" ? "active" : ""}" aria-pressed="${srs.dir === "en"}">English</button></div></div>
+          <label class="field"><span>New cards a day</span><select id="newPerDay">${[5, 10, 15, 20, 30, 50].map(n => `<option ${n === srs.newPerDay ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+          <p>How it works</p><ul><li>Say the answer out loud, flip the card and compare.</li><li>Rate yourself. The time under each button shows when the card comes back.</li><li>Cards you learned earlier come first, new ones after that.</li></ul>
+          <p>This deck</p><ul><li>${stats.mature} of ${stats.total} known well, ${stats.learning} being learned, ${stats.fresh} not seen yet</li></ul></div></details>
+      </section>`;
     renderCardStage();
   }
   function renderCardStage() {
@@ -214,7 +228,7 @@
     cardFlipped = false;
     if (!activeCard) {
       const stats = deckStats(currentDeck());
-      stage.innerHTML = `<div class="empty-state"><h2>Done for today!</h2><p>${stats.fresh ? `${stats.fresh} new cards are still waiting in this deck.` : "You have seen every card in this deck."}</p><p class="subtle">${nextDueNote()}</p>${stats.fresh ? `<button class="button primary" type="button" data-more-new>Learn 10 more new cards</button>` : ""}</div>`;
+      stage.innerHTML = `<div class="empty-state"><h2>Done for today!</h2><p>${stats.fresh ? `${stats.fresh} new cards are still waiting in this deck.` : "You have seen every card in this deck."} ${nextDueNote()}</p>${stats.fresh ? `<button class="button primary big" type="button" data-more-new>Learn 10 more</button>` : currentDeck().key === "mine" ? `<a class="button primary big" href="${lessonHref(nextLesson())}">Open lesson ${nextLesson() + 1}</a>` : ""}</div>`;
       return;
     }
     stage.innerHTML = cardHTML();
@@ -225,14 +239,14 @@
     const s = srs.cards[c.id];
     const front = srs.dir === "de" ? (c.deFront || c.de) : c.en;
     const frontIsGerman = srs.dir === "de";
-    const tag = !s ? `<span class="card-tag new">new</span>` : s.learning ? `<span class="card-tag learn">learning</span>` : `<span class="card-tag due">review</span>`;
+    const tag = !s ? `<span class="card-tag new">New</span>` : s.learning ? `<span class="card-tag learn">Again today</span>` : `<span class="card-tag due">You know this one</span>`;
     return `
       <div class="flashcard ${cardFlipped ? "flipped" : ""}" id="flashcard">
         <div class="flash-top">${tag}${frontIsGerman ? speakBtn(front) : ""}</div>
         <div class="flash-front ${frontIsGerman ? articleClass(front) : ""}">${esc(front)}</div>
         ${c.hint && frontIsGerman ? `<div class="flash-hint">${esc(c.hint)}</div>` : ""}
         <div class="flash-answer ${cardFlipped ? "" : "ghost"}" ${cardFlipped ? "" : 'aria-hidden="true" inert'}><div class="flash-divider"></div><div class="flash-back ${frontIsGerman ? "" : articleClass(c.de)}">${esc(frontIsGerman ? c.en : c.de)} ${frontIsGerman ? "" : speakBtn(c.de)}</div>${frontIsGerman && c.deFront ? `<div class="flash-sub">${esc(c.de)} ${speakBtn(c.de)}</div>` : ""}</div>
-        ${cardFlipped ? "" : `<div class="flash-tap">Tap to flip</div>`}
+        ${cardFlipped ? "" : ``}
       </div>
       ${cardFlipped ? `<div class="rate-row">${[[1, "Again", "again"], [2, "Hard", "hard"], [3, "Good", "good"], [4, "Easy", "easy"]].map(([r, label, cls]) => `<button class="rate ${cls}" type="button" data-rate="${r}"><b>${label}</b><small>${intervalLabel(s, r)}</small></button>`).join("")}</div>` : `<button class="button primary wide" type="button" data-flip>Show answer</button>`}
       <p class="kbd-hint"><span><kbd>Space</kbd> or <kbd>Enter</kbd> to flip</span> <span><kbd>1</kbd>–<kbd>4</kbd> to rate</span>${audioOK ? " <span><kbd>R</kbd> to listen</span>" : ""}</p>`;
@@ -266,15 +280,15 @@
   const umlautBar = () => `<div class="umlaut-bar" aria-label="Special characters">${["ä", "ö", "ü", "ß", "Ä", "Ö", "Ü"].map(ch => `<button type="button" data-insert="${ch}">${ch}</button>`).join("")}</div>`;
   let lastGapInput = null;
 
-  let practiceState = { tab: "luecken", gap: null, table: null, level: "medium", lesson: null, artikel: null };
+  let practiceState = { tab: "luecken", gap: null, table: null, level: "easy", lesson: null, artikel: null };
   function renderPractice(sub, id) {
     const tab = ["luecken", "tabellen", "artikel"].includes(sub) ? sub : "luecken";
     practiceState.tab = tab;
     const el = byId("view-practice");
     el.innerHTML = `
-      <header class="view-head"><h1>Practice</h1><p class="lead">Type the missing words in sentences, complete the case and verb tables, and train der / die / das. Press <b>Check</b> to see your score — your best result for each exercise is saved.</p></header>
-      <div class="tabs" role="tablist">${[["luecken", "Gaps"], ["tabellen", "Tables"], ["artikel", "Articles"]].map(([k, l]) => `<a class="tab ${k === tab ? "active" : ""}" role="tab" aria-selected="${k === tab}" href="#/ueben/${k}">${l}</a>`).join("")}</div>
-      <div id="practiceBody"></div>`;
+      <section class="drill practice"><header class="drill-top"><span></span><h1>Practice</h1><span></span></header>
+      <nav class="seg wide" aria-label="Kinds of practice">${[["luecken", "Gaps"], ["tabellen", "Tables"], ["artikel", "Articles"]].map(([k, l]) => `<a class="${k === tab ? "active" : ""}" ${k === tab ? 'aria-current="true"' : ""} href="#/ueben/${k}">${l}</a>`).join("")}</nav>
+      <div id="practiceBody"></div></section>`;
     if (tab === "luecken") renderGapHome(id);
     if (tab === "tabellen") renderTableHome(id);
     if (tab === "artikel") renderArtikel();
@@ -286,22 +300,21 @@
   }
   function scoreBadge(value) { return value ? `<span class="score-badge ${value >= 80 ? "good" : value >= 50 ? "mid" : "low"}">${value}%</span>` : `<span class="score-badge none">–</span>`; }
 
+  const rowScore = value => value ? `<span class="row-end ${value >= 80 ? "good" : ""}">${value}%</span>` : "";
+
   function renderGapHome(id) {
+    // Without a choice, practice what the reader is learning right now.
+    if (!id) id = "stunde-" + nextLesson();
     const cat = D.gaps.find(g => g.id === id);
-    const isLesson = id && id.startsWith("stunde-");
+    const isLesson = id.startsWith("stunde-");
     const body = byId("practiceBody");
     body.innerHTML = `
-      <div class="chooser">
-        <p class="chooser-label">Grammar topics</p>
-        <div class="chip-grid">${D.gaps.map(g => `<a class="chip-card ${g.id === id ? "active" : ""}" href="#/ueben/luecken/${g.id}"><span class="chip-title">${esc(g.title)}</span>${scoreBadge(progress.gaps[g.id])}</a>`).join("")}</div>
-        <p class="chooser-label">From your lessons (with a word bank)</p>
-        <label class="field inline"><select id="gapLessonSelect"><option value="">Choose a lesson …</option>${course.map((l, i) => `<option value="${i}" ${isLesson && Number(id.slice(7)) === i ? "selected" : ""}>${i + 1}. ${esc(l.title)} ${progress.gaps["stunde-" + i] ? `· ${progress.gaps["stunde-" + i]}%` : ""}</option>`).join("")}</select></label>
-      </div>
-      <div id="gapExercise"></div>`;
-    body.querySelectorAll(".chip-grid").forEach(centerActiveChip);
+      <div id="gapExercise"></div>
+      <details class="options-box"><summary>${UI.icon("gear")} Practise something else</summary><div>
+        <label class="field"><span>From a lesson, with the words to choose from</span><select id="gapLessonSelect"><option value="">Choose a lesson …</option>${course.map((l, i) => `<option value="${i}" ${isLesson && Number(id.slice(7)) === i ? "selected" : ""}>${i + 1}. ${esc(l.title)} ${progress.gaps["stunde-" + i] ? `· ${progress.gaps["stunde-" + i]}%` : ""}</option>`).join("")}</select></label>
+        <p>A grammar topic, ten sentences</p><ul class="rows">${D.gaps.map(g => `<li><a href="#/ueben/luecken/${g.id}" ${g.id === id ? 'aria-current="true"' : ""}><span><b>${esc(g.title)}</b></span>${rowScore(progress.gaps[g.id])}${UI.icon("next", "go-ic")}</a></li>`).join("")}</ul></div></details>`;
     if (cat) startGapExercise(cat.id, cat.title, sample(cat.items, Math.min(10, cat.items.length)).map(([s, hint]) => ({ s, hint })), false);
-    else if (isLesson) startLessonGaps(Number(id.slice(7)));
-    else byId("gapExercise").innerHTML = `<div class="empty-state small"><p><b>How it works:</b> pick a grammar topic above. You get about 10 sentences with a missing word — type the correct German form. Tip: start with <b>sein &amp; haben</b> and <b>Präsens</b>.</p></div>`;
+    else startLessonGaps(Number(id.slice(7)) || 0);
   }
   function startLessonGaps(index) {
     const lesson = course[index];
@@ -313,8 +326,8 @@
     const bank = withBank ? shuffle(items.map(i => i.word)) : [];
     byId("gapExercise").innerHTML = `
       <section class="exercise" data-gap-key="${esc(key)}">
-        <div class="exercise-head"><h2>${esc(title)}</h2><button class="button small" type="button" data-gap-new>New round</button></div>
-        ${withBank ? `<div class="word-bank" aria-label="Word bank">${bank.map(w => `<button type="button" class="bank-word" data-bank="${esc(w)}">${esc(w)}</button>`).join("")}</div>` : `<p class="subtle"><b>Task:</b> type the missing German word in each gap. The hint in brackets shows the base verb, the rule, or what the gap asks for.</p>`}
+        <div class="exercise-head"><h2>${esc(title)}</h2><button class="button small ghost" type="button" data-gap-new>New round</button></div>
+        ${withBank ? `<div class="word-bank" aria-label="Word bank">${bank.map(w => `<button type="button" class="bank-word" data-bank="${esc(w)}">${esc(w)}</button>`).join("")}</div>` : `<p class="subtle">Type the missing word. The hint in brackets shows the verb or the rule.</p>`}
         <ol class="gap-list">${items.map(item => `<li class="gap-item"><div class="gap-line">${gapSentence(item.s)}</div><div class="gap-hint">${withBank ? `<span class="english-hint">${esc(item.hint)}</span>` : `(${esc(item.hint)})`}</div><div class="gap-feedback"></div></li>`).join("")}</ol>
         <div class="sticky-actions">${umlautBar()}<div class="action-row"><button class="button primary" type="button" data-gap-check>Check</button><button class="button" type="button" data-gap-reveal>Show answers</button></div><p class="result-line" role="status" aria-live="polite"></p></div>
       </section>`;
@@ -366,13 +379,12 @@
   }
 
   function renderTableHome(id) {
-    const table = D.tables.find(t => t.id === id) || null;
+    // Without a choice: the first table that isn't solid yet.
+    const table = D.tables.find(t => t.id === id) || D.tables.find(t => (progress.tables[t.id] || 0) < 80) || D.tables[0];
     const groups = [...new Set(D.tables.map(t => t.group))];
-    byId("practiceBody").innerHTML = `
-      <div class="chooser">${groups.map(g => `<p class="chooser-label">${g === "Kasus" ? "Cases &amp; articles" : "Verb conjugation"}</p><div class="chip-grid">${D.tables.filter(t => t.group === g).map(t => `<a class="chip-card ${t.id === id ? "active" : ""}" href="#/ueben/tabellen/${t.id}"><span class="chip-title">${esc(t.title)}</span>${scoreBadge(progress.tables[t.id])}</a>`).join("")}</div>`).join("")}</div>
-      <div id="tableExercise">${table ? "" : `<div class="empty-state small"><p><b>How it works:</b> pick a table above and type the missing forms into the empty cells. Choose <b>Easy</b> (a few blanks), <b>Medium</b>, or <b>All</b> (everything blank). The case tables are the heart of A1 grammar.</p></div>`}</div>`;
-    byId("practiceBody").querySelectorAll(".chip-grid").forEach(centerActiveChip);
-    if (table) renderFillTable(table);
+    byId("practiceBody").innerHTML = `<div id="tableExercise"></div>
+      <details class="options-box"><summary>${UI.icon("gear")} Practise another table</summary><div>${groups.map(g => `<p>${g === "Kasus" ? "Cases and articles" : "Verbs"}</p><ul class="rows">${D.tables.filter(t => t.group === g).map(t => `<li><a href="#/ueben/tabellen/${t.id}" ${t === table ? 'aria-current="true"' : ""}><span><b>${esc(t.title)}</b></span>${rowScore(progress.tables[t.id])}${UI.icon("next", "go-ic")}</a></li>`).join("")}</ul>`).join("")}</div></details>`;
+    renderFillTable(table);
   }
   function renderFillTable(t) {
     const ratio = { easy: 0.35, medium: 0.65, all: 1 }[practiceState.level];
@@ -380,7 +392,7 @@
     const blanks = new Set(sample(cells, Math.max(1, Math.round(cells.length * ratio))));
     byId("tableExercise").innerHTML = `
       <section class="exercise" data-gap-key="table:${t.id}">
-        <div class="exercise-head"><div><h2>${esc(t.title)}</h2><p class="subtle">${esc(t.note)}</p></div><div class="seg" role="group" aria-label="Difficulty">${["easy", "medium", "all"].map(l => `<button type="button" data-level="${l}" class="${practiceState.level === l ? "active" : ""}">${l[0].toUpperCase() + l.slice(1)}</button>`).join("")}</div></div>
+        <div class="exercise-head"><div><h2>${esc(t.title)}</h2><p class="subtle">${esc(t.note)}</p></div><div class="seg wide" role="group" aria-label="Difficulty">${["easy", "medium", "all"].map(l => `<button type="button" data-level="${l}" class="${practiceState.level === l ? "active" : ""}">${{ easy: "A few", medium: "More", all: "All" }[l]}</button>`).join("")}</div></div>
         <div class="table-wrap"><table class="fill-table"><thead><tr>${t.head.map(h => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>${t.rows.map((row, r) => `<tr><th scope="row">${esc(row[0])}</th>${row.slice(1).map((cell, c) => blanks.has(`${r}:${c + 1}`) ? `<td class="blank"><input type="text" data-answers="${esc(cell)}" aria-label="${esc(row[0])}, ${esc(t.head[c + 1])}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></td>` : `<td>${esc(cell.split("|")[0])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
         <div class="sticky-actions">${umlautBar()}<div class="action-row"><button class="button primary" type="button" data-gap-check>Check</button><button class="button" type="button" data-gap-reveal>Show answers</button><button class="button" type="button" data-table-new>New blanks</button></div><p class="result-line" aria-live="polite"></p></div>
       </section>`;
@@ -392,21 +404,18 @@
   }
   function renderArtikel() {
     const body = byId("practiceBody");
-    if (!practiceState.artikel) {
-      body.innerHTML = `<section class="exercise artikel-intro"><h2>Article trainer</h2><p>You will see 20 nouns from the A1 vocabulary list. Tap the correct article — <b class="art-der">der</b>, <b class="art-die">die</b> or <b class="art-das">das</b> — as quickly as you can. Nouns you get wrong are listed at the end so you can review them.</p><p class="subtle">Best score: ${progress.artikel ? progress.artikel + " / 20" : "none yet"}</p><button class="button primary" type="button" data-artikel-start>Start</button></section>`;
-      return;
-    }
+    if (!practiceState.artikel || practiceState.artikel.over) practiceState.artikel = { items: sample(nounPool(), 20), i: 0, right: 0, wrong: [], answered: null };
     const s = practiceState.artikel;
     if (s.i >= s.items.length) {
-      progress.artikel = Math.max(progress.artikel || 0, s.right); saveProgress();
-      body.innerHTML = `<section class="exercise artikel-intro"><h2>${s.right} / ${s.items.length} correct</h2>${s.wrong.length ? `<p>Review these nouns:</p><div class="word-bank">${s.wrong.map(([art, n]) => `<span class="bank-word static art-${art}">${art} ${esc(n)}</span>`).join("")}</div>` : `<p>All correct — excellent!</p>`}<button class="button primary" type="button" data-artikel-start>Play again</button></section>`;
+      progress.artikel = Math.max(progress.artikel || 0, s.right); saveProgress(); s.over = true;
+      body.innerHTML = `<section class="exercise artikel-intro"><h2>${s.right} of ${s.items.length} right</h2>${s.wrong.length ? `<p>Worth another look:</p><div class="word-bank">${s.wrong.map(([art, n]) => `<span class="bank-word static art-${art}">${art} ${esc(n)}</span>`).join("")}</div>` : `<p>Every single one.</p>`}<button class="button primary big" type="button" data-artikel-start>Another 20</button></section>`;
       return;
     }
     const [art, noun, en] = s.items[s.i];
     body.innerHTML = `
       <section class="exercise artikel-game">
         <div class="quiz-progress"><div style="width:${pct(s.i, s.items.length)}%"></div></div>
-        <p class="subtle">${s.i + 1} / ${s.items.length} · ${s.right} correct</p>
+        <p class="subtle">Tap the right article. ${s.i + 1} of ${s.items.length}${progress.artikel ? `, best ${progress.artikel}` : ""}</p>
         <div class="artikel-noun">${s.answered ? `<span class="art-${art}">${art}</span> ` : "___ "}${esc(noun)}</div>
         <p class="artikel-en">${esc(en)}</p>
         <div class="artikel-buttons">${["der", "die", "das"].map(x => `<button type="button" class="art-btn art-${x} ${s.answered ? (x === art ? "correct" : x === s.answered ? "wrong" : "dim") : ""}" data-artikel="${x}" ${s.answered ? "disabled" : ""}>${x}</button>`).join("")}</div>
@@ -476,27 +485,18 @@
     const best = k => progress.quiz[k];
     const examBest = window.A1Exam?.best() || 0;
     const days = UI.daysToExam();
-    const score = (n, sub) => `<span class="feature-score">${n ? `Best: ${n} / 100` : sub}</span>`;
+    const row = ([href, title, text, end = ""]) => `<li><a href="${href}"><span><b>${title}</b><small>${text}</small></span>${end}${UI.icon("next", "go-ic")}</a></li>`;
     byId("view-quiz").innerHTML = `
-      <header class="view-head"><h1>Exam</h1><p class="lead">Goethe-Zertifikat A1: Start Deutsch 1. Four parts, 100 points, 60 to pass. ${days > 0 ? `<b>${days} ${days === 1 ? "day" : "days"} to go.</b>` : `<button class="link" type="button" data-open-settings>Set your exam date</button>`}</p></header>
-      <section class="feature-grid exam-top">
-        <a class="feature-card accent" href="#/test/pruefung"><b>A1 mock exam</b><span>Three complete exams, timed and scored like the real one.</span>${score(examBest, "Not taken yet")}</a>
-        <a class="feature-card" href="#/test/mini"><b>Mini exam</b><span>All four skills in 15 minutes, with a projected score.</span></a>
-        <a class="feature-card" href="#/test/training"><b>Train single parts</b><span>One Teil at a time, with instant feedback and transcripts.</span></a>
-      </section>
-      <h2 class="section-title">Get ready</h2>
-      <section class="feature-grid three">
-        <a class="feature-card" href="#/test/zahlen"><b>Numbers, times, spelling</b><span>Phone numbers, prices, <i lang="de">halb acht</i> and the alphabet.</span></a>
-        <a class="feature-card" href="#/test/uhrzeit"><b>What’s the time?</b><span>Read a clock aloud, the everyday and the official way.</span></a>
-        <a class="feature-card" href="#/test/tastatur"><b>German keyboard</b><span>Some centres run the exam on a laptop. Find ä, ß, @ and the swapped Y and Z before the day.</span></a>
-        <a class="feature-card" href="#/test/sprechen"><b>Speaking</b><span>Introduction, word cards, picture cards, live examiner.</span></a>
-        <a class="feature-card" href="#/test/schreiben"><b>Writing</b><span>Eight short messages, scored with the official rubric.</span></a>
-        <a class="feature-card" href="#/test/a1"><b>Exam guide</b><span>What happens in each part and where points get lost.</span></a>
-      </section>
-      <section class="next-level"><div><h2>After A1: the A2 exam</h2><p>Lessons 25–48 are A2 level, and 45–48 prepare you for this exam. Try a full A2 practice set, with all four skills, to see how far you’ve come.</p></div><a class="button primary" href="#/test/a2">Open A2 practice</a></section>
-      <h2 class="section-title" id="unitQuizzes" tabindex="-1">Unit quizzes</h2>
-      <p class="subtle">One quiz for every four lessons. Units 1–6 matter most for A1. <button class="link" type="button" data-start-vocab>Vocabulary sprint${best("vocab") ? ` (${best("vocab")}%)` : ""}</button> · <button class="link" type="button" data-start-grammar>Grammar drill</button> · <a href="${goetheSamples}" target="_blank" rel="noopener">Official Goethe samples</a></p>
-      <div class="unit-grid">${UNITS.map(({ u, from, to, level }) => `<button class="unit-card" style="${UI.skin(u)}" type="button" data-start-unit="${u}"><span class="line-no">${UI.lineName(u)}</span><b>Lessons ${from + 1}–${to + 1}</b><span class="unit-range">${level}</span>${scoreBadge(best(unitQuizKey(u)))}${best("unit" + u) != null ? `<span class="unit-range">Previous format: ${esc(best("unit" + u))}%</span>` : ""}</button>`).join("")}</div>`;
+      <header class="view-head"><h1>Exam</h1><p class="lead">Goethe-Zertifikat A1: Start Deutsch 1. ${days > 0 ? `<b>${days} ${days === 1 ? "day" : "days"} to go.</b>` : `<button class="link" type="button" data-open-settings>Set your exam date</button>`}</p></header>
+      <section class="start"><h2>A1 mock exam</h2><p>Four parts, timed and scored like the real one. You need 60 of 100 points.</p>
+        <ul class="facts"><li>90 minutes</li><li>Pause whenever you like</li>${examBest ? `<li>Your best: <b>${examBest}</b></li>` : ""}</ul>
+        <div class="action-row"><a class="button primary big" href="#/test/pruefung">Choose an exam</a><a class="button big ghost" href="#/test/mini">Only 15 minutes? Mini exam</a></div></section>
+      <div class="columns"><section><h2 class="rows-title">Get ready</h2>
+        <ul class="rows">${[["#/test/training", "One part at a time", "Listening, reading and forms, with the answers at once"], ["#/test/sprechen", "Speaking", "Introduce yourself, word cards, picture cards"], ["#/test/schreiben", "Writing", "Eight short messages, scored with the official rubric"]].map(row).join("")}</ul></section>
+        <section><h2 class="rows-title">Before the day</h2><ul class="rows">${[["#/test/a1", "Exam guide", "What happens in each part, and where points get lost"], ["#/test/tastatur", "German keyboard", "Find ä, ß, @ and the swapped Y and Z"], ["#/test/a2", "The A2 exam", "For after A1: a full practice set with all four skills"]].map(row).join("")}</ul></section></div>
+      <h2 class="rows-title" id="unitQuizzes" tabindex="-1">Quizzes</h2><p class="subtle">One for every four lessons. Units 1–6 matter most for A1.</p>
+      <div class="quiz-tiles">${UNITS.map(({ u, from, to }) => { const b = best(unitQuizKey(u)) ?? best("unit" + u); return `<button type="button" style="${UI.skin(u)}" data-start-unit="${u}" aria-label="Quiz ${u + 1}, lessons ${from + 1} to ${to + 1}${b ? `, best ${b}%` : ""}"><span class="line-no">${UI.lineName(u)}</span><small>${b ? `${b}%` : `${from + 1}–${to + 1}`}</small></button>`; }).join("")}</div>
+      <p class="subtle quiz-more"><button class="link" type="button" data-start-vocab>Vocabulary sprint${best("vocab") ? ` (${best("vocab")}%)` : ""}</button><button class="link" type="button" data-start-grammar>Grammar drill</button><a href="${goetheSamples}" target="_blank" rel="noopener">Official Goethe samples</a></p>`;
   }
   function renderQuizQuestion() {
     const el = byId("view-quiz");
@@ -720,10 +720,9 @@
     const table = t => `<div class="table-wrap"><table class="g-table"><thead><tr>${t.head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r => `<tr>${r.map((cell, i) => i ? `<td>${cell}</td>` : `<th scope="row">${cell}</th>`).join("")}</tr>`).join("")}</tbody></table></div>`;
     const prev = chapters[index - 1], next = chapters[index + 1];
     byId("view-grammar").innerHTML = `
-      <header class="view-head"><h1>Grammar</h1><p class="lead">16 short chapters with rules, tables, example sentences you can listen to, and typical mistakes. Each chapter ends with buttons that take you straight to matching exercises.</p>
-        <div class="action-row"><button class="button" type="button" data-open-revision>Reference: all tables, sentence lab &amp; 200 words</button></div></header>
+      <header class="view-head"><h1>Grammar</h1><p class="lead">Sixteen short chapters. Look something up, then practise it.</p></header>
       <div class="grammar-layout">
-        <nav class="chapter-list" aria-label="Chapters">${chapters.map((ch, i) => `<a class="chapter-link ${i === index ? "active" : ""}" href="#/grammatik/${ch.id}" ${i === index ? 'aria-current="true"' : ""}><span class="chapter-num">${i + 1}</span><span>${esc(ch.title)}</span></a>`).join("")}</nav>
+        <nav class="chapter-list" aria-label="Chapters">${chapters.map((ch, i) => `<a class="chapter-link ${i === index ? "active" : ""}" href="#/grammatik/${ch.id}" ${i === index ? 'aria-current="true"' : ""}><span class="chapter-num">${i + 1}</span><span>${esc(ch.title)}</span></a>`).join("")}<button class="chapter-link" type="button" data-open-revision><span class="chapter-num">${UI.icon("book")}</span><span>All tables and 200 words</span></button></nav>
         <article class="chapter">
           <header class="chapter-head"><div><p class="eyebrow">Chapter ${index + 1}, ${c.level}</p><h2>${c.title}</h2></div></header>
           <div class="callout key"><b>In short</b><p>${c.summary}</p></div>
@@ -760,7 +759,7 @@
     if (t.closest("[data-open-revision]")) { byId("revisionDialog").showModal(); return; }
 
     // flashcards
-    if (t.closest("[data-dir]")) { srs.dir = t.closest("[data-dir]").dataset.dir; saveSrs(); renderCards(); return; }
+    if (t.closest("[data-dir]")) { srs.dir = t.closest("[data-dir]").dataset.dir; saveSrs(); optionsOpen = true; renderCards(); optionsOpen = false; return; }
     if (t.closest("[data-flip]") || (t.closest("#flashcard") && !cardFlipped)) { flipCard(); return; }
     if (t.closest("[data-rate]")) { rateCard(Number(t.closest("[data-rate]").dataset.rate)); return; }
     if (t.closest("[data-more-new]")) { srs.newCount = Math.max(0, srs.newCount - 10); saveSrs(); renderCards(); return; }
@@ -833,8 +832,8 @@
   document.addEventListener("mousedown", event => { if (event.target.closest?.("[data-insert], [data-bank]")) event.preventDefault(); });
   document.addEventListener("input", event => { if (event.target.matches?.("input.is-wrong, input.is-ok")) event.target.classList.remove("is-wrong", "is-ok"); });
   document.addEventListener("change", event => {
-    if (event.target.id === "deckSelect") { srs.deck = event.target.value; lastCardId = null; saveSrs(); renderCards(); }
-    if (event.target.id === "newPerDay") { srs.newPerDay = Number(event.target.value); saveSrs(); renderCards(); }
+    if (event.target.id === "deckSelect") { srs.deck = event.target.value; srs.chosen = true; optionsOpen = false; lastCardId = null; saveSrs(); renderCards(); }
+    if (event.target.id === "newPerDay") { srs.newPerDay = Number(event.target.value); saveSrs(); optionsOpen = true; renderCards(); optionsOpen = false; }
     if (event.target.id === "gapLessonSelect" && event.target.value !== "") go(`#/ueben/luecken/stunde-${event.target.value}`);
   });
   document.addEventListener("keydown", event => {
@@ -931,6 +930,7 @@
   buildDecks();
   register("karten", { title: "Flashcards", el: "view-cards", render: renderCards });
   register("ueben", { title: "Practice", el: "view-practice", render: renderPractice });
+  register("alltag", { title: Everyday.pageTitle, el: "view-everyday", render: Everyday.render, shortcut: Everyday.shortcut });
   register("test", { title: "Exam", el: "view-quiz", render: renderQuizHome });
   register("grammatik", { title: "Grammar", el: "view-grammar", render: renderGrammar });
 
@@ -943,6 +943,6 @@
     wordCards: () => decks[0].cards, lessonWords, phraseCards, UNITS, unitScore: u => progress.quiz[unitQuizKey(u)],
     dueCards: () => allCards.filter(c => { const s = srs.cards[c.id]; return s && s.due <= Date.now(); }).sort((a, b) => srs.cards[a.id].due - srs.cards[b.id].due),
     rate(id, rating) { resetDay(); if (!srs.cards[id]) srs.newCount += 1; srs.cards[id] = schedule(srs.cards[id], rating); saveSrs(); },
-    nextLesson: () => { const i = course.findIndex((_, n) => !state.complete.includes(n)); return i < 0 ? course.length - 1 : i; }
+    nextLesson
   };
 })();

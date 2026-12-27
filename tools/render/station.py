@@ -23,7 +23,7 @@ def hall():
     dark = mat("plinth", "#1d2022", .22, bump=.1, bump_scale=8)
     brass = mat("brass", "#9b7a3c", .3, 1, bump=.05)
     opal = mat("opal", "#ffe9c4", .3, emit=9)
-    wall = box(-SPAN - 6, SPAN + 6, 0, .3, .35, H - .75, tiles("wall", .15, .30, TILE, GROUT, tilt=.05)); wall.name = "WALL"
+    wall = box(-SPAN - 6, SPAN + 6, 0, .3, .35, H - .75, tiles("wall", .15, .30, TILE, GROUT)); wall.name = "WALL"
     box(-SPAN - 6, SPAN + 6, -.06, .3, -1.2, .35, dark)
     box(-SPAN - 6, SPAN + 6, -.09, .3, .33, .40, tiles("cap", .3, .3, "#202426", "#111111"), .012)
     # frieze, cornice
@@ -51,7 +51,7 @@ def hall():
         x = OFF + BAY / 2 + BAY / 2 * i
         if abs(x) > SPAN + 2 or i % 2: continue
         for y in (-2.6, -7.2, -11.8):
-            cyl((x, y, H - .85), (x, y, H), .022, brass); ball((x, y, H - 1.12), .27, opal); cyl((x, y, H - .90), (x, y, H - .80), .13, brass)
+            cyl((x, y, H - .85), (x, y, H), .022, brass); lamp((x, y, H - 1.12), .27); cyl((x, y, H - .90), (x, y, H - .80), .13, brass)
             l = bpy.data.lights.new("p", "POINT"); l.energy = 300 if y == -2.6 else 200; l.color = (1, .87, .68); l.shadow_soft_size = .3; o = bpy.data.objects.new("p", l); o.location = (x, y, H - 1.5); s.collection.objects.link(o)
     # a wash on the wall, as from a trough behind the cornice
     area((0, -1.6, H - .5), 60, 200, (1, .93, .82), (math.radians(28), 0, 0), .4, spec=0)
@@ -61,7 +61,7 @@ def modern():
     """After Rainer G. Rümmler's stations of the 1970s: big rounded panels, polished aluminium, rows of light."""
     alu = mat("alu", "#c9ccce", .24, 1, bump=.03, bump_scale=2); dark = mat("dark", "#141618", .3, bump=.05); white = mat("wh", "#e8e8e4", .4, coat=.3)
     tube = mat("tube", "#f4f8ff", .3, emit=11)
-    box(-SPAN - 6, SPAN + 6, 0, .3, .30, H - .5, tiles("wall", 1.05, .5, TILE, GROUT, stagger=.5, gap=.018, rough=.1, tilt=.035, vary=.16, round_=.09))
+    box(-SPAN - 6, SPAN + 6, 0, .3, .30, H - .5, tiles("wall", 1.05, .5, TILE, GROUT, stagger=.5, gap=.018, rough=.2, tilt=.012, vary=.16, round_=.09))
     box(-SPAN - 6, SPAN + 6, -.05, .3, -1.2, .30, dark)
     for z in (.30, H - .56): box(-SPAN - 6, SPAN + 6, -.10, .1, z, z + .10, alu, .03)
     box(-SPAN - 6, SPAN + 6, CAM_Y - 4, .3, H + .5, H + .6, dark)
@@ -91,7 +91,7 @@ def sbahn():
         if min(abs(c - x) for x in bx) < .7 or abs(c) > SPAN + 5: continue
         if tall or math.floor((c - OFF) / BAY) % 2 == 0: continue          # every other bay is left blank for a mosaic
         holes.append((c, [(c - .58, top + .3), (c + .58, top + .3)] + [(c + .58 * math.cos(math.radians(a)), top + 1.35 + .58 * math.sin(math.radians(a))) for a in range(0, 181, 10)]))
-    wall = prism([(-SPAN - 6, .4), (SPAN + 6, .4), (SPAN + 6, H), (-SPAN - 6, H)], 0, .45, tiles("wall", .25, .078, TILE, GROUT, stagger=.5, gap=.010, rough=.16, tilt=.05, vary=.30, round_=.006), hole=[h for _, h in holes])
+    wall = prism([(-SPAN - 6, .4), (SPAN + 6, .4), (SPAN + 6, H), (-SPAN - 6, H)], 0, .45, tiles("wall", .25, .078, TILE, GROUT, stagger=.5, gap=.010, rough=.24, tilt=.022, vary=.24, round_=.006), hole=[h for _, h in holes])
     for c, h in holes:
         big = [(c + (x - c) * 1.17, z + (.10 if z > top + 1.3 else -.0)) for x, z in h]
         prism(big, -.05, .04, stone, .015, hole=[h]); box(c - .74, c + .74, -.10, .1, top + .18, top + .30, stone, .02)
@@ -115,7 +115,7 @@ def sbahn():
         x = OFF + BAY / 2 + BAY * i
         if abs(x) > SPAN + 2: continue
         for y in (-3.4, -8.6):
-            cyl((x, y, H - .8), (x, y, H), .02, lead); cyl((x, y, H - .95), (x, y, H - .78), .25, lead); ball((x, y, H - .98), .15, mat("bulb", "#ffdca8", .3, emit=14))
+            cyl((x, y, H - .8), (x, y, H), .02, lead); cyl((x, y, H - .95), (x, y, H - .78), .25, lead); lamp((x, y, H - .98), .15)
             l = bpy.data.lights.new("p", "POINT"); l.energy = 380; l.color = (1, .80, .56); l.shadow_soft_size = .2; o = bpy.data.objects.new("p", l); o.location = (x, y, H - 1.35); s.collection.objects.link(o)
 
 

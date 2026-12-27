@@ -26,17 +26,20 @@ window.UI = (() => {
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
     <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></symbol>
     <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/></symbol>
     <symbol id="i-exit" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
     <symbol id="i-cards" viewBox="0 0 24 24"><rect x="4" y="7" width="12" height="13" rx="1.5"/><path d="M8 4h12v13"/></symbol>
     <symbol id="i-train" viewBox="0 0 24 24"><path d="M7 3h10a3 3 0 0 1 3 3v12H4V6a3 3 0 0 1 3-3zM7 7h10v6H7zM7 21v-3M17 21v-3"/></symbol></defs></svg>`);
 
   /* ---------------------------------------------------------------- Lines
      The nine unit colours are the nine line colours of the Berlin U-Bahn. U2 and U6 are a touch darker so
-     white numbers stay readable, and light lines carry black numbers. `deep` is safe behind white text. */
+     white numbers stay readable, U1 and U7 have swapped colours so the course starts in blue, and light lines carry black numbers. `deep` is safe behind white text. */
   const LINES = [
-    { c: "#7dad4c", on: "#000000", deep: "#4a7423" }, { c: "#d23c19", on: "#ffffff", deep: "#b8300f" }, { c: "#16683d", on: "#ffffff", deep: "#16683d" },
+    { c: "#009bd5", on: "#000000", deep: "#006f9c" }, { c: "#d23c19", on: "#ffffff", deep: "#b8300f" }, { c: "#16683d", on: "#ffffff", deep: "#16683d" },
     { c: "#f0d722", on: "#000000", deep: "#776600" }, { c: "#7e5330", on: "#ffffff", deep: "#7e5330" }, { c: "#8464a6", on: "#ffffff", deep: "#735293" },
-    { c: "#009bd5", on: "#000000", deep: "#006f9c" }, { c: "#224f86", on: "#ffffff", deep: "#224f86" }, { c: "#f3791d", on: "#000000", deep: "#a84e05" },
+    { c: "#7dad4c", on: "#000000", deep: "#4a7423" }, { c: "#224f86", on: "#ffffff", deep: "#224f86" }, { c: "#f3791d", on: "#000000", deep: "#a84e05" },
     // Berlin has no U10. The last three units change to the S-Bahn: S1, S2 and S3.
     { c: "#dc6ba6", on: "#000000", deep: "#a2316c" }, { c: "#007734", on: "#ffffff", deep: "#007734" }, { c: "#0066ad", on: "#ffffff", deep: "#0066ad" }
   ];
@@ -49,7 +52,7 @@ window.UI = (() => {
      Alfred Grenander gave neighbouring Berlin stations different tile colours so riders knew where they were.
      Here the stop picks the colour and the line picks the tile format. */
   const GLAZES = [
-    { name: "Bottle green", c: "#2f6b52" }, { name: "Oxblood", c: "#8f3325" }, { name: "Cream", c: "#d8cda9" }, { name: "Cobalt", c: "#2f5b9c" },
+    { name: "Cobalt", c: "#2f5b9c" }, { name: "Oxblood", c: "#8f3325" }, { name: "Cream", c: "#d8cda9" }, { name: "Bottle green", c: "#2f6b52" },
     { name: "Turquoise", c: "#5c9c8e" }, { name: "Burnt orange", c: "#c4622a" }, { name: "White", c: "#e3e5df" }, { name: "Violet", c: "#6f5088" },
     { name: "Sky", c: "#79a9c0" }, { name: "Moss", c: "#7b8a3c" }, { name: "Rose", c: "#c08a86" }, { name: "Slate", c: "#4f6470" }
   ];

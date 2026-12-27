@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="assets/lesson-plans.css">
   <link rel="stylesheet" href="assets/lesson-play.css">
   <link rel="stylesheet" href="assets/theme.css">
+  <link rel="stylesheet" href="assets/calm.css">
   <script>
     // First visit: show the welcome page. Anyone with saved progress, or a link to a section, goes straight in.
     try { if (!location.hash && location.protocol !== "file:" && !Object.keys(localStorage).some(k => k.startsWith("sprechen"))) location.replace("welcome.html"); } catch { /* storage unavailable */ }
@@ -38,7 +39,7 @@
 
   <header class="topnav">
     <a class="brand" href="#/start" aria-label="Wortbahn Start"><img class="brand-mark" src="assets/icon.svg" alt="" width="32" height="32"><b>Wortbahn</b></a>
-    <nav aria-label="Sections"><a href="#/start" data-route="start">Today</a><a href="#/stunden" data-route="stunden">Lessons</a><a href="#/sprechen" data-route="sprechen">Speak</a><a href="#/geschichten" data-route="geschichten">Stories</a><a href="#/karten" data-route="karten">Flashcards</a><a href="#/ueben" data-route="ueben">Practice</a><a href="#/test" data-route="test">Exam</a><a href="#/grammatik" data-route="grammatik">Grammar</a></nav>
+    <nav aria-label="Sections"><a href="#/start" data-route="start">Today</a><a href="#/stunden" data-route="stunden">Lessons</a><a href="#/sprechen" data-route="sprechen">Speak</a><a href="#/alltag" data-route="alltag">Everyday</a><a href="#/geschichten" data-route="geschichten">Stories</a><a href="#/karten" data-route="karten">Flashcards</a><a href="#/ueben" data-route="ueben">Practice</a><a href="#/test" data-route="test">Exam</a><a href="#/grammatik" data-route="grammatik">Grammar</a></nav>
     <div class="nav-actions">
       <span class="offline-status" role="status"></span>
       <button class="icon-btn" type="button" data-open-search aria-label="Search" aria-keyshortcuts="Control+k Meta+k /"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
@@ -51,6 +52,7 @@
     <section class="view" id="view-session" aria-label="Daily session"></section>
     <section class="view" id="view-map" aria-label="Lessons"></section>
     <section class="view" id="view-speak" aria-label="Speak"></section>
+    <section class="view" id="view-everyday" aria-label="Everyday German"></section>
     <section class="view" id="view-stories" aria-label="Stories"></section>
     <section class="view" id="view-cards" aria-label="Flashcards"></section>
     <section class="view" id="view-practice" aria-label="Practice"></section>
@@ -62,6 +64,7 @@
         <canvas class="wall" id="lessonWall" aria-hidden="true"></canvas>
         <div class="station-in"><div class="sign"><div class="sign-bar"><span class="sign-no" id="lessonUnit"></span><span class="sign-to"><i aria-hidden="true"></i><span id="lessonLabel"></span></span></div><h1 id="lessonTitle" lang="de"></h1><p id="lessonIntro"></p></div></div>
       </section>
+      <section class="station home-station" id="lessonArrival" hidden></section>
       <div class="lesson-layout">
         <div class="lesson-rail">
           <nav id="lessonNav" aria-label="Lessons in this unit"></nav>
@@ -73,14 +76,22 @@
           </div>
         </div>
         <div class="lesson-shell">
-          <p class="lesson-goals"><b>By the end you can</b> <span id="lessonGoals"></span>.</p>
+          <header class="step-top no-print" id="stepTop"></header>
+          <section id="stepStart" aria-labelledby="startTitle">
+            <p class="lesson-goals"><b id="startTitle">By the end you can</b> <span id="lessonGoals"></span></p>
+            <a class="button primary big no-print" id="startButton"></a>
+            <ol class="rows no-print" id="lessonOverview"></ol>
+          </section>
 
           <section class="panel" id="stepWarm" aria-labelledby="warmTitle"><h2 id="warmTitle">Warm up</h2><div id="warmBody"></div></section>
 
           <section class="panel" id="stepWords" aria-labelledby="wordsTitle">
             <div class="panel-head"><h2 id="wordsTitle">Words for this stop</h2><button class="button small no-print" id="wordTest" type="button">Cover the English</button></div>
             <ul class="word-list" id="wordList"></ul>
-            <div class="panel-head phrases-head"><h3>Phrases to say out loud</h3><div class="action-row"><button class="button small" id="listenPhrases" type="button"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg> Hear all</button><a class="button small" id="lessonEcho" href="#/sprechen">Practise as echo</a></div></div>
+          </section>
+
+          <section class="panel" id="stepPhrases" aria-labelledby="phrasesTitle">
+            <div class="panel-head"><h2 id="phrasesTitle">Say these out loud</h2><div class="action-row"><button class="button small" id="listenPhrases" type="button"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg> Hear all</button><a class="button small" id="lessonEcho" href="#/sprechen">Practise as echo</a></div></div>
             <p class="subtle no-print">Tap a phrase to hear it and see what it means.</p>
             <div id="timeline"></div>
             <div class="callout-line"><b>Pronunciation</b><p id="lessonSound"></p></div>
@@ -89,7 +100,7 @@
           <section class="panel lesson-scene" id="stepScene" aria-labelledby="dialogueTitle">
             <h2 id="dialogueTitle"></h2>
             <p class="scene-ask"><b>Listen for this:</b> <span id="sceneAsk"></span></p>
-            <div class="action-row no-print"><button class="button primary" id="listenDialogue" type="button"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg> Listen</button><button class="button" id="sceneText" type="button" aria-controls="dialogue" aria-expanded="false">Show the text</button></div>
+            <div class="action-row no-print"><button class="button" id="listenDialogue" type="button"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg> Listen</button><button class="button" id="sceneText" type="button" aria-controls="dialogue" aria-expanded="false">Show the text</button></div>
             <div class="dialogue" id="dialogue"></div>
             <h3>What did you understand?</h3>
             <div id="sceneQuiz"></div>
@@ -109,7 +120,7 @@
             <h2 id="lessonActivityTitle" lang="en"></h2>
             <p id="lessonActivity" lang="en"></p>
             <p id="lessonCoach"></p>
-            <a class="button primary no-print" id="lessonRole" href="#/sprechen"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg> Practise alone: play this scene</a>
+            <a class="button no-print" id="lessonRole" href="#/sprechen"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg> Practise alone: play this scene</a>
             <details class="lesson-resource print-resource"><summary>If there’s time left</summary><p id="challenge"></p></details>
             <p class="lesson-review" id="lessonReview"></p>
           </section>
@@ -122,14 +133,16 @@
             <div class="write-model" id="writeModel" hidden></div>
           </section>
 
+          <section class="panel lesson-finish" id="stepFinish">
+            <div class="checklist" id="checklist"></div>
+            <button class="button primary big complete-button" id="completeButton" type="button"></button>
+            <h3>At home</h3>
+            <p id="homework"></p>
+          </section>
+
           <aside class="panel lesson-note" aria-labelledby="noteTitle"><p class="task-kind">In Germany</p><h2 id="noteTitle"></h2><p id="noteText"></p></aside>
 
-          <section class="panel lesson-finish">
-            <div class="checklist" id="checklist"></div>
-            <h2>At home</h2>
-            <p id="homework"></p>
-            <button class="button primary big complete-button" id="completeButton" type="button"></button>
-          </section>
+          <div class="step-next no-print" id="stepNext"></div>
           <nav id="lessonPager" class="lesson-pager no-print" aria-label="Previous and next lesson"></nav>
         </div>
       </div>
@@ -139,7 +152,7 @@
   <footer class="site-foot no-print"><p>An independent course, not connected to BVG, Deutsche Bahn or the Goethe-Institut.</p></footer>
 
   <nav class="tabbar" aria-label="Main sections"><a href="#/start" data-route="start"><svg class="nav-icon" aria-hidden="true"><use href="#i-home"/></svg>Today</a><a href="#/stunden" data-route="stunden"><svg class="nav-icon" aria-hidden="true"><use href="#i-line"/></svg>Lessons</a><a href="#/sprechen" data-route="sprechen"><svg class="nav-icon" aria-hidden="true"><use href="#i-mic"/></svg>Speak</a><a href="#/test" data-route="test"><svg class="nav-icon" aria-hidden="true"><use href="#i-exam"/></svg>Exam</a><button class="more-btn" type="button" popovertarget="moreMenu"><svg class="nav-icon" aria-hidden="true"><use href="#i-more"/></svg>More</button></nav>
-  <div id="moreMenu" popover><a href="#/geschichten" data-route="geschichten">Stories</a><a href="#/karten" data-route="karten">Flashcards</a><a href="#/ueben" data-route="ueben">Practice</a><a href="#/grammatik" data-route="grammatik">Grammar</a><button type="button" data-open-settings>Settings</button></div>
+  <div id="moreMenu" popover><a href="#/alltag" data-route="alltag">Everyday German</a><a href="#/geschichten" data-route="geschichten">Stories</a><a href="#/karten" data-route="karten">Flashcards</a><a href="#/ueben" data-route="ueben">Practice</a><a href="#/grammatik" data-route="grammatik">Grammar</a><button type="button" data-open-settings>Settings</button></div>
 
   <dialog class="revision-dialog" id="revisionDialog" aria-labelledby="revisionTitle">
     <header class="revision-head">
@@ -254,7 +267,7 @@
       $("lessonTitle").textContent = lesson.title;
       $("lessonIntro").textContent = lesson.intro;
       UI.wall($("lessonWall"), { unit, stop: lessonIndex, mosaic: lessonIndex + 1 });
-      $("lessonGoals").textContent = lesson.goals.join(", ").replace(/, ([^,]*)$/, " and $1");
+      $("lessonGoals").textContent = lesson.goals.join(", ").replace(/, ([^,]*)$/, " and $1").replace(/([^…])$/, "$1.");
       $("lessonSound").innerHTML = pronunciationTopics[lessonIndex];
       $("lessonCoach").textContent = lesson.coach.replace(/^Speech focus: (.)/, (_, c) => c.toUpperCase());
       $("lessonReview").hidden = !reviewPrompts[lessonIndex];
@@ -275,8 +288,8 @@
 
     function renderCompletion() {
       const complete = state.complete.includes(lessonIndex);
-      $("completeButton").textContent = complete ? "Lesson finished. Tap to undo" : "Mark lesson as finished";
-      $("completeButton").classList.toggle("done", complete);
+      $("completeButton").textContent = complete ? "Finished. Tap to undo" : "Finish this lesson";
+      $("completeButton").classList.toggle("done", complete); $("completeButton").classList.toggle("primary", !complete);
     }
 
     function chooseLesson(index) {
@@ -360,9 +373,11 @@
     $("completeButton").addEventListener("click", () => {
       state.complete = state.complete.includes(lessonIndex) ? state.complete.filter(index => index !== lessonIndex) : [...state.complete, lessonIndex].sort((a, b) => a - b);
       save();
-      if (state.complete.includes(lessonIndex)) UI.hit(1);
+      const finished = state.complete.includes(lessonIndex);
+      if (finished) UI.hit(1);
       renderCompletion();
       renderNavigation();
+      if (finished) LessonSteps.arrive();
     });
 
     $("listenPhrases").hidden = !canSpeak;
@@ -380,6 +395,7 @@
   <script src="assets/stories-data.js"></script>
   <script src="assets/speak-data.js"></script>
   <script src="assets/a2-data.js"></script>
+  <script src="assets/everyday.js"></script>
   <script src="assets/exam.js"></script>
   <script src="assets/a2.js"></script>
   <script src="assets/keyboard.js"></script>

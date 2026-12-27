@@ -184,21 +184,22 @@ window.Speech = (() => {
 
   /* ---------------------------------------------------------------- Studio home */
   function home() {
-    const next = P.nextLesson(), row = i => {
-      const l = course[i], r = saved.roles[i], e = saved.echo[i];
-      return `<li class="scene" style="${skin(unitOf(i))}"><span class="stop-no">${i + 1}</span><div><b lang="de">${esc(l.title)}</b><small>${esc(l.dialogueTitle)}</small></div>
-        <a class="button small" href="#/sprechen/rolle/${i + 1}">Role-play${r ? ` <span class="pc">${r}%</span>` : ""}</a><a class="button small" href="#/sprechen/echo/${i + 1}">Echo${e ? ` <span class="pc">${e}%</span>` : ""}</a></li>`;
-    };
+    const next = P.nextLesson(), l = course[next];
+    const row = i => { const l = course[i], r = saved.roles[i], e = saved.echo[i]; return `<li class="scene" style="${skin(unitOf(i))}"><span class="stop-no">${i + 1}</span><div><b lang="de">${esc(l.title)}</b><small>${esc(l.dialogueTitle)}</small></div>
+        <a class="button small" href="#/sprechen/rolle/${i + 1}">Role-play${r ? ` <span class="pc">${r}%</span>` : ""}</a><a class="button small ghost" href="#/sprechen/echo/${i + 1}">Echo${e ? ` <span class="pc">${e}%</span>` : ""}</a></li>`; };
+    const from = Math.max(0, next - 3);
     root().innerHTML = `
-      <header class="view-head"><h1>Speak</h1><p class="lead">You learn to speak by speaking. Take a role, say your line, and see which words came through.</p></header>
-      <div class="speak-modes">
-        <a class="mode-card" href="#/sprechen/rolle/${next + 1}" style="${skin(1)}"><h2>Role-play</h2><p>Act out a lesson dialogue. The other person talks to you, and you answer: first reading, then from memory.</p><span class="go">Start with lesson ${next + 1}</span></a>
-        <a class="mode-card" href="#/sprechen/echo/${next + 1}" style="${skin(2)}"><h2>Echo</h2><p>Hear a sentence, then say it back with the same rhythm. Good for pronunciation and for shy starts.</p><span class="go">Start with lesson ${next + 1}</span></a>
-        <a class="mode-card" href="#/sprechen/antworte" style="${skin(7)}"><h2 lang="de">Antworte!</h2><p>Six everyday questions, no script. Answer in your own words, like in the oral exam.</p><span class="go">${saved.quick ? `${saved.quick} answered so far` : "Start answering"}</span></a>
-        <a class="mode-card" href="#/test/sprechen" style="${skin(5)}"><h2>Oral exam</h2><p>Introduce yourself, word cards and picture cards, with the official scoring.</p><span class="go">Practise the exam</span></a>
-      </div>
-      <h2 class="section-title">All scenes</h2>
-      <ol class="scenes">${course.map((_, i) => row(i)).join("")}</ol>${privacy()}`;
+      <header class="view-head"><h1>Speak</h1><p class="lead">Say your line and see which words came through.</p></header>
+      <section class="start scene-start"><img src="assets/scenes/mosaic/${next + 1}.webp" alt="" width="920" height="673"><div><p>Your next scene</p><h2>${esc(l.dialogueTitle)}</h2><p>${name("A")} talks to you, and you answer. Read along first, then try it from memory.</p>
+        <div class="action-row"><a class="button primary big" href="#/sprechen/rolle/${next + 1}">${icon("mic")} Start the scene</a></div></div></section>
+      <ul class="rows speak-ways">
+        <li><a href="#/sprechen/echo/${next + 1}"><span><b>Echo</b><small>Hear a sentence and say it back. Good for shy starts.</small></span>${icon("next", "go-ic")}</a></li>
+        <li><a href="#/sprechen/antworte"><span><b lang="de">Antworte!</b><small>Six everyday questions, no script.</small></span>${saved.quick ? `<span class="row-end">${saved.quick} answered</span>` : ""}${icon("next", "go-ic")}</a></li>
+        <li><a href="#/alltag"><span><b>By situation</b><small>At the café, at the doctor’s, on the phone</small></span>${icon("next", "go-ic")}</a></li>
+        <li><a href="#/test/sprechen"><span><b>Oral exam</b><small>Introduction, word cards and picture cards, with the official scoring</small></span>${icon("next", "go-ic")}</a></li></ul>
+      <h2 class="rows-title">Scenes from your lessons</h2>
+      <ol class="scenes" start="${from + 1}">${course.slice(from, next + 1).map((_, k) => row(from + k)).reverse().join("")}</ol>
+      <details class="options-box all-scenes"><summary>All ${course.length} scenes</summary><div><ol class="scenes">${course.map((_, i) => row(i)).join("")}</ol></div></details>${privacy()}`;
   }
 
   /* ---------------------------------------------------------------- Role-play and echo share one stage */

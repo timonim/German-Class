@@ -40,8 +40,6 @@ a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px soli
 #unitQuizzes { scroll-margin-block-start: 76px; }
 
 .view { display: none; max-width: 980px; margin: 0 auto; animation: view-in .22s ease; }
-body[data-view="start"] #view-start, body[data-view="stunden"] #view-lessons, body[data-view="karten"] #view-cards, body[data-view="ueben"] #view-practice, body[data-view="test"] #view-quiz, body[data-view="grammatik"] #view-grammar { display: block; }
-body:not([data-view]) #view-lessons { display: block; }
 #view-lessons { max-width: none; }
 @keyframes view-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .view { animation: none; } html { scroll-behavior: auto; } }

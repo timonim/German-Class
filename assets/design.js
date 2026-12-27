@@ -3,8 +3,8 @@
   const { esc, icon, wall, train, sign, skin, LINES, GLAZES } = window.UI;
   const $ = id => document.getElementById(id), root = document.documentElement;
 
-  $("dsRun").innerHTML = train({ unit: 6, dest: "Design system" });
-  wall($("dsWall"), { unit: 6, glaze: 8, mosaic: "palette" });
+  $("dsRun").innerHTML = train({ unit: 0, dest: "Design system" });
+  wall($("dsWall"), { unit: 0, glaze: 0, mosaic: "palette" });
 
   /* Colours, read live from the stylesheet */
   function swatches() {

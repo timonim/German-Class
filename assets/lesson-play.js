@@ -22,16 +22,16 @@ window.LessonPlay = (() => {
   /* Where each lesson connects to exam practice elsewhere on the site. */
   const EXAM_LINKS = {
     0: [["#/test/sprechen", "Speaking part 1: introduce yourself"]],
-    2: [["#/test/zahlen", "Numbers & spelling trainer"]],
+    2: [["#/alltag/buchstabieren", "Spelling by ear"]],
     3: [["#/test/sprechen", "Speaking part 1: introduce yourself"]],
-    5: [["#/test/zahlen", "Practise times like halb acht"]],
-    10: [["#/test/zahlen", "Prices and numbers by ear"]],
+    5: [["#/alltag/uhr", "Practise times like halb acht"]],
+    10: [["#/alltag/zahlen", "Prices and numbers by ear"]],
     11: [["#/test/training", "Listening: announcements at the station"]],
-    12: [["#/test/zahlen", "Dates by ear: am dritten Mai"]],
+    12: [["#/alltag/zahlen", "Dates by ear: am dritten Mai"]],
     13: [["#/test/sprechen", "Speaking parts 1–3"]],
     17: [["#/test/training", "Listening part 3: phone messages"]],
     18: [["#/test/sprechen", "Speaking part 3: requests"]],
-    20: [["#/test/training", "Listening parts 2 and 3"], ["#/test/zahlen", "Phone numbers by ear"]],
+    20: [["#/test/training", "Listening parts 2 and 3"], ["#/alltag/zahlen", "Phone numbers by ear"]],
     21: [["#/test/training", "Reading part 3: signs"]],
     22: [["#/test/schreiben", "Writing practice with the rubric"]],
     23: [["#/test/sprechen", "Speaking parts 2 and 3"]],
@@ -117,10 +117,7 @@ window.LessonPlay = (() => {
         <div><h2 id="lessonPlayTitle">Play this lesson</h2></div>
         ${done ? `<span class="lp-badge">Played ${done.times > 1 ? `${done.times}×` : "once"}</span>` : ""}
       </div>
-      <p class="lp-lead">About 6 minutes of listening, writing, building sentences and a memory game, all with this lesson’s German. Every answer is explained, and anything tricky comes back once. Getting it right isn’t the point. Understanding is.</p>
-      <ul class="lp-kinds" aria-label="What’s inside">
-        <li>Listen</li><li>Build sentences</li><li>Fill gaps</li><li>What comes next?</li><li>der, die, das</li><li>Dictation</li><li>Memory</li>
-      </ul>
+      <p class="lp-lead">Twelve short rounds with this lesson’s German, about 6 minutes. Every answer is explained, and anything tricky comes back once.</p>
       <div class="action-row"><button class="button primary" type="button" data-lp-start>Start${done ? " again" : ""}</button><a class="button" href="#/ueben/luecken/stunde-${st.index}">More gap sentences</a>${links.map(([href, label]) => `<a class="button" href="${href}">${esc(label)}</a>`).join("")}</div>`;
   }
 
