@@ -5,7 +5,7 @@ The pictures in `assets/scenes/` start as renders of 3D models. The models are P
 | File | What it makes |
 |---|---|
 | `kit.py` | Shared parts: materials, tiles, boxes, lights, the camera |
-| `station.py` | Three stations: `hall` (U1 to U4), `modern` (U5 to U9), `sbahn` (S1 to S3). Each in a wide view and a tall one for phones, with white and with black tiles |
+| `station.py` | A word on the wall for the welcome page (`hallo`) and for reading German (`lesen`), and three stations: `hall` (U1 to U4), `modern` (U5 to U9), `sbahn` (S1 to S3). Each in a wide view and a tall one for phones, with white and with black tiles |
 | `people.py` | The passengers and the dog |
 | `train.py` | The train as a transparent strip with open doorways (`strip`), and one pair of door leaves (`doors`), U-Bahn or S-Bahn. Prints the door and display positions for `DOORS` and `SIGNS` in `assets/ui.js` |
 | `mosaics.js`, `stones.js`, `export.cjs` | The drawings, and the code that turns them into stones |
@@ -24,6 +24,8 @@ BLENDER=/path/to/blender CH=/path/to/chromium ./all.sh /some/work/folder
 ```
 
 For a quick look, render one picture small: `blender -b --python station.py -- hall wide white /tmp/out 40 40` (percent of full size, then samples).
+
+The two word pictures need the fonts as TTF: `FONT_WIDE=FiraSans-Bold.ttf FONT_TALL=FiraSansCondensed-Bold.ttf blender -b --python station.py -- hallo wide "#30609f" /tmp/out 100 128`, and the same for `tall` and `lesen`. They go straight to WebP (quality 80) without the image model. The positions of the letters are in `assets/welcome.js`.
 
 ## The ceramic surface
 

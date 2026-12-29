@@ -42,6 +42,7 @@
       });
       return [
         ["Lessons", course.map((l, i) => entry(l.title, l.topic, { href: `#/stunden/${i + 1}`, unit: unitOf(i) }, `${lineName(unitOf(i))} Stop ${i + 1} Lesson ${i + 1}`))],
+        ["Reading", [entry("Learn to read German", "What the letters sound like", { href: "#/lesen" }, "alphabet letters sounds pronunciation umlaut ä ö ü ß ei ie sch ch")]],
         ["Words", Practice.allWords().map(card => entry(card.de, card.en, { card }, card.de.replace(/^(der|die|das) /, "")))],
         ["Grammar", [
           ...PRACTICE_DATA.grammar.map(c => entry(c.title, c.level + " · Chapter", { href: "#/grammatik/" + c.id }, [c.id, ...c.sections.map(s => s.h)].join(" "))),

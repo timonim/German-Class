@@ -1,17 +1,21 @@
-"""Renders one station: blender -b --python station.py -- <hall|modern|sbahn> <wide|tall> <white|black> <out dir> [percent] [samples]
+"""Renders one station: blender -b --python station.py -- <hall|modern|sbahn|hallo|lesen> <wide|tall> <white|black|#colour> <out dir> [percent] [samples]
+`hallo` (welcome page) and `lesen` (reading German) show one wide bay of the hall with a word on the wall in ceramic letters. They have one colour.
 Each view is rendered twice, once with white and once with black tiles. The site mixes the two to get any tile colour,
 with the lamp reflections and the light on the platform still right."""
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 
 kind, form, tone, out = args()[:4]; pct = int(args()[4]) if len(args()) > 4 else 100; spp = int(args()[5]) if len(args()) > 5 else 160
-TILE = "#ffffff" if tone == "white" else "#000000"; GROUT = "#a5a196" if tone == "white" else "#1a1917"
+TILE = {"white": "#ffffff", "black": "#000000"}.get(tone, tone); GROUT = {"white": "#a5a196", "black": "#1a1917"}.get(tone, "#6d7f96")
 s = reset(spp, pct)
 tall = form == "tall"
 H = 9.0 if tall else 7.8                       # height of the hall
 W, HT = (640, 860) if tall else (2400, 840)    # CSS pixels
 BAY = 10.5; OFF = BAY / 2 if tall else 0       # a phone looks into the middle of a bay
 SPAN = 24 if not tall else 14
+JOISTS, LAMPS = 3, 1                           # ceiling fields and lamps in one bay
+NAMED = kind in ("hallo", "lesen")
+if NAMED: H = 10.2 if not tall else 9.35; W, HT = (640, 860) if tall else (2100, 860); BAY = 27; OFF = BAY / 2; SPAN = 24; JOISTS = 8; LAMPS = 4
 bx = [OFF + BAY * i for i in range(-4, 5)]
 bx = [x for x in bx if abs(x) < SPAN + 4]
 
@@ -23,7 +27,7 @@ def hall():
     dark = mat("plinth", "#1d2022", .22, bump=.1, bump_scale=8)
     brass = mat("brass", "#9b7a3c", .3, 1, bump=.05)
     opal = mat("opal", "#ffe9c4", .3, emit=9)
-    wall = box(-SPAN - 6, SPAN + 6, 0, .3, .35, H - .75, tiles("wall", .15, .30, TILE, GROUT)); wall.name = "WALL"
+    wall = box(-SPAN - 6, SPAN + 6, 0, .3, .35, H - .75, tiles("wall", .30 if NAMED else .15, .30, TILE, GROUT)); wall.name = "WALL"
     box(-SPAN - 6, SPAN + 6, -.06, .3, -1.2, .35, dark)
     box(-SPAN - 6, SPAN + 6, -.09, .3, .33, .40, tiles("cap", .3, .3, "#202426", "#111111"), .012)
     # frieze, cornice
@@ -32,9 +36,9 @@ def hall():
     # ceiling: beams run towards the platform, joists along it
     box(-SPAN - 6, SPAN + 6, CAM_Y - 4, .3, H, H + .2, plaster)
     for i in range(-14, 15):
-        x = OFF + BAY / 3 * i
+        x = OFF + BAY / JOISTS * i
         if abs(x) > SPAN + 4: continue
-        main = i % 3 == 0; w, h = (.24, .62) if main else (.11, .34)
+        main = i % JOISTS == 0; w, h = (.24, .62) if main else (.11, .34)
         box(x - w, x + w, CAM_Y - 4, -.3, H - h - (0 if main else .012), H, steel if main else plaster, .02)
         if main:
             for sx in (-1, 1): box(x + sx * (w + .06) - .10, x + sx * (w + .06) + .10, CAM_Y - 4, -.3, H - h - .05, H - h + .02, steel, .01); rivets([(x + sx * (w + .1), y / 4, H - h - .05) for y in range(-60, -1)], .028, steel)
@@ -47,14 +51,32 @@ def hall():
         rivets([(x + sx * .23, -.225, z * .16 + .6) for sx in (-1, 1) for z in range(int((H - 1.9) / .16))], .026, steel)
         rivets([(x + sx * .31, -.465, H - .72 - k * .14) for sx in (-1, 0, 1) for k in range(3)], .03, steel)
     # lamps on brass rods
-    for i in range(-6, 7):
-        x = OFF + BAY / 2 + BAY / 2 * i
-        if abs(x) > SPAN + 2 or i % 2: continue
+    for i in range(-9, 10):
+        x = OFF + BAY / LAMPS * (i + .5)
+        if abs(x) > SPAN + 2: continue
         for y in (-2.6, -7.2, -11.8):
             cyl((x, y, H - .85), (x, y, H), .022, brass); lamp((x, y, H - 1.12), .27); cyl((x, y, H - .90), (x, y, H - .80), .13, brass)
             l = bpy.data.lights.new("p", "POINT"); l.energy = 300 if y == -2.6 else 200; l.color = (1, .87, .68); l.shadow_soft_size = .3; o = bpy.data.objects.new("p", l); o.location = (x, y, H - 1.5); s.collection.objects.link(o)
     # a wash on the wall, as from a trough behind the cornice
     area((0, -1.6, H - .5), 60, 200, (1, .93, .82), (math.radians(28), 0, 0), .4, spec=0)
+
+
+def named():
+    """The hall with a word on its wall."""
+    hall()
+    cream = mat("letters", "#fffaf0", .16, coat=1, emit=.16, bump=.05, bump_scale=5)
+    f = bpy.data.fonts.load(os.environ["FONT_TALL" if tall else "FONT_WIDE"])        # Fira Sans Condensed Bold and Fira Sans Bold as TTF
+    cap, z, track = (2.9, 4.5, .20) if tall else (4.3, 4.35, .50)
+    if kind == "lesen": cap, z, track = (2.5, 3.6, .30) if tall else (3.5, 3.2, .75)
+    glyphs = []
+    for ch in {"hallo": "HALLO", "lesen": "ÄÖÜß"}[kind]:
+        cu = bpy.data.curves.new(ch, "FONT"); cu.body = ch; cu.font = f; cu.size = cap / .689; cu.extrude = .11; cu.bevel_depth = .055; cu.bevel_resolution = 5; cu.offset = -.03; cu.resolution_u = 24
+        o = bpy.data.objects.new(ch, cu); s.collection.objects.link(o); cu.materials.append(cream); o.rotation_euler = (math.pi / 2, 0, 0); glyphs.append(o)
+    bpy.context.view_layer.update()
+    ends = [(min(c[0] for c in o.bound_box), max(c[0] for c in o.bound_box)) for o in glyphs]
+    x = -(sum(b - a for a, b in ends) + track * (len(ends) - 1)) / 2
+    for o, (a, b) in zip(glyphs, ends):
+        o.location = (x - a, -.17, z); print("DATA letter", o.name, round(x, 3), round(x + b - a, 3), z, z + cap); x += b - a + track
 
 
 def modern():
@@ -132,7 +154,8 @@ def platform():
     box(-SPAN - 6, SPAN + 6, CAM_Y - 4, 0, -1.4, -1.2, mat("ballast", "#2a2723", .95, bump=1, bump_scale=12))
 
 
-{"hall": hall, "modern": modern, "sbahn": sbahn}[kind](); platform(); world((.9, .85, .75), .12)
+{"hall": hall, "modern": modern, "sbahn": sbahn, "hallo": named, "lesen": named}[kind](); platform(); world((.9, .85, .75), .12)
 camera(W, HT, 4 / 3 if not tall else 2, 70)
 os.makedirs(out, exist_ok=True)
-shoot(f"{out}/{kind}-{form}-{tone}.png")
+name = f"{kind}-{form}" if NAMED else f"{kind}-{form}-{tone}"
+shoot(f"{out}/{name}.png")

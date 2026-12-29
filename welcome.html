@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="assets/base.css">
   <link rel="stylesheet" href="assets/practice.css">
   <link rel="stylesheet" href="assets/theme.css">
+  <link rel="stylesheet" href="assets/calm.css">
   <link rel="stylesheet" href="assets/pages.css">
   <script>try { const t = JSON.parse(localStorage.getItem("sprechen-settings-v1"))?.theme; if (t && t !== "system") document.documentElement.dataset.theme = t; } catch { /* storage unavailable */ }</script>
 </head>
@@ -29,20 +30,28 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="topnav">
     <a class="brand" href="welcome.html" aria-label="Wortbahn Welcome"><img class="brand-mark" src="assets/icon.svg" alt="" width="32" height="32"><b>Wortbahn</b></a>
-    <nav aria-label="On this page"><a href="#try">Try it</a><a href="#route">The route</a><a href="#onboard">On board</a><a href="#exam">Exam</a></nav>
-    <a class="button lime" href="./#/start">Open the course</a>
+    <nav aria-label="On this page"><a href="#read">Reading</a><a href="#try">Try it</a><a href="#route">The route</a><a href="#onboard">On board</a><a href="#exam">Exam</a><!--hosted <a href="./#/konto">Sign in</a> --></nav>
+    <a class="button" href="./#/start">Open the course</a>
   </header>
 
   <main id="main" tabindex="-1">
-    <div class="platform arriving" id="platform">
-      <canvas class="wall" id="heroWall" aria-hidden="true"></canvas>
+    <div class="platform named-wall arriving" id="platform">
+      <picture><source media="(max-width: 700px)" srcset="assets/scenes/hallo-tall.webp"><img id="heroWall" src="assets/scenes/hallo-wide.webp" alt="An underground station with blue tiles. Its name is on the wall in big ceramic letters: Hallo." width="2100" height="860" fetchpriority="high"></picture>
+      <button class="hear-wall" id="hearWall" type="button" lang="de" aria-label="Hallo. Listen" hidden></button>
       <div class="train-run" id="heroTrain" aria-hidden="true"></div>
-      <div class="beam"><div class="sign" style="--lc:#009bd5;--on-lc:#000"><div class="sign-bar"><span class="sign-no" aria-hidden="true">U1</span><span class="sign-to"><i aria-hidden="true"></i>From A1 to A2</span></div><h1>Learn to speak German, one stop at a time</h1></div></div>
     </div>
     <div class="wrap on-platform">
-      <p>48 lessons, from your first <span lang="de">Hallo</span> to opinions, plans and phone calls. You speak out loud in every one of them. It’s free, and you don’t need an account.</p>
-      <div class="go"><a class="exit" href="./#/stunden/1">Start with lesson 1<svg class="ic" aria-hidden="true"><use href="#i-exit"/></svg></a><a href="./#/stunden">I already know some German</a></div>
+      <div><h1>Learn to speak German, one stop at a time</h1><p>From your very first letter to opinions, plans and phone calls. 48 lessons, and you speak out loud in every one. It’s free, and you don’t need an account.</p></div>
+      <div class="go"><a class="button primary big onward" href="./#/lesen">I’m new to German<svg class="ic" aria-hidden="true"><use href="#i-exit"/></svg></a><a class="button big" href="./#/stunden">I know some already</a></div>
     </div>
+
+    <section class="section letterwall" id="read" aria-labelledby="readTitle"><div class="wrap">
+      <h2 id="readTitle">Can’t read German yet? Start here.</h2>
+      <p class="lead">German is written almost exactly as it sounds, but some letters aren’t what you expect. Tap one.</p>
+      <div class="wall-tiles" id="wallTiles"></div>
+      <div class="enamel" id="tileSays" aria-live="polite"></div>
+      <a class="link-out" href="./#/lesen">Learn to read German in seven short parts</a>
+    </div></section>
 
     <section class="section tunnel" id="try" aria-labelledby="tryTitle"><div class="wrap try">
       <div><h2 id="tryTitle">Someone asks. You answer.</h2><p class="lead">Three questions you’ll hear in your first weeks. Guess if you have to: you find out what every answer means, including the wrong ones.</p></div>
@@ -80,14 +89,15 @@
     <section class="last wrap" aria-labelledby="lastTitle">
       <h2 id="lastTitle">Next departures</h2>
       <div class="board">
-        <a class="board-main" href="./#/stunden/1"><span class="line-no" style="--lc:#009bd5;--on-lc:#000">U1</span><span class="to"><b lang="de">Hallo, ich bin …</b><small>Lesson 1, for complete beginners</small></span><span class="min">now</span></a>
+        <a class="board-main" href="./#/lesen"><span class="line-no" style="--lc:#fff;--on-lc:#17181a" lang="de">ß</span><span class="to"><b>Learn to read German</b><small>You’re starting from zero</small></span><span class="min">now</span></a>
+        <a href="./#/stunden/1"><span class="line-no" style="--lc:#009bd5;--on-lc:#000">U1</span><span class="to"><b lang="de">Hallo, ich bin …</b><small>Lesson 1. You can read German words out loud</small></span><span class="min">1 stop</span></a>
         <a href="./#/stunden/21"><span class="line-no" style="--lc:#8464a6;--on-lc:#fff">U6</span><span class="to"><b>A1 exam bridge</b><small>You have a test date</small></span><span class="min">4 stops</span></a>
         <a href="./#/stunden/25"><span class="line-no" style="--lc:#7dad4c;--on-lc:#000">U7</span><span class="to"><b>Getting around</b><small>You’ve finished A1 and want to go on</small></span><span class="min">24 stops</span></a>
       </div>
     </section>
   </main>
 
-  <footer class="wrap foot"><p>Your progress stays in your browser. Once opened, the course also works offline. Wortbahn is an independent course and has no connection to BVG, Deutsche Bahn or the Goethe-Institut.</p><nav aria-label="More"><a href="./#/start">The course</a><a href="design.html">Design system</a></nav></footer>
+  <footer class="wrap foot"><p><!--hosted Your progress stays in your browser unless you create an account. --><!--static-->Your progress stays in your browser.<!--/static--> Once opened, the course also works offline. Wortbahn is an independent course and has no connection to BVG, Deutsche Bahn or the Goethe-Institut.</p><nav aria-label="More"><a href="./#/start">The course</a><a href="design.html">Design system</a><!--hosted <a href="./#/konto">Sign in</a><a href="impressum.html">Impressum</a><a href="privacy.html">Privacy</a> --></nav></footer>
 
   <script src="assets/ui.js"></script>
   <script src="assets/tts.js"></script>

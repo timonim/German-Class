@@ -1,11 +1,11 @@
 /* Wortbahn — offline copy. Network first, so an update shows up on the next visit; the cache is only the fallback. */
-const CACHE = "sprechen-29";
+const CACHE = "sprechen-33";
 self.addEventListener("install", event => event.waitUntil((async () => {
   const cache = await caches.open(CACHE);
   const html = await (await fetch("./", { cache: "reload" })).text();
   const files = [...html.matchAll(/(?:src|href)="((?:assets\/|manifest)[^"]+)"/g)].map(m => m[1]);
   const fonts = [400, 500, 600, "400i", "condensed-600", "condensed-700"].map(w => `assets/fonts/fira-sans-${w}.woff2`);
-  await cache.addAll(["./", "welcome.html", "design.html", "assets/pages.css", "assets/welcome.js", "assets/design.js", ...new Set([...files, ...fonts])]);
+  await cache.addAll(["./", "welcome.html", "design.html", /*hosted "privacy.html", "impressum.html", */"assets/pages.css", "assets/welcome.js", "assets/design.js", ...new Set([...files, ...fonts])]);
   self.skipWaiting();
 })()));
 self.addEventListener("activate", event => event.waitUntil((async () => {
@@ -14,7 +14,8 @@ self.addEventListener("activate", event => event.waitUntil((async () => {
 })()));
 self.addEventListener("fetch", event => {
   const { request } = event;
-  if (request.method !== "GET" || new URL(request.url).origin !== location.origin) return;
+  const url = new URL(request.url);
+  if (request.method !== "GET" || url.origin !== location.origin || url.pathname.startsWith("/api/")) return; // never cache an account
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     try {

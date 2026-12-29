@@ -1,6 +1,6 @@
 # Wortbahn
 
-A static German speaking course from A1 to A2. **[docs/ROADMAP.md](docs/ROADMAP.md) has the decisions, the plan and how to continue.** Open `index.html` to use the course. Your lesson progress is saved in the browser.
+A static German speaking course from A1 to A2. **[docs/ROADMAP.md](docs/ROADMAP.md) has the decisions, the plan and how to continue.** Open `index.html` to use the course. Your lesson progress is saved in the browser. The hosted version adds optional accounts that sync progress between devices: **[docs/HOSTING.md](docs/HOSTING.md)**.
 
 ## What's on the site
 

@@ -30,6 +30,7 @@ window.LessonSteps = (() => {
     const open = steps.find(([key]) => !done(key)), begun = steps.some(([key]) => done(key));
     $("startButton").href = href(open ? open[0] : "finish"); $("startButton").innerHTML = `${!begun ? "Start" : open ? `Continue with ${open[1].toLowerCase()}` : over ? "Look at the end again" : "Finish the lesson"} ${icon("exit")}`;
     $("lessonOverview").innerHTML = steps.map(([key, label]) => `<li class="${done(key) ? "done" : ""}"><a href="${href(key)}">${mark(key)}<span><b>${label}</b><small${key === "grammar" ? ' lang="de"' : ""}>${esc(about[key])}</small></span>${done(key) ? '<span class="sr-only">done</span>' : ""}${icon("next", "go-ic")}</a></li>`).join("");
+    $("readFirst").hidden = i > 0 || begun || Boolean(window.Reading?.finished());
     if (!at) return;
     $("stepTop").innerHTML = `<h1 class="sr-only">${esc(course[i].title)}: ${at === "finish" ? "Finish" : steps[now][1]}</h1><a class="icon-btn" href="${href("")}" aria-label="All steps of this lesson">${icon("close")}</a><ol class="track" aria-label="${at === "finish" ? "All steps passed" : `Step ${now + 1} of ${steps.length}: ${steps[now][1]}`}">${steps.map(([key]) => `<li class="${key === at ? "now" : done(key) ? "ok" : ""}"></li>`).join("")}</ol>`;
     const before = at === "finish" ? steps[steps.length - 1] : steps[now - 1], after = steps[now + 1];

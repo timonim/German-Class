@@ -45,7 +45,7 @@ window.TTS = (() => {
   const KEYS = [...SAYS, "data-sp-hear", "data-st-line"];
   const FLAGS = ["data-qk-hear", "data-qk-model", "data-hear", "data-x-num-play", "data-sp-hold", "data-sp-model"];
   const BUTTONS = [...KEYS, ...FLAGS].map(a => `[${a}]`).join() + ",#listenPhrases,#listenDialogue,#listenRevision,#listenSentence,.turn [lang=de]";
-  const PLAIN = ".reading-line, .turn [lang=de], .ex-abc, .bank-word"; // these keep their text and get a small badge
+  const PLAIN = ".reading-line, .turn [lang=de], .ex-abc, .bank-word, .tile"; // these keep their text and get a small badge
   const keyOf = el => {
     if (el.id) return `#${el.id}`;
     const a = KEYS.find(k => el.hasAttribute(k));

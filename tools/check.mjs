@@ -181,6 +181,20 @@ check("Questions that give the answer away", expect => {
   return `${choices} scene questions, the right answer stands out by length in ${longest}`;
 });
 
+check("Reading German", expect => {
+  const parts = snapshot(site, "Reading.parts");
+  let questions = 0;
+  for (const [title, , , letters, , list] of parts) {
+    expect(letters.length > 3 && letters.every(row => row.length === 5 && row.every(nonempty)), `${title}: incomplete letters`);
+    for (const [kind, word, how, options, right, why] of list) {
+      questions++;
+      expect("hs".includes(kind) && nonempty(how) && nonempty(why) && new Set(options).size === options.length, `${title}, ${word}: incomplete question`);
+      expect(options[right] === (kind === "h" ? word : how), `${title}, ${word}: the marked answer is "${options[right]}"`);
+    }
+  }
+  return `${parts.length} parts, ${questions} questions`;
+});
+
 check("Welcome route map", expect => {
   // UNITS is private to the welcome page's IIFE. Return it before drawing the map.
   const source = read("assets/welcome.js").replace(/\bconst\s+UNITS\s*=\s*/, "return ");

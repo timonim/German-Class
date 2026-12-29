@@ -65,7 +65,7 @@ window.UI = (() => {
      mixing the two gives any glaze, with the lamp reflections and the light on the platform still right. All sizes below are
      CSS pixels at scale 1, measured from the bottom edge of the picture. */
   const kindOf = unit => unit < 4 ? "hall" : unit < 9 ? "modern" : "sbahn";
-  const VIEW = { wide: { w: 2400, h: 840, top: 575 }, tall: { w: 640, h: 860, top: 650 } }, EDGE = 70, TRAIN_TOP = 266, BAY = 336, MOSAIC = 920 / 673;
+  const VIEW = { wide: { w: 2400, h: 840, top: 575, train: 1.45 }, tall: { w: 640, h: 860, top: 650, train: 1.35 } }, EDGE = 70, TRAIN_H = 196, BAY = 336, MOSAIC = 920 / 673;
   const pictures = new Map();
   const picture = name => pictures.get(name) || pictures.set(name, new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = `assets/scenes/${name}.webp`; })).get(name);
   const mosaicSrc = name => `assets/scenes/mosaic/${name}.webp`;
@@ -84,18 +84,22 @@ window.UI = (() => {
       const w = canvas.clientWidth, h = canvas.clientHeight;
       if (!w || !h) return;
       const small = w < 700 && !cover, form = small ? "tall" : "wide", v = VIEW[form], run = host.querySelector(".train-run"), sign = host.querySelector(".sign, .station-in");
-      let s = cover ? .5 : Math.max(w / v.w, h / (h > 520 ? v.h : v.h * .83)), mid = w / 2, low = 0;
+      let s = cover ? Math.max(.5, h / 460) : Math.max(w / v.w, h / (h > 520 ? v.h : v.h * .83)), mid = w / 2, low = 0;
       if (cover && whole) s = Math.max(w / v.w, h / v.h);
-      else if (cover) { mid = w / 2 - BAY * s; low = -150 * s; }
+      else if (cover) { mid = w / 2 - BAY * s; low = -100 * s; }
       else if (mosaic) {
-        const floor = (run ? TRAIN_TOP : EDGE + 50) * s, room = small ? sign.getBoundingClientRect().top - host.getBoundingClientRect().top - Math.max(14, h - v.top * s) : Math.min(v.top * s, h - 10) - floor;
-        const ah = Math.min(small ? room - 14 : room * .86, 300, (small ? w - 56 : w * .34) / MOSAIC), aw = ah * MOSAIC, bottom = small ? Math.min(v.top * s, h) - ah - 6 : floor + (room - ah) / 2, x = small ? w / 2 : Math.min(w - 24, w / 2 + 516) - aw / 2;
-        art.hidden = ah < 60;
-        Object.assign(art.style, { width: `${aw}px`, height: `${ah}px`, left: `${x - aw / 2}px`, bottom: `${bottom}px` });
+        const place = sc => {
+          const floor = (run ? EDGE + TRAIN_H * v.train : EDGE + 50) * sc, room = small ? sign.getBoundingClientRect().top - host.getBoundingClientRect().top - Math.max(14, h - v.top * sc) : Math.min(v.top * sc, h - 10) - floor;
+          const ah = Math.min(small ? room - 14 : room * (run ? .86 : .70), run ? 300 : 240, (small ? w - 56 : w * .34) / MOSAIC), aw = ah * MOSAIC, bottom = small ? Math.min(v.top * sc, h) - ah - 6 : floor + (room - ah) / 2, x = small ? w / 2 : Math.min(w - 24, w / 2 + 516) - aw / 2;
+          return { ah, aw, bottom, x };
+        };
+        let box = place(s);
         // The bay is moved to where the picture hangs, so no pillar runs through it.
-        if (!small) { const shift = x - (w / 2 + BAY * s); s = Math.max(s, (w + 2 * Math.abs(shift)) / v.w); mid = x - BAY * s; }
+        if (!small) { const shift = box.x - (w / 2 + BAY * s); s = Math.max(s, (w + 2 * Math.abs(shift)) / v.w); box = place(s); mid = box.x - BAY * s; }
+        art.hidden = box.ah < 60;
+        Object.assign(art.style, { width: `${box.aw}px`, height: `${box.ah}px`, left: `${box.x - box.aw / 2}px`, bottom: `${box.bottom}px` });
       }
-      if (!cover) host.style.setProperty("--s", s);
+      if (!cover) { host.style.setProperty("--s", s); host.style.setProperty("--ts", s * v.train); }
       const [white, black, tiles] = await Promise.all([picture(`${kind}-${form}-white`), picture(`${kind}-${form}-black`), cover && mosaic ? picture(`mosaic/${mosaic}`).catch(() => null) : null]);
       if (!canvas.isConnected) return;
       const dpr = Math.min(2, window.devicePixelRatio || 1), layer = document.createElement("canvas"), g = canvas.getContext("2d"), b = layer.getContext("2d");
@@ -239,7 +243,8 @@ window.UI = (() => {
         <label class="set-row"><span><b>Exam date</b><small>Shows a countdown and a weekly target on the start page.</small></span><input type="date" id="examDate" value="${esc(settings.exam)}"></label>
         <div class="set-row"><span><b>Speech speed</b></span><div class="seg" role="group" aria-label="Speech speed"><button type="button" data-speed-pick="normal">Normal</button><button type="button" data-speed-pick="slow">Slow</button></div></div>
         <div class="set-row"><span><b>Appearance</b></span><div class="seg" role="group" aria-label="Appearance">${["system", "light", "dark"].map(t => `<button type="button" data-theme-pick="${t}" class="${settings.theme === t ? "active" : ""}" aria-pressed="${settings.theme === t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join("")}</div></div>
-        <div class="set-row stack"><span><b>Backup</b><small>Progress is stored only in this browser. Safari can delete it after a week without a visit, so save a copy now and then, or use one to move to another device.</small></span>
+        ${window.Account?.settingsRow() ?? ""}
+        <div class="set-row stack"><span><b>Backup</b><small>${window.Account?.signedIn ? "Your progress is saved in your account. You can also keep a copy as a file." : "Progress is stored only in this browser. Safari can delete it after a week without a visit, so save a copy now and then, or use one to move to another device."}</small></span>
           <div class="action-row"><button class="button" type="button" data-export>Save backup</button><button class="button" type="button" data-import>Restore backup</button><input type="file" accept="application/json,.json" hidden></div><p class="subtle" role="status" data-note></p></div>
         <div class="set-row"><a class="link" href="welcome.html">Welcome page</a><a class="link" href="design.html">Design system</a></div>`;
       syncSpeed();

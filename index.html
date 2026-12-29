@@ -50,6 +50,7 @@
   <main id="main" tabindex="-1">
     <section class="view" id="view-start" aria-label="Today"></section>
     <section class="view" id="view-session" aria-label="Daily session"></section>
+    <section class="view" id="view-read" aria-label="Learn to read German"></section>
     <section class="view" id="view-map" aria-label="Lessons"></section>
     <section class="view" id="view-speak" aria-label="Speak"></section>
     <section class="view" id="view-everyday" aria-label="Everyday German"></section>
@@ -79,7 +80,8 @@
           <header class="step-top no-print" id="stepTop"></header>
           <section id="stepStart" aria-labelledby="startTitle">
             <p class="lesson-goals"><b id="startTitle">By the end you can</b> <span id="lessonGoals"></span></p>
-            <a class="button primary big no-print" id="startButton"></a>
+            <a class="button primary big onward no-print" id="startButton"></a>
+            <p class="read-first no-print" id="readFirst" hidden><a href="#/lesen">New to German? Learn how to read it first</a></p>
             <ol class="rows no-print" id="lessonOverview"></ol>
           </section>
 
@@ -149,7 +151,7 @@
     </section>
   </main>
 
-  <footer class="site-foot no-print"><p>An independent course, not connected to BVG, Deutsche Bahn or the Goethe-Institut.</p></footer>
+  <footer class="site-foot no-print"><p>An independent course, not connected to BVG, Deutsche Bahn or the Goethe-Institut.</p><!--hosted <nav aria-label="Legal"><a href="impressum.html">Impressum</a> <a href="privacy.html">Privacy</a></nav> --></footer>
 
   <nav class="tabbar" aria-label="Main sections"><a href="#/start" data-route="start"><svg class="nav-icon" aria-hidden="true"><use href="#i-home"/></svg>Today</a><a href="#/stunden" data-route="stunden"><svg class="nav-icon" aria-hidden="true"><use href="#i-line"/></svg>Lessons</a><a href="#/sprechen" data-route="sprechen"><svg class="nav-icon" aria-hidden="true"><use href="#i-mic"/></svg>Speak</a><a href="#/test" data-route="test"><svg class="nav-icon" aria-hidden="true"><use href="#i-exam"/></svg>Exam</a><button class="more-btn" type="button" popovertarget="moreMenu"><svg class="nav-icon" aria-hidden="true"><use href="#i-more"/></svg>More</button></nav>
   <div id="moreMenu" popover><a href="#/alltag" data-route="alltag">Everyday German</a><a href="#/geschichten" data-route="geschichten">Stories</a><a href="#/karten" data-route="karten">Flashcards</a><a href="#/ueben" data-route="ueben">Practice</a><a href="#/grammatik" data-route="grammatik">Grammar</a><button type="button" data-open-settings>Settings</button></div>
@@ -407,9 +409,12 @@
   <script src="assets/lesson-play.js"></script>
   <script src="assets/speak.js"></script>
   <script src="assets/stories.js"></script>
+  <script src="assets/read.js"></script>
   <script src="assets/today.js"></script>
   <script src="assets/search.js"></script>
   <script src="assets/placement.js"></script>
+  <!--hosted <script src="assets/account-merge.js"></script>
+  <script src="assets/account.js"></script> -->
   <script>
     Practice.boot();
     if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});

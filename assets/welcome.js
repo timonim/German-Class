@@ -4,7 +4,11 @@
   const $ = id => document.getElementById(id), phone = matchMedia("(max-width: 760px)");
 
   /* ---------------------------------------------------------------- The train arrives, then the doors open */
-  wall($("heroWall"), { unit: 0, glaze: 0 });
+  /* The train and the letters on the wall share one scale: the picture is 2100 pixels wide at scale 1, on phones 640. */
+  const platform = $("platform"), picture = $("heroWall"), hear = $("hearWall");
+  const fit = () => { const small = matchMedia("(max-width: 700px)").matches, s = picture.clientWidth / (small ? 640 : 2100), [x, y, h] = small ? [244, 376, 196] : [414, 366, 286]; platform.style.setProperty("--s", s); platform.style.setProperty("--ts", s * (small ? 1.35 : 1.45)); hear.style.cssText = `left:calc(50% - ${x * s}px);width:${2 * x * s}px;bottom:${y * s}px;height:${h * s}px`; };
+  if (picture) { new ResizeObserver(fit).observe(picture); fit(); }
+  hear.hidden = !window.TTS?.supported; hear.addEventListener("click", () => window.TTS.speak("Hallo!"));
   $("heroTrain").innerHTML = train({ unit: 0, dest: "Hallo, ich bin …" });
   $("heroTrain").addEventListener("animationend", () => $("platform").classList.add("doors-open"));
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) $("platform").classList.add("doors-open");
@@ -59,6 +63,17 @@
   phone.addEventListener("change", drawNet);
   $("net").addEventListener("click", event => { const b = event.target.closest("[data-line]"); if (b) pick(+b.dataset.line); });
 
+  /* ---------------------------------------------------------------- Letters on the wall: [letters, sound, word, how it sounds, meaning] */
+  const LETTERS = [["w", "v, as in very", "Wasser", "VAH-suh", "water"], ["z", "ts, as in cats", "Zug", "tsook", "train"], ["ei", "eye", "mein", "mine", "my"], ["ie", "ee, as in see", "Liebe", "LEE-buh", "love"], ["eu", "oy, as in boy", "Euro", "OY-roh", "euro"], ["ü", "ee, with your lips round", "Tür", "tür", "door"], ["ß", "a sharp s, never a b", "Straße", "SHTRAH-suh", "street"], ["sch", "sh", "Schule", "SHOO-luh", "school"]];
+  function letter(n, tapped) {
+    const [ch, sound, word, how, en] = LETTERS[n];
+    $("wallTiles").innerHTML = LETTERS.map(([c], i) => `<button class="tile" type="button" lang="de" data-letter="${i}" aria-pressed="${i === n}">${c}</button>`).join("");
+    $("tileSays").innerHTML = `<p><b lang="de">${ch}</b> sounds like ${sound}</p><p class="enamel-word"><b lang="de">${word}</b><span>${how}</span><span>${en}</span></p>`;
+    if (tapped) { window.TTS?.supported && window.TTS.speak(word); $("wallTiles").children[n].focus({ preventScroll: true }); }
+  }
+  letter(0);
+  $("wallTiles").addEventListener("click", event => { const b = event.target.closest("[data-letter]"); if (b) letter(+b.dataset.letter, true); });
+
   /* ---------------------------------------------------------------- Taster: [question, English, unit, [answer, right?, note]] */
   const ASK = [
     ["Wie heißt du?", "Someone at a party asks:", 0, [["Ich komme aus Berlin.", 0, "That says where you’re from. They asked for your name: Ich heiße …"], ["Ich heiße Alex.", 1, "“My name is Alex.” Right. Now ask back: Und du?"], ["Gut, danke.", 0, "“Fine, thanks” answers Wie geht’s? They asked for your name: Ich heiße …"]]],
@@ -73,7 +88,7 @@
     const task = `<p class="ask-who">${who}</p><p class="ask-row"><b lang="de">${esc(de)}</b>${window.TTS?.supported ? `<button class="icon-btn" type="button" data-hear aria-label="Listen to the question">${icon("sound")}</button>` : ""}</p>${options.map(([text, ok], i) => `<button class="reply ${open ? "" : ok ? "yes" : i === chosen ? "no" : ""}" type="button" lang="de" data-reply="${i}" ${open ? "" : "disabled"}>${esc(text)}</button>`).join("")}
       <div class="hold why">${NOTES.map(n => `<p class="ghost" aria-hidden="true">${n}</p>`).join("")}<p role="status">${open ? "" : options[chosen][2]}</p></div><div class="ask-foot"><button class="button lime ${open ? "ghost" : ""}" type="button" data-next ${open ? "disabled" : ""}>${at === ASK.length - 1 ? "See how it went" : "Next question"}</button><span>${at + 1} of ${ASK.length}</span></div>`;
     const body = end
-      ? `<div class="hold"><div class="ghost" aria-hidden="true" inert>${task}</div><div><h3>${right === 3 ? "Three out of three." : `${right} out of 3.`}</h3><p>${right === 3 ? "You know more than you think. The map above shows where to get on." : "You just learned what those answers mean. That’s how the lessons work, too."}</p><a class="exit" href="./#/stunden/1">Start with lesson 1${icon("exit")}</a></div></div>`
+      ? `<div class="hold"><div class="ghost" aria-hidden="true" inert>${task}</div><div><h3>${right === 3 ? "Three out of three." : `${right} out of 3.`}</h3><p>${right === 3 ? "You know more than you think. The map below shows where to get on." : "You just learned what those answers mean. That’s how the lessons work, too."}</p><a class="button primary big onward" href="./#/stunden/1">Start with lesson 1${icon("exit")}</a></div></div>`
       : task;
     $("tryTask").innerHTML = body;
     if (focus) $("tryTask").querySelector(focus)?.focus({ preventScroll: true });
@@ -82,7 +97,7 @@
   $("tryTask").addEventListener("click", event => {
     const reply = event.target.closest("[data-reply]");
     if (reply && chosen === null) { chosen = +reply.dataset.reply; right += ASK[q][3][chosen][1]; ask("[data-next]"); }
-    else if (event.target.closest("[data-next]")) { q += 1; chosen = null; window.TTS?.stop(); ask(".reply, .exit"); }
+    else if (event.target.closest("[data-next]")) { q += 1; chosen = null; window.TTS?.stop(); ask(q >= ASK.length ? ".onward" : ".reply"); }
     else if (event.target.closest("[data-hear]")) window.TTS.speak(ASK[q][0]);
   });
 

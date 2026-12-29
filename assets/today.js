@@ -42,11 +42,15 @@
     return `<b class="days">${count(days, "day", "days")}</b> until your exam. ${left ? `${count(rate, "lesson", "lessons")} a week gets you through all ${level} lessons in time.` : `All ${level} lessons are done. ${level === "A2" ? "Try the A2 practice set." : "Take one mock exam a week."}`}`;
   }
   let laid = false;
+  /* The stop before lesson 1. Today offers it until the first lesson is finished. */
+  const readFirst = () => !state.complete.length && !window.Reading.finished();
+  const readRow = () => { const n = window.Reading.count(), all = window.Reading.finished(); return `<li><a href="#/lesen"><span class="line-no letters-no" lang="de" aria-hidden="true">ß</span><span><b>${all || n ? "Learn to read German" : "New to German? Learn to read it first"}</b><small>What the letters sound like, in seven short parts</small></span>${all ? `<span class="row-end good">${icon("check")}<span class="sr-only">finished</span></span>` : n ? `<span class="row-end">${n} of ${window.Reading.total}</span>` : ""}${icon("next", "go-ic")}</a></li>`; };
   function backupReminder() {
+    if (window.Account?.signedIn) return "";
     const days = studyDays(), { lastBackup = 0, backupSnoozed = 0 } = UI.settings;
     if (days < 7 || Date.now() - Math.max(lastBackup, backupSnoozed) < 14 * 864e5) return "";
     return `<aside class="backup-reminder">${days} study days saved only in this browser.
-      <span><button class="link" type="button" data-export>Download a backup</button> · <button class="link" type="button" data-later>Later</button></span></aside>`;
+      <span>${window.Account ? '<a class="link" href="#/konto">Create a free account</a> · ' : ""}<button class="link" type="button" data-export>Download a backup</button> · <button class="link" type="button" data-later>Later</button></span></aside>`;
   }
   function start() {
     const next = P.nextLesson(), lesson = course[next], unit = unitOf(next), due = P.dueCards().length, t = today();
@@ -61,7 +65,8 @@
       </section>
       <div class="home">
         ${backupReminder()}
-        ${UI.settings.name === null ? `<form class="hello" id="nameForm"><label for="yourName"><b>What’s your first name?</b><small>For the greeting on this page. It stays in this browser.</small></label><div><input type="text" id="yourName" maxlength="24" autocomplete="given-name" autocapitalize="words" spellcheck="false" required><button class="button primary" type="submit">Save</button><button class="button" type="button" data-no-name>Skip</button></div></form>` : ""}
+        ${readFirst() ? `<ul class="rows read-first-row">${readRow()}</ul>` : ""}
+        ${UI.settings.name === null ? `<form class="hello" id="nameForm"><label for="yourName"><b>What’s your first name?</b><small>For the greeting on this page.${window.Account?.signedIn ? "" : " It stays in this browser."}</small></label><div><input type="text" id="yourName" maxlength="24" autocomplete="given-name" autocapitalize="words" spellcheck="false" required><button class="button primary" type="submit">Save</button><button class="button" type="button" data-no-name>Skip</button></div></form>` : ""}
         <div>
         <section class="board" aria-labelledby="boardTitle">
           <header><h2 id="boardTitle">Today</h2><span>${t.n ? `${count(t.n, "answer", "answers")}, ${Math.max(1, Math.round(t.s / 60))} min` : "Nothing yet"}</span></header>
@@ -111,6 +116,7 @@
     const at = unitOf(next);
     byId("view-map").innerHTML = `
       <header class="view-head"><h1>Lessons</h1><p class="lead">${done ? `You’ve finished ${done} of ${course.length}. ` : ""}Twelve lines, four lessons each, from your first <span lang="de">Hallo</span> to the end of A2.</p>${done < 6 ? placement("Already know some German?") : ""}</header>
+      ${done < 6 || !window.Reading.finished() ? `<ul class="rows read-first-row">${readRow()}</ul>` : ""}
       <div class="routes">${P.UNITS.map(({ u, from, level }) => { const n = [0, 1, 2, 3].filter(k => state.complete.includes(from + k)).length, score = P.unitScore(u); return `
         <details class="route" style="${skin(u)}" ${u === at ? "open" : ""}><summary><span class="line-no">${UI.lineName(u)}</span><span class="route-name"><b>${esc(window.LANG?.unitNames?.[u] ?? `Lessons ${from + 1}–${from + 4}`)}</b><small>${level.replace(" · Prüfung", ", exam prep")}, lessons ${from + 1}–${from + 4}</small></span>${n === 4 ? `<span class="row-end good">${icon("check")}<span class="sr-only">finished</span></span>` : n ? `<span class="row-end">${n} of 4</span>` : ""}</summary>
           <ol>${[0, 1, 2, 3].map(k => { const i = from + k, l = course[i], ok = state.complete.includes(i); return `<li class="${ok ? "done" : ""} ${i === next ? "next" : ""}"><a href="#/stunden/${i + 1}"${i === next ? ' aria-current="step"' : ""}><span class="stop" aria-hidden="true">${ok ? icon("check") : ""}</span><span><b lang="de">${esc(l.title)}</b><small>${i + 1}. ${esc(l.topic)}${ok ? '<span class="sr-only">, finished</span>' : ""}</small></span>${i === next ? `<span class="you">${done ? "Continue" : "Start here"}</span>` : ""}</a></li>`; }).join("")}</ol>

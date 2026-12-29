@@ -2,17 +2,17 @@
 
 Start here when you come back to the project. It says what was decided and why, what comes next, and how to turn the course into another language. How the code works is in the [README](../README.md); how it looks is in [design.html](../design.html).
 
-Last updated: 26 December 2026. When something is decided or finished, change it here in the same piece of work.
+Last updated: 29 December 2026. When something is decided or finished, change it here in the same piece of work.
 
 ## Where it stands
 
-Wortbahn is a free German course from A1 to A2 that runs in the browser, without an account. It has 48 lessons, a daily session, role-plays, a 12-episode story, 400 words, grammar practice, three A1 mock exams and one A2 practice set.
+Wortbahn is a free German course from A1 to A2 that runs in the browser. It needs no account; the hosted version offers one. **That version is built and tested locally but not online yet: [HOSTING.md](HOSTING.md) has the steps.** GitHub Pages still serves the version without accounts. It has a short course in reading German, 48 lessons, a daily session, role-plays, a 12-episode story, 400 words, grammar practice, three A1 mock exams and one A2 practice set.
 
 It began as a course for one learner, under the name "Sprechen!". Since December 2026 it is written for anyone.
 
 Not checked yet:
 
-- the German, by a native speaker
+- the German, by a native speaker, including the sound descriptions in `assets/read.js`
 - Safari, a real iPhone and a real Android phone
 - speech recognition and local playback of a recorded line with a real microphone
 
@@ -34,6 +34,11 @@ Not checked yet:
 | 26 Dec 2026 | A lesson shows one step per screen. | The long page hid how little there is to do next. |
 | 26 Dec 2026 | The course starts in blue: U1 and U7 swapped line colours. | The green first station was the least liked picture and the first one people saw. |
 | 26 Dec 2026 | Trains and stations look like glazed ceramic models. **People are never realistic.** Blender gives the geometry, an image model the surface. | Realistic passengers had no style of their own. Ceramic belongs with the tiles and the mosaics. |
+| 28 Dec 2026 | **The real site runs on Cloudflare: static files, a small Worker and a D1 database.** No framework. | Trotter and ballsack.dev already run there, static files cost nothing, and nothing depends on the home server. |
+| 28 Dec 2026 | Accounts are optional. Sign-in is a code by email, without a password. | The course has to work at once for newcomers. No passwords means none to forget or leak, and a code, unlike a link, also works in the installed app. |
+| 28 Dec 2026 | The browser's storage stays the working copy; the account holds a synced copy. | The course keeps working offline and without an account. |
+| 29 Dec 2026 | **Reading German comes before lesson 1** (`#/lesen`): seven short parts, from vowels to station signs. Optional, and offered until the first lesson is finished. | Lesson 1 starts with sentences, but a real beginner can't read the letters yet. |
+| 29 Dec 2026 | On the welcome page the station is called HALLO, in ceramic letters on its wall. Text and buttons stand below the picture. | Panels that hang in the air don't exist in a station. Everything in a picture has to belong there. |
 | 25 Dec 2026 | Storage keys and backups keep the old `sprechen` name. | Renaming them would lose people's progress. |
 
 Names ruled out for German, because German courses already use them: Linie 1, Bitte einsteigen!, Einstieg Deutsch. Hallohalt and Zugvogel were the runners-up.
@@ -46,15 +51,15 @@ Names ruled out for German, because German courses already use them: Linie 1, Bi
 - [ ] Register wortbahn.com, wortbahn.app and wortbahn.de. All three looked free on 25 December 2026.
 - [ ] Have a native speaker read the lessons, stories and exams.
 - [ ] Test on a real iPhone and Android phone, including the microphone.
-- [ ] Move to the new domain. **Progress belongs to the web address**, so learners must save a backup on the old address and restore it on the new one. Tell them before the switch.
-- [ ] Finish `impressum.html` and `privacy.html`. Both are drafted in the working folder but not in git yet (listed in `.git/info/exclude`); the yellow marks show what is missing (name, address, contact, date). When they are ready, link them from the footers and Settings and add them to the file list in `sw.js`. Have a lawyer read them before publishing. Update the privacy page whenever the site starts storing or sending something new, or moves to another host.
+- [ ] Put the hosted site online ([HOSTING.md](HOSTING.md)). **Progress belongs to the web address**, so learners must save a backup on the old address and restore it on the new one. Tell them before the switch. With an account, later moves need no backup.
+- [ ] Finish `impressum.html` and `privacy.html`. Both are drafted in the working folder but not in git yet (listed in `.git/info/exclude`); the yellow marks show what is missing (name, address, contact, date). The hosted site links them in its footers, and its build stops while a yellow mark is left. Have a lawyer read them before publishing. Update the privacy page whenever the site starts storing or sending something new, or moves to another host.
 - [x] Say on the site that it has no connection to BVG, Deutsche Bahn or the Goethe-Institut (in every footer). Keep their logos and the BVG seat pattern out.
-- [x] Add a link preview image: `assets/share.jpg`, made by `tools/share-image.cjs`. Its full address is in `index.html` and `welcome.html`; change it there when the domain changes.
+- [x] Add a link preview image: `assets/share.jpg`, made by `tools/share-image.cjs`. Its full address is in `index.html` and `welcome.html`; the hosted build swaps in the new domain.
 - [ ] Decide whether to rename the GitHub repository. That changes the GitHub Pages address, with the same effect on progress as a new domain.
 
 ### 2. After launch
 
-- [ ] Find out whether people come back and where they stop. Nothing is measured today, so this first needs a decision on a privacy-friendly way to do it.
+- [ ] Find out whether people come back and where they stop. `npm run stats` counts accounts and how many studied this week. Where people stop isn't measured; that needs a decision on a privacy-friendly way to do it.
 - [ ] Improve the lessons people leave.
 - [ ] Decide between B1 for German and a second language. Do one, not both.
 
@@ -113,4 +118,4 @@ Build one unit of four lessons first, show it to a few learners, and continue on
 - Add new lessons at the end, four at a time (see "Lessons and quizzes" in the README). Then saved progress stays correct.
 - Flashcards are stored under their German text. If you change the text of a lesson phrase, move the saved card too, as `practice.js` does for the renamed speaker.
 - One line in `ui.js` gives the first learner's greeting to anyone with progress from before names existed. Remove it, with the matching line in `practice.js`, once that learner has opened the new version on every device.
-- Pushing to `main` publishes the site. The repository is public, and so is this file.
+- Pushing to `main` publishes the GitHub Pages site. The hosted site is published with `npm run deploy`. The repository is public, and so is this file.
