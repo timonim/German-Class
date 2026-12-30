@@ -37,7 +37,7 @@ const readToken = request => new RegExp(`(?:^|;\\s*)${COOKIE}=([\\w-]+)`).exec(r
 function sameSite(request) {
   const site = request.headers.get("sec-fetch-site");
   if (site) return site === "same-origin";
-  try { return new URL(request.headers.get("origin")).host === new URL(request.url).host; } catch { return false; }
+  try { return new URL(request.headers.get("origin")).origin === new URL(request.url).origin; } catch { return false; }
 }
 async function body(request, limit = 2000) {
   if (!/^application\/json\b/.test(request.headers.get("content-type") || "")) throw new Refusal(415, "json-only");
@@ -64,6 +64,9 @@ async function session(env, request) {
   const hash = await sha256(token), now = Date.now();
   const row = await env.DB.prepare("SELECT s.seen, u.id, u.email, u.created FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.hash = ? AND s.expires > ?").bind(hash, now).first();
   if (!row) throw new Refusal(401, "signed-out");
+  // Cookies are shared across tabs. An older tab must never sync into a newly opened account.
+  const expected = request.headers.get("x-wortbahn-account");
+  if (expected !== null && expected !== String(row.id)) throw new Refusal(409, "account-changed");
   // Whoever keeps studying stays signed in.
   let fresh = [];
   if (row.seen < now - DAY) {
@@ -136,6 +139,7 @@ const routes = {
   "POST /api/session": signIn,
   async "GET /api/session"(env, request) { const { id, email, created, fresh } = await session(env, request); return reply({ id, email, created }, fresh); },
   async "DELETE /api/session"(env, request) {
+    if (request.headers.has("x-wortbahn-account")) await session(env, request);
     const token = readToken(request);
     if (token) await env.DB.prepare("DELETE FROM sessions WHERE hash = ?").bind(await sha256(token)).run();
     return reply({ ok: true }, cookies("", 0));

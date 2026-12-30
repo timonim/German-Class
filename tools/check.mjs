@@ -6,7 +6,7 @@ import { createContext, Script } from "node:vm";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const read = file => readFileSync(join(root, file), "utf8");
-const pages = ["index.html", "welcome.html", "design.html"];
+const pages = ["index.html", "welcome.html", "welcome-next.html", "design.html"];
 const assets = readdirSync(join(root, "assets"), { recursive: true }).map(name => `assets/${name}`);
 const units = 12, stops = 4, lessons = units * stops;
 const nonempty = value => typeof value === "string" && value.trim().length > 0;

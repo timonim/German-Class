@@ -18,7 +18,7 @@ window.Reading = (() => {
       ["o", "oh, as in go", "Foto", "FOH-toh", "photo"],
       ["u", "oo, as in food", "gut", "goot", "good"],
       ["-e", "uh, at the end of a word", "danke", "DAHN-kuh", "thank you"]
-    ], "An *e* at the end is never silent. *Name* has two beats: NAH-muh.", [
+    ], "Say the final *e* in *Name*. *Name* has two beats: NAH-muh.", [
       ["s", "Name", "NAH-muh", ["naym", "NAH-muh", "nahm"], 1, "*a* is “ah”, and you say the *e* at the end."],
       ["h", "gut", "goot", ["gut", "Gott", "geht"], 0, "*u* is “oo”. *Gott* means God, and *geht* means goes."],
       ["s", "Kino", "KEE-noh", ["KYE-noh", "KIN-oo", "KEE-noh"], 2, "*i* is “ee”, *o* is “oh”."],
@@ -65,8 +65,8 @@ window.Reading = (() => {
       ["s", "z before a vowel", "Sonne", "ZON-uh", "sun"],
       ["j", "y, as in yes", "ja", "yah", "yes"],
       ["r", "made far back, at the throat", "rot", "roht", "red"],
-      ["-er", "uh, with no r at the end", "Mutter", "MOO-tuh", "mother"],
-      ["-d", "t, at the end of a word", "Hund", "hoont", "dog"]
+      ["-er", "uh, with no r at the end", "Mutter", "MOO-tuh (oo as in book)", "mother"],
+      ["-d", "t, at the end of a word", "Hund", "hoont (oo as in book)", "dog"]
     ], "At the end of a word *b*, *d* and *g* turn hard: *gelb* ends in p, *Hund* in t and *Zug* in k.", [
       ["s", "Wein", "vine", ["ween", "vine", "wine"], 1, "*w* is “v” and *ei* is “eye”. *Wein* means wine."],
       ["s", "vier", "feer", ["veer", "vyer", "feer"], 2, "*v* is “f” and *ie* is “ee”. *vier* means four."],
@@ -90,12 +90,12 @@ window.Reading = (() => {
     ["Read the station", "Signs and your first sentence", "Say each one out loud first. Then tap it and compare.", [
       ["Zug", "z is ts, final g is k", "Zug", "tsook", "train"],
       ["Ausgang", "au is ow", "Ausgang", "OWSS-gang", "exit"],
-      ["Bahnhof", "silent h, twice long", "Bahnhof", "BAHN-hohf", "railway station"],
+      ["Bahnhof", "say Bahn, then hof with an h", "Bahnhof", "BAHN-hohf", "railway station"],
       ["Straße", "st is sht, ß is s", "Straße", "SHTRAH-suh", "street"],
       ["Zeitung", "ei is eye", "Zeitung", "TSY-toong", "newspaper"],
       ["zwei", "w is v", "zwei", "tsvy", "two"]
     ], "All nouns start with a capital letter in German, wherever they stand. It helps you find the things in a sentence.", [
-      ["s", "Ich heiße Alex.", "ikh HYE-suh AH-lex", ["itch HEE-suh AH-lex", "ikh HYE-suh AH-lex", "ikh hayz AH-lex"], 1, "“My name is Alex.” It’s the first sentence of lesson 1, and you can read it already."],
+      ["s", "Ich heiße Alex.", "ikh HYE-suh AH-lex", ["itch HEE-suh AH-lex", "ikh HYE-suh AH-lex", "ikh hayz AH-lex"], 1, "“My name is Alex.” Now try it with your own name."],
       ["h", "zwei", "tsvy", ["zwei", "drei", "frei"], 0, "*zw* is “tsv”. *drei* means three, *frei* means free."],
       ["s", "Eingang", "INE-gang", ["EEN-gang", "AYN-gang", "INE-gang"], 2, "*ei* is “eye”. *Eingang* is the way in, *Ausgang* the way out."],
       ["s", "Wie heißt du?", "vee hyst doo", ["vye heest doo", "vee hyst doo", "wee hayst duh"], 1, "“What’s your name?” Now you can answer that too."]
@@ -104,14 +104,22 @@ window.Reading = (() => {
   const rich = text => mark(text.replace(/\*\*(.+?)\*\*/g, "\u0001$1\u0002")).replace(/\u0001/g, "<b>").replace(/\u0002/g, "</b>");
   const count = () => PARTS.filter((_, i) => saved.done[i]).length;
   const nextPart = () => { const i = PARTS.findIndex((_, n) => !saved.done[n]); return i < 0 ? 0 : i; };
-  const sayBtn = (word, cls = "icon-btn") => canTTS ? `<button class="${cls}" type="button" data-say="${esc(word)}" aria-label="Listen">${icon("sound")}</button>` : "";
+  const sayBtn = (word, cls = "icon-btn") => canTTS ? `<button class="${cls}" type="button" data-say="${esc(word)}" aria-label="Listen to the example">${icon("sound")}</button>` : "";
 
-  const picture = `<div class="named-wall named-read" aria-hidden="true"><picture><source media="(max-width: 700px)" srcset="assets/scenes/lesen-tall.webp"><img src="assets/scenes/lesen-wide.webp" alt="" width="2100" height="860"></picture></div>`;
   function home() {
     const n = count(), all = n === PARTS.length;
-    view().innerHTML = `${picture}<div class="read-page">
-      <header class="view-head"><h1>First, learn to read German</h1><p class="lead">${all ? "You’ve done all seven parts. Come back whenever a word looks strange." : "German is written almost exactly as it sounds. Learn the letters once and you can read almost any word out loud, even one you’ve never seen. Seven short parts, before lesson 1."}</p></header>
-      <div class="action-row">${all ? `<a class="button primary big onward" href="#/stunden/1">Go to lesson 1${icon("exit")}</a>` : `<a class="button primary big onward" href="#/lesen/${nextPart() + 1}">${n ? "Continue" : "Start"}${icon("exit")}</a><a class="button big" href="#/stunden/1">Skip to lesson 1</a>`}</div>
+    view().innerHTML = `<div class="read-page read-home">
+      <header class="first-word">
+        <img src="assets/scenes/mosaic/1.webp" width="920" height="673" alt="">
+        <div><h1>Read German aloud</h1>
+          <p>${all ? "You’ve finished all seven parts." : n ? `You’ve finished ${n} of 7 parts.` : "Start with a word you can say right now."}</p>
+          <p class="say-hello"><span lang="de">Hallo!</span> ${sayBtn("Hallo!")}</p>
+          <p><b>hah-LOH</b> · Hello!</p>
+          <p>${all ? "Take that greeting into your first conversation." : 'Say it aloud. Hold the last sound. That’s the German letter <b lang="de">o</b>.'}</p>
+          <div class="action-row">${all ? `<a class="button primary big onward" href="#/stunden/1">Go to lesson 1${icon("exit")}</a>` : `<a class="button primary big onward" href="#/lesen/${nextPart() + 1}">${n ? "Continue" : "Start with vowels"}${icon("exit")}</a><a href="#/stunden/1">Skip to lesson 1</a>`}</div>
+        </div>
+      </header>
+      <h2>Seven short parts</h2>
       <ol class="rows read-list">${PARTS.map(([title, what], i) => `<li class="${saved.done[i] ? "done" : ""}"><a href="#/lesen/${i + 1}"><i aria-hidden="true">${saved.done[i] ? icon("check") : ""}</i><span><b>${title}</b><small${i < 6 ? ' lang="de"' : ""}>${what}</small></span>${saved.done[i] ? '<span class="sr-only">done</span>' : ""}${icon("next", "go-ic")}</a></li>`).join("")}</ol>
       <p class="subtle">Want to spell your name on the phone? That uses the names of the letters: <a href="#/alltag/alphabet">hear the alphabet</a>.</p></div>`;
   }
@@ -136,9 +144,13 @@ window.Reading = (() => {
     const list = PARTS[at][5], box = document.getElementById("readTask"), open = chosen === null, [, word, , , right, why] = list[q], next = PARTS[at + 1];
     const end = q === list.length - 1;
     box.innerHTML = `<p class="subtle">${q + 1} of ${list.length}</p>${task(q, chosen)}
-      <div class="hold"><div class="feedback ghost" aria-hidden="true"><b>Not quite.</b><p>${rich(why)} ${sayBtn(word)}</p></div>${open ? "" : `<div class="feedback ${chosen === right ? "ok" : "bad"}" role="status"><b>${chosen === right ? "Right." : "Not quite."}</b><p>${rich(why)} ${sayBtn(word)}</p></div>`}</div>
+      <div class="hold"><div class="feedback ghost" aria-hidden="true"><b>Try it this way.</b><p>${rich(why)} ${sayBtn(word)}</p></div>${open ? "" : `<div class="feedback ${chosen === right ? "ok" : "bad"}" role="status"><b>${chosen === right ? "You got it." : "Try it this way."}</b><p>${rich(why)} ${sayBtn(word)}</p></div>`}</div>
       <div class="drill-do">${open ? `<span class="button primary big ghost-slot" aria-hidden="true">Next</span>` : end ? `<a class="button primary big onward" href="${next ? `#/lesen/${at + 2}` : "#/stunden/1"}">${next ? `Next: ${next[0].toLowerCase()}` : "Go to lesson 1"}${icon("exit")}</a>` : `<button class="button primary big" type="button" data-read-next>Next</button>`}</div>`;
-    if (focus) box.querySelector(focus)?.focus({ preventScroll: true });
+    if (focus) {
+      const target = box.querySelector(focus);
+      target?.focus({ preventScroll: true });
+      if (target && target.getBoundingClientRect().bottom > innerHeight - 80) target.scrollIntoView({ block: "nearest", behavior: "instant" });
+    }
   }
   document.addEventListener("click", event => {
     const b = event.target.closest?.("#view-read button"); if (!b) return;

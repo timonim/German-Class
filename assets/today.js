@@ -37,7 +37,7 @@
     const days = daysToExam();
     if (days === null) return `<button class="link" type="button" data-open-settings>Set your exam date</button> to get a weekly target.`;
     if (days < 0) return `Your exam date has passed. <button class="link" type="button" data-open-settings>Set a new one</button>`;
-    if (days === 0) return `<b>Your exam is today. Viel Erfolg!</b>`;
+    if (days === 0) return `<b>Your exam is today. <span lang="de">Viel Erfolg!</span></b>`;
     const weeks = Math.max(1, days / 7), rate = Math.ceil(left / weeks);
     return `<b class="days">${count(days, "day", "days")}</b> until your exam. ${left ? `${count(rate, "lesson", "lessons")} a week gets you through all ${level} lessons in time.` : `All ${level} lessons are done. ${level === "A2" ? "Try the A2 practice set." : "Take one mock exam a week."}`}`;
   }
@@ -56,20 +56,25 @@
     const next = P.nextLesson(), lesson = course[next], unit = unitOf(next), due = P.dueCards().length, t = today();
     const story = [...STORIES].reverse().find(s => s.after <= next + 1 && !window.Stories.done(s.id)) || STORIES.find(s => !window.Stories.done(s.id)) || STORIES[0];
     const allDone = state.complete.length >= course.length;
+    const first = next === 1 && state.complete.length === 1;
+    const reading = readFirst();
+    const nextTitle = first ? "Lesson 2 · Ask someone to repeat a sentence" : reading ? "Learn the sounds before your first lesson" : `Next stop: <span lang="de">${esc(lesson.title)}</span>`;
     byId("view-start").innerHTML = `
       <section class="station home-station ${laid ? "" : "arriving"}" style="${skin(unit)}">
         <canvas class="wall" aria-hidden="true"></canvas>
-        <div class="station-in">${sign({ unit, to: allDone ? "Endstation" : `<span lang="de">${esc(course[unit * 4 + 3].title)}</span>`, title: UI.settings.name ? `Hallo, ${esc(UI.settings.name)}!` : "Hallo!", sub: allDone ? "You’ve reached the end of the line. Pick any lesson to review." : `Next stop: <span lang="de">${esc(lesson.title)}</span>` })}
-          <a class="exit" href="#/stunden/${next + 1}">${allDone ? "Review" : "Open"} lesson ${next + 1}${icon("exit")}</a></div>
+        <div class="station-in">${sign({ unit, to: allDone ? "End of the line" : `<span lang="de">${esc(course[unit * 4 + 3].title)}</span>`, lang: "de", title: UI.settings.name ? `Hallo, ${esc(UI.settings.name)}!` : "Hallo!", sub: allDone ? "You’ve reached the end of the line. Pick any lesson to review." : nextTitle })}
+          <a class="exit" href="${reading ? "#/lesen" : `#/stunden/${next + 1}`}">${reading ? "Read German aloud" : `${allDone ? "Review" : "Open"} lesson ${next + 1}`}${icon("exit")}</a></div>
         <div class="train-run">${train({ unit, dest: lesson.title })}</div>
       </section>
       <div class="home">
         ${backupReminder()}
-        ${readFirst() ? `<ul class="rows read-first-row">${readRow()}</ul>` : ""}
-        ${UI.settings.name === null ? `<form class="hello" id="nameForm"><label for="yourName"><b>What’s your first name?</b><small>For the greeting on this page.${window.Account?.signedIn ? "" : " It stays in this browser."}</small></label><div><input type="text" id="yourName" maxlength="24" autocomplete="given-name" autocapitalize="words" spellcheck="false" required><button class="button primary" type="submit">Save</button><button class="button" type="button" data-no-name>Skip</button></div></form>` : ""}
+        ${first ? `<section class="first-recall"><h2>${t.n ? "For tomorrow" : "From memory"}</h2>
+          <p>Say hello, give your name and ask for theirs. Can you do it without looking?</p>
+          <details><summary>Check your greeting</summary><p><b class="de" lang="de">Hallo, ich heiße … Wie heißt du?</b> ${P.speakBtn("Hallo, ich heiße Noa. Wie heißt du?")}</p></details></section>` : ""}
+        ${UI.settings.name === null ? `<form class="hello" id="nameForm"><label for="yourName"><b>What’s your first name?</b><small>For the greeting on this page.${window.Account?.signedIn ? "" : " It stays in this browser."}</small></label><div><input type="text" id="yourName" maxlength="24" autocomplete="given-name" autocapitalize="words" spellcheck="false" required><button class="button" type="submit">Save</button><button class="button" type="button" data-no-name>Skip</button></div></form>` : ""}
         <div>
         <section class="board" aria-labelledby="boardTitle">
-          <header><h2 id="boardTitle">Today</h2><span>${t.n ? `${count(t.n, "answer", "answers")}, ${Math.max(1, Math.round(t.s / 60))} min` : "Nothing yet"}</span></header>
+          <header><h2 id="boardTitle">Today</h2><span>${t.n ? `${count(t.n, "answer", "answers")}, ${Math.max(1, Math.round(t.s / 60))} min` : "Ready when you are"}</span></header>
           <a class="board-main" href="#/heute"><span class="to"><b>${t.session ? "Another daily session" : "Daily session"}</b><small>A mix from your lessons</small></span><span class="gate">${t.session ? "Done" : "Start"}</span><span class="min">10 min</span></a>
           <a href="#/karten"><span class="to"><b>Flashcards</b><small>${due ? `${count(due, "card is", "cards are")} due` : "Learn new words"}</small></span><span class="gate">${due || icon("cards")}</span><span class="min">5 min</span></a>
           <a href="#/sprechen/rolle/${next + 1}"><span class="to"><b>Role-play</b><small>${esc(lesson.dialogueTitle)}</small></span><span class="gate">${icon("mic")}</span><span class="min">5 min</span></a>
@@ -114,14 +119,25 @@
   function map() {
     const next = P.nextLesson(), done = state.complete.length;
     const at = unitOf(next);
+    const first = !done && !Reading.count() && !Object.keys(UI.read("sprechen-lesson-steps-v1", {})).length;
+    const all = done === course.length;
     byId("view-map").innerHTML = `
-      <header class="view-head"><h1>Lessons</h1><p class="lead">${done ? `You’ve finished ${done} of ${course.length}. ` : ""}Twelve lines, four lessons each, from your first <span lang="de">Hallo</span> to the end of A2.</p>${done < 6 ? placement("Already know some German?") : ""}</header>
-      ${done < 6 || !window.Reading.finished() ? `<ul class="rows read-first-row">${readRow()}</ul>` : ""}
+      <header class="view-head"><h1>Lessons</h1><p class="lead">${done ? `${done} of ${course.length} lessons finished` : "Twelve lines from A1 to A2. Four stops on each line."}</p></header>
+      <section class="feature-stop" style="${skin(at)}">
+        <img src="assets/scenes/mosaic/${first ? 25 : next + 1}.webp" width="920" height="673" alt="">
+        <div>${first ? `<h2>Where should I start?</h2><p>Try eight questions to find a lesson that fits. You decide whether to mark earlier lessons complete.</p>
+          <button class="button primary big" type="button" data-placement>Find your stop ${icon("exit")}</button>`
+          : `<p class="stop-label"><span class="line-no">${UI.lineName(at)}</span> Lesson ${next + 1}</p><h2>${esc(course[next].topic)}</h2>
+          <p lang="de">${esc(course[next].title)}</p><a class="button primary big" href="#/stunden/${next + 1}">${all ? "Review" : "Open"} lesson ${next + 1} ${icon("exit")}</a>`}
+        </div>
+      </section>
+      ${!first && done < 6 ? placement("Already know some German?") : ""}
+      ${readFirst() ? `<ul class="rows read-first-row">${readRow()}</ul>` : ""}
+      <h2 class="rows-title">All 48 lessons</h2>
       <div class="routes">${P.UNITS.map(({ u, from, level }) => { const n = [0, 1, 2, 3].filter(k => state.complete.includes(from + k)).length, score = P.unitScore(u); return `
         <details class="route" style="${skin(u)}" ${u === at ? "open" : ""}><summary><span class="line-no">${UI.lineName(u)}</span><span class="route-name"><b>${esc(window.LANG?.unitNames?.[u] ?? `Lessons ${from + 1}–${from + 4}`)}</b><small>${level.replace(" · Prüfung", ", exam prep")}, lessons ${from + 1}–${from + 4}</small></span>${n === 4 ? `<span class="row-end good">${icon("check")}<span class="sr-only">finished</span></span>` : n ? `<span class="row-end">${n} of 4</span>` : ""}</summary>
-          <ol>${[0, 1, 2, 3].map(k => { const i = from + k, l = course[i], ok = state.complete.includes(i); return `<li class="${ok ? "done" : ""} ${i === next ? "next" : ""}"><a href="#/stunden/${i + 1}"${i === next ? ' aria-current="step"' : ""}><span class="stop" aria-hidden="true">${ok ? icon("check") : ""}</span><span><b lang="de">${esc(l.title)}</b><small>${i + 1}. ${esc(l.topic)}${ok ? '<span class="sr-only">, finished</span>' : ""}</small></span>${i === next ? `<span class="you">${done ? "Continue" : "Start here"}</span>` : ""}</a></li>`; }).join("")}</ol>
+          <ol>${[0, 1, 2, 3].map(k => { const i = from + k, l = course[i], ok = state.complete.includes(i); return `<li class="${ok ? "done" : ""} ${i === next ? "next" : ""}"><a href="#/stunden/${i + 1}"${i === next ? ' aria-current="step"' : ""}><span class="stop" aria-hidden="true">${ok ? icon("check") : ""}</span><span><b lang="de">${esc(l.title)}</b><small>${i + 1}. ${esc(l.topic)}${ok ? '<span class="sr-only">, finished</span>' : ""}</small></span>${i === next ? `<span class="you">${all ? "Finished" : "Next"}</span>` : ""}</a></li>`; }).join("")}</ol>
           <a class="unit-end" href="#/test" data-unit-quiz="${u}">Quiz for these four lessons${score ? `: ${score}%` : ""}</a></details>`; }).join("")}</div>`;
-    if (at) requestAnimationFrame(() => { const open = byId("view-map").querySelector(".route[open]"); if (scrollY < 40 && open.getBoundingClientRect().bottom > innerHeight) scrollTo({ top: open.getBoundingClientRect().top + scrollY - 84, behavior: "instant" }); });
   }
   document.addEventListener("click", event => {
     const link = event.target.closest?.("[data-unit-quiz]");
@@ -245,7 +261,7 @@
     if (t.type === "tiles") body = `<p class="big-cue small">${esc(t.en)}</p>${t.odd ? `<p class="subtle">One word is left over.</p>` : ""}<div class="tile-row tile-answer" lang="de" style="min-height:${t.hold || 0}px"><span class="word-tile fixed">${esc(t.first)}</span>${t.picked.map((k, n) => `<button class="word-tile" type="button" data-td-back="${n}" ${a ? "disabled" : ""}>${esc(t.bank[k].x)}</button>`).join("")}</div>
       ${a ? "" : `<div class="tile-row" lang="de">${t.bank.map((b, k) => t.picked.includes(k) ? `<span class="word-tile gone" aria-hidden="true">${esc(b.x)}</span>` : `<button class="word-tile" type="button" data-td-tile="${k}">${esc(b.x)}</button>`).join("")}</div><button class="button primary big" type="button" data-td-tiles ${t.picked.length < 2 ? "disabled" : ""}>Check</button>`}`;
     if (t.type === "article") body = `<p class="big-de" lang="de"><span class="${a ? "art-" + t.art : "article-blank"}">${a ? t.art : "…"}</span> ${esc(t.noun)}</p><p class="subtle">${esc(t.en)}</p><div class="artikel-buttons">${articles.map(x => `<button type="button" class="art-btn art-${x} ${a ? (x === t.art ? "correct" : x === a.pick ? "wrong" : "dim") : ""}" data-td-art="${x}" ${a ? "disabled" : ""}>${x}</button>`).join("")}</div>`;
-    if (t.type === "speak") body = `<p class="big-cue">${esc(t.en)}</p>${a ? "" : `${t.note ? `<p class="feedback bad" role="status">${esc(t.note)}</p>` : ""}${Speech.available ? `<button class="mic" type="button" data-td-mic>${icon("mic")}<span>${t.busy ? "Listening …" : "Speak"}</span></button>` : ""}<button class="button" type="button" data-td-said>I said it. Show the sentence</button>`}`;
+    if (t.type === "speak") body = `<p class="big-cue">${esc(t.en)}</p>${a ? "" : `${t.note ? `<p class="feedback bad" role="status">${esc(t.note)}</p>` : ""}${Speech.available ? `<button class="mic" type="button" data-td-mic>${icon("mic")}<span>${t.busy ? "Listening · Finish" : "Speak"}</span></button>` : ""}<button class="button" type="button" data-td-said>I said it. Show the sentence</button>`}`;
     const model = { trap: () => t.right, gap: () => P.gapParts(t.text).map((p, i) => i % 2 ? p.split("|")[0] : p).join(""), listen: () => t.de, tiles: () => t.de, speak: () => t.de }[t.type]?.();
     const verdict = a && !(t.type === "recall") ? `<div class="feedback ${a.ok ? "ok" : "bad"}" role="status"><b>${a.ok ? (a.note ? esc(a.note) : "Right.") : t.type === "speak" ? "Not everything came through." : "Not quite."}</b>${t.why ? `<p>${esc(t.why)}</p>` : ""}${a.words ? `<p class="heard" lang="de">${a.words.map(w => `<span class="${w.ok ? "hit" : "miss"}">${esc(w.w)}</span>`).join(" ")}</p>` : model ? `<p lang="de">${esc(model)} ${sound(model)}</p>` : ""}${!a.ok && !t.repeat ? `<p>You’ll see this one again at the end.</p>` : ""}</div>` : "";
     el.innerHTML = `
@@ -291,9 +307,9 @@
     if (d.tdArt) { say(`${t.art} ${t.noun}`); settle(d.tdArt === t.art, { pick: d.tdArt }); }
     if ("tdSaid" in d) { Speech.stop(); say(t.de); settle(true, { note: "Compare it with yours." }); }
     if ("tdMic" in d) {
-      if (t.busy) { Speech.stop(); t.busy = false; show(); return; }
+      if (t.busy) { Speech.submit(); return; }
       t.busy = true; t.note = ""; show();
-      Speech.listen({ onResult: alts => { if (!s || cur() !== t) return; t.busy = false; const r = Speech.best(t.de, alts); settle(r.score >= 70, { words: r.words, note: "Understood." }); }, onError: m => { if (!s || cur() !== t) return; t.busy = false; t.note = m; show(); } });
+      Speech.listen({ onResult: alts => { if (!s || cur() !== t) return; t.busy = false; const r = Speech.best(t.de, alts); settle(r.score >= 70, { words: r.words, note: "Compare the highlighted words with your answer." }); }, onError: m => { if (!s || cur() !== t) return; t.busy = false; t.note = m; show(); } });
     }
   });
   document.addEventListener("submit", event => {

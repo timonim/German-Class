@@ -221,7 +221,7 @@ body:not([data-view]) #view-lessons, body[data-view] .view:not(.is-active) { dis
 /* ---------------------------------------------------------------- the train: a strip 2400 by 232 at scale 1, standing on the platform edge */
 .home-station { min-height: clamp(580px, min(74svh, max(660px, 30vw)), 760px); } .home-station .station-in { padding-top: 52px; padding-bottom: 300px; }
 /* Hidden until ui.js has set the scale, or the train would jump to its size. */
-:is(.station, .platform):not([style*="--s"]) .train-run { visibility: hidden; }
+.station:not([style*="--s"]) .train-run { visibility: hidden; }
 .train-run { position: absolute; z-index: 1; bottom: calc(70px * var(--s)); left: calc(9% - 144px * var(--ts, var(--s))); pointer-events: none; }
 .train-run .train { --s: var(--ts, .6); }
 .train { position: relative; width: calc(2400px * var(--s)); height: calc(232px * var(--s)); --strip: url(scenes/train-u.webp); --leaves: url(scenes/train-u-doors.webp); }

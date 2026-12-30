@@ -2,7 +2,7 @@
 
 Start here when you come back to the project. It says what was decided and why, what comes next, and how to turn the course into another language. How the code works is in the [README](../README.md); how it looks is in [design.html](../design.html).
 
-Last updated: 29 December 2026. When something is decided or finished, change it here in the same piece of work.
+Last updated: 30 December 2026. When something is decided or finished, change it here in the same piece of work.
 
 ## Where it stands
 
@@ -37,8 +37,20 @@ Not checked yet:
 | 28 Dec 2026 | **The real site runs on Cloudflare: static files, a small Worker and a D1 database.** No framework. | Trotter and ballsack.dev already run there, static files cost nothing, and nothing depends on the home server. |
 | 28 Dec 2026 | Accounts are optional. Sign-in is a code by email, without a password. | The course has to work at once for newcomers. No passwords means none to forget or leak, and a code, unlike a link, also works in the installed app. |
 | 28 Dec 2026 | The browser's storage stays the working copy; the account holds a synced copy. | The course keeps working offline and without an account. |
+| 30 Dec 2026 | Make the link picture from the approved welcome hall. | The platform, train and headline now match the shared page. The picture leaves out interactive controls. |
+| 30 Dec 2026 | Exercise three browser journeys in both themes and sizes. | A syntax check cannot catch a hidden button, missing progress or a broken handoff to the next screen. Playwright stays outside the project. |
+| 30 Dec 2026 | Check the account on each sync. Keep local work if it changes during sign-out. | Two tabs share one cookie and can belong to different study sessions. |
+| 30 Dec 2026 | Use the lesson migrations on file imports and roll back incomplete restores. | A new save could hide lessons in an older backup. |
+| 30 Dec 2026 | Load the lower trains and route wall as they approach. Start Today’s station while scripts load. | Keep the first screen responsive on a slow connection. A new offline worker also saves the pictures seen during installation. |
+| 30 Dec 2026 | The experimental ride answers each line at the open door and replays it at the night platform. | The visitor sees who is talking. Short phones keep the reply button in reach. |
+| 29 Dec 2026 | Keep the first language pass conservative. | Correct concrete sound and calendar examples and leave regional choices for native review. No flashcard keys changed. |
+| 29 Dec 2026 | Score only recognised turns. Allow a pause between phrases and offer Finish. | A self-check cannot establish pronunciation. Store a completion with zero points for a new self-check, keeping any earlier best. |
+| 29 Dec 2026 | Feature placement on Lessons, a suggested exercise on Practice and the saved mock on Exam. | A newcomer needs a starting point. A returning learner needs a way back into the task. |
+| 29 Dec 2026 | Give readers a greeting on the first screen. Bring it back after lesson 1 and on Today. | A beginner can speak before learning the alphabet and practise the same exchange again from memory. |
+| 29 Dec 2026 | Keep the first ride at `welcome-next.html` for comparison. | Three replies let visitors try a conversation before choosing a course. Only the greeting offers the microphone. Model speech leaves a gap for the name. |
+| 29 Dec 2026 | Let lesson and practice controls wrap as text grows. | At double text size the right edge of a phone cut off actions. |
 | 29 Dec 2026 | **Reading German comes before lesson 1** (`#/lesen`): seven short parts, from vowels to station signs. Optional, and offered until the first lesson is finished. | Lesson 1 starts with sentences, but a real beginner can't read the letters yet. |
-| 29 Dec 2026 | On the welcome page the station is called HALLO, in ceramic letters on its wall. Text and buttons stand below the picture. | Panels that hang in the air don't exist in a station. Everything in a picture has to belong there. |
+| 29 Dec 2026 | The welcome page is a ride through scenes. Hero: fills the window with the menu on the ceiling; the lights come up as the train pulls in, and scrolling drives it on. One wide bay of the cream-tiled station, the wall smooth and evenly lit so nothing runs through the letters, two short lines (“Speak German from the first stop”), one sentence and both buttons in one centred block between two green pillars, the sharp train in front. Reading: large flat letters, each with the mosaic of a word it is in. Quiz: the side of the train from close by, one door and passenger per question. Route: each line opens its own kind of station with its four mosaics on the wall. Then posters with mosaics, and the S-Bahn at night with the departures. | A sign box over a blue wall was not impressive and the flat colour sections were bland. No 3D lettering: Tim doesn't want it. |
 | 25 Dec 2026 | Storage keys and backups keep the old `sprechen` name. | Renaming them would lose people's progress. |
 
 Names ruled out for German, because German courses already use them: Linie 1, Bitte einsteigen!, Einstieg Deutsch. Hallohalt and Zugvogel were the runners-up.

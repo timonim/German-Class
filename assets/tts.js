@@ -114,13 +114,13 @@ window.TTS = (() => {
 
   /* speak(lines, options)
      lines: a string, or [[who, text], …] with who = "F" (woman), "M" (man) or "D" (announcer).
-     options: times (play the whole thing n times), gap (ms between rounds), rate,
+     options: times (play the whole thing n times), gap (ms between rounds), lineGap(text) in ms, rate,
               control (selector of the button that pauses it, when no listen button was tapped),
               onRound(n), onDone(), onStop() when stopped early, onFail() if speech never started.
      Exactly one of onDone, onStop and onFail is called. */
   const active = new Set();
   let current = null;
-  function speak(lines, { times = 1, gap = 3000, rate = 0.9, control: selector, onRound, onDone, onStop, onFail } = {}) {
+  function speak(lines, { times = 1, gap = 3000, lineGap, rate = 0.9, control: selector, onRound, onDone, onStop, onFail } = {}) {
     if (!synth) { onFail?.(); return; }
     const list = typeof lines === "string" ? [["D", lines]] : lines;
     const wasBusy = synth.speaking || synth.pending || synth.paused;
@@ -232,7 +232,7 @@ window.TTS = (() => {
         clearTimeout(activeWatchdog); activeWatchdog = null;
         clearInterval(activePoll); activePoll = null;
         keep.delete(u);
-        if (alive()) scheduleStep(() => run(i + 1), 350);
+        if (alive()) scheduleStep(() => run(i + 1), lineGap?.(text) ?? 350);
       };
       curAdvance = advance;
       armMonitors();
@@ -244,7 +244,8 @@ window.TTS = (() => {
         if (event.error === "interrupted" || event.error === "canceled") {
           next = true; clearTimeout(activeWatchdog); clearInterval(activePoll); keep.delete(u); return;
         }
-        advance();
+        keep.delete(u);
+        if (alive() && !paused) finish(onFail);
       };
       synth.resume?.();
       synth.speak(u);

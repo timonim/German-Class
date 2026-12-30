@@ -19,6 +19,12 @@
   const articleClass = text => (/^(der|die|das) /.exec(text) || [])[1] || "";
 
   const progress = load("sprechen-practice-v1", { quiz: {}, mock: [], gaps: {}, tables: {}, artikel: 0 });
+  // Synced files and older backups are input. Only numbers belong in score labels.
+  for (const section of ["quiz", "gaps", "tables"]) {
+    progress[section] = Object.fromEntries(Object.entries(progress[section] || {}).filter(([, n]) => Number.isFinite(n)));
+  }
+  if (!Number.isFinite(progress.artikel)) progress.artikel = 0;
+  if (!Array.isArray(progress.mock)) progress.mock = [];
   const saveProgress = () => persist("sprechen-practice-v1", progress);
   const A1_LESSONS = course.filter(lesson => lesson.level.startsWith("A1")).length;
   // Four A1 exam-bridge lessons were inserted after lesson 20: move saved lesson-gap and unit-quiz scores along.
@@ -64,7 +70,7 @@
     const lesson = requested >= 0 && requested < course.length;
     const view = lesson ? { title: course[requested].title, el: "view-lessons" } : VIEWS[name];
     // Tabs and drills inside one view keep their scroll position; a new page starts at the top.
-    const key = lesson ? `lesson${requested}` : ["ueben", "test", "karten"].includes(name) ? name : name === "alltag" && sub ? `alltag/${sub}` : [name, sub, id].join("/");
+    const key = lesson ? `lesson${requested}` : name === "ueben" && !sub ? "practice-home" : ["ueben", "test", "karten"].includes(name) ? name : name === "alltag" && sub ? `alltag/${sub}` : [name, sub, id].join("/");
     const changed = key !== currentKey;
     currentView = lesson ? "lektion" : name; currentKey = key;
     document.body.dataset.view = currentView;
@@ -82,7 +88,7 @@
       window.scrollTo({ top: 0, behavior: "instant" });
       if (firstRoute) firstRoute = false;
       else {
-        const heading = byId(view.el).querySelector("h1");
+        const heading = byId(view.el).querySelector(lesson && byId(view.el).classList.contains("stepping") ? "#stepTop h1" : "h1");
         if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
       }
     }
@@ -90,7 +96,6 @@
   const go = hash => { if (location.hash === hash) route(); else location.hash = hash; };
 
   /* The first lesson that isn't finished: where the reader is on the line. */
-  const nextLesson = () => { const i = course.findIndex((_, n) => !state.complete.includes(n)); return i < 0 ? course.length - 1 : i; };
 
   /* ================================================================ Flashcards (SRS) */
   const MIN = 60e3, DAY = 864e5;
@@ -281,12 +286,35 @@
   let lastGapInput = null;
 
   let practiceState = { tab: "luecken", gap: null, table: null, level: "easy", lesson: null, artikel: null };
+  function practiceHome() {
+    const i = nextLesson(), lesson = course[i], key = "stunde-" + i;
+    const best = progress.gaps[key];
+    const ways = [
+      ["#/ueben/luecken/topics", "Sentence gaps", "Choose another lesson or a grammar topic", 3],
+      ["#/ueben/tabellen", "Tables", "Fill in verb forms and endings", 6],
+      ["#/ueben/artikel", "Articles", 'Choose <span lang="de">der, die</span> or <span lang="de">das</span> for 20 nouns', 11],
+      ["#/karten", "Flashcards", "Review words and phrases from your lessons", 23]
+    ];
+    byId("view-practice").innerHTML = `
+      <header class="view-head"><h1>Practice</h1></header>
+      <section class="feature-stop" style="${UI.skin(UI.unitOf(i))}">
+        <img width="920" height="673" src="assets/scenes/mosaic/${i + 1}.webp" alt="">
+        <div><p class="stop-label"><span class="line-no">${UI.lineName(UI.unitOf(i))}</span> Lesson ${i + 1}</p>
+          <h2>${esc(lesson.topic)}</h2>
+          <p>Pick the missing word in ${lessonGaps[i].length} sentences. ${best != null ? `Your best so far is ${best}%.` : "Use the English hints if you need them."}</p>
+          <a class="button primary big" href="#/ueben/luecken/${key}">Fill the gaps ${UI.icon("exit")}</a></div>
+      </section>
+      <h2 class="rows-title">Choose a skill</h2>
+      <ul class="rows practice-ways">${ways.map(([href, title, intro, art]) => `<li><a href="${href}"><img class="thumb" loading="lazy" width="74" height="54" alt="" src="assets/scenes/mosaic/${art}.webp"><span><b>${title}</b><small>${intro}</small></span>${UI.icon("next", "go-ic")}</a></li>`).join("")}</ul>`;
+  }
+
   function renderPractice(sub, id) {
+    if (!sub) return practiceHome();
     const tab = ["luecken", "tabellen", "artikel"].includes(sub) ? sub : "luecken";
     practiceState.tab = tab;
     const el = byId("view-practice");
     el.innerHTML = `
-      <section class="drill practice"><header class="drill-top"><span></span><h1>Practice</h1><span></span></header>
+      <section class="drill practice"><header class="drill-top"><a href="#/ueben" class="icon-btn" aria-label="All practice">${UI.icon("back")}</a><h1>Practice</h1><span></span></header>
       <nav class="seg wide" aria-label="Kinds of practice">${[["luecken", "Gaps"], ["tabellen", "Tables"], ["artikel", "Articles"]].map(([k, l]) => `<a class="${k === tab ? "active" : ""}" ${k === tab ? 'aria-current="true"' : ""} href="#/ueben/${k}">${l}</a>`).join("")}</nav>
       <div id="practiceBody"></div></section>`;
     if (tab === "luecken") renderGapHome(id);
@@ -310,9 +338,10 @@
     const body = byId("practiceBody");
     body.innerHTML = `
       <div id="gapExercise"></div>
-      <details class="options-box"><summary>${UI.icon("gear")} Practise something else</summary><div>
+      <details class="options-box" ${id === "topics" ? "open" : ""}><summary>${UI.icon("gear")} Practise something else</summary><div>
         <label class="field"><span>From a lesson, with the words to choose from</span><select id="gapLessonSelect"><option value="">Choose a lesson …</option>${course.map((l, i) => `<option value="${i}" ${isLesson && Number(id.slice(7)) === i ? "selected" : ""}>${i + 1}. ${esc(l.title)} ${progress.gaps["stunde-" + i] ? `· ${progress.gaps["stunde-" + i]}%` : ""}</option>`).join("")}</select></label>
         <p>A grammar topic, ten sentences</p><ul class="rows">${D.gaps.map(g => `<li><a href="#/ueben/luecken/${g.id}" ${g.id === id ? 'aria-current="true"' : ""}><span><b>${esc(g.title)}</b></span>${rowScore(progress.gaps[g.id])}${UI.icon("next", "go-ic")}</a></li>`).join("")}</ul></div></details>`;
+    if (id === "topics") return;
     if (cat) startGapExercise(cat.id, cat.title, sample(cat.items, Math.min(10, cat.items.length)).map(([s, hint]) => ({ s, hint })), false);
     else startLessonGaps(Number(id.slice(7)) || 0);
   }
@@ -493,14 +522,24 @@
     const examBest = window.A1Exam?.best() || 0;
     const days = UI.daysToExam();
     const row = ([href, title, text, end = ""]) => `<li><a href="${href}"><span><b>${title}</b><small>${text}</small></span>${end}${UI.icon("next", "go-ic")}</a></li>`;
+    const resume = A1Exam.resumeLabel();
     byId("view-quiz").innerHTML = `
-      <header class="view-head"><h1>Exam</h1><p class="lead">Goethe-Zertifikat A1: Start Deutsch 1. ${days > 0 ? `<b>${days} ${days === 1 ? "day" : "days"} to go.</b>` : `<button class="link" type="button" data-open-settings>Set your exam date</button>`}</p></header>
-      <section class="start"><h2>A1 mock exam</h2><p>Four parts, timed and scored like the real one. You need 60 of 100 points.</p>
-        <ul class="facts"><li>90 minutes</li><li>Pause whenever you like</li>${examBest ? `<li>Your best: <b>${examBest}</b></li>` : ""}</ul>
-        <div class="action-row"><a class="button primary big" href="#/test/pruefung">Choose an exam</a></div></section>
-      <section class="start"><h2>Exam mix</h2><p>One short task from almost every part of the exam. You see the answer after each one.</p>
-        <ul class="facts"><li>About 8 minutes</li><li>No clock</li><li>New tasks each time</li></ul>
-        <div class="action-row"><a class="button primary big" href="#/test/mix/a1">A1 mix</a><a class="button big" href="#/test/mix/a2">A2 mix</a><a class="button big ghost" href="#/test/mini">With a clock: 15-minute mini exam</a></div></section>
+      <header class="view-head"><h1>Exam</h1><p class="lead"><span lang="de">Goethe-Zertifikat A1</span> · ${days > 0 ? `<b>${days} ${days === 1 ? "day" : "days"} to go</b>` : `<button class="link" type="button" data-open-settings>Set your exam date</button>`}</p></header>
+      <section class="feature-stop">
+        <img width="920" height="673" src="assets/scenes/mosaic/23.webp" alt="">
+        <div><p class="stop-label">${resume ? "Your saved exam" : "About 90 minutes · Pause anytime"}</p>
+          <h2>A1 mock exam</h2>
+          <p>${resume ? esc(resume) : "Listen, read, write and speak. You need 60 out of 100 points to pass."} ${examBest ? `Your best is ${examBest}.` : ""}</p>
+          <a class="button primary big" href="#/test/${resume ? "laeuft" : "pruefung"}">${resume ? "Continue exam" : "Choose an exam"} ${UI.icon("exit")}</a>
+          ${resume ? '<a href="#/test/pruefung">Other exams</a>' : ""}
+        </div>
+      </section>
+      <h2 class="rows-title">Short on time?</h2>
+      <ul class="rows exam-options">${[
+        ["#/test/mix/a1", "A1 mix", "All four skills with feedback", "8 min"],
+        ["#/test/mix/a2", "A2 mix", "A harder round without a timer", "8 min"],
+        ["#/test/mini", "Mini exam", "A timed round at A1", "15 min"]
+      ].map(([href,title,intro,time]) => row([href,title,intro,`<span class="row-end">${time}</span>`])).join("")}</ul>
       <div class="columns"><section><h2 class="rows-title">Get ready</h2>
         <ul class="rows">${[["#/test/training", "One part at a time", "Listening, reading and forms, with the answers at once"], ["#/test/sprechen", "Speaking", "Introduce yourself, word cards, picture cards"], ["#/test/schreiben", "Writing", "Eight short messages, scored with the official rubric"]].map(row).join("")}</ul></section>
         <section><h2 class="rows-title">Before the day</h2><ul class="rows">${[["#/test/a1", "Exam guide", "What happens in each part, and where points get lost"], ["#/test/tastatur", "German keyboard", "Find ä, ß, @ and the swapped Y and Z"], ["#/test/a2", "The A2 exam", "For after A1: a full practice set with all four skills"]].map(row).join("")}</ul></section></div>

@@ -5,7 +5,7 @@ The pictures in `assets/scenes/` start as renders of 3D models. The models are P
 | File | What it makes |
 |---|---|
 | `kit.py` | Shared parts: materials, tiles, boxes, lights, the camera |
-| `station.py` | A word on the wall for the welcome page (`hallo`) and for reading German (`lesen`), and three stations: `hall` (U1 to U4), `modern` (U5 to U9), `sbahn` (S1 to S3). Each in a wide view and a tall one for phones, with white and with black tiles |
+| `station.py` | A word on the wall for reading German (`lesen`; `hallo` was on the welcome page until 29 December 2026), and three stations: `hall` (U1 to U4), `modern` (U5 to U9), `sbahn` (S1 to S3). Each in a wide view and a tall one for phones, with white and with black tiles |
 | `people.py` | The passengers and the dog |
 | `train.py` | The train as a transparent strip with open doorways (`strip`), and one pair of door leaves (`doors`), U-Bahn or S-Bahn. Prints the door and display positions for `DOORS` and `SIGNS` in `assets/ui.js` |
 | `mosaics.js`, `stones.js`, `export.cjs` | The drawings, and the code that turns them into stones |
@@ -13,6 +13,8 @@ The pictures in `assets/scenes/` start as renders of 3D models. The models are P
 | `all.sh` | Renders everything; saves the mosaics as WebP |
 | `mosaic_sheet.py`, `mosaic_cut.py` | Put four mosaics on one sheet for the image model, and cut the answer apart |
 | `prompts/` | What the image model was asked for |
+| `welcome.py` | The station on the welcome page: the generated hall in cream tiles, softly out of focus, with the middle pillar cut out so that one wide bay frames the headline |
+| `ai_train_big.py`, `strip_big.py` | The front of the train for the welcome page, one and a half times as sharp |
 | `ai_warp.py`, `ai_train.py`, `ai_station.py` | Put the edited pictures back on the exact geometry |
 
 ## Render
@@ -35,6 +37,14 @@ The two word pictures need the fonts as TTF: `FONT_WIDE=FiraSans-Bold.ttf FONT_T
 4. Save as WebP: strips quality 82 with alpha 60, doors 86/80, stations 78.
 
 The image model never returns the same picture twice. Always look at the joins and at the first and last door. Passengers stay stylised; never ask for realistic people.
+
+## The welcome page
+
+A tilt-shift picture that makes the station look like a toy set: a level band around the platform is sharp, and the blur grows above and below it.
+
+- Train: `ai_train_big.py` in the folder with the edited pieces writes `hi.png`; `strip_big.py` cuts `train-u-big.webp` and `train-u-big-phone.webp` from it (quality 82). The places where passengers can be tapped are in `PEOPLE` in `assets/welcome.js`, in CSS pixels of the train at scale 1.
+- Station: `python welcome.py hall-wide-white.png hall-wide-black.png "#fffdf8" 2400 out.png bay` with what `ai_station.py` wrote, and the same for `tall` with 640 and without `bay`. Quality 86. The blur is in the file, so the browser has nothing to compute.
+- `--s` in `assets/pages.css` is the scale of the station, `--t` of the train. If the headline touches the lamps, `--t` is too large for `--s`.
 
 ## The hand-laid mosaics
 

@@ -9,6 +9,22 @@ window.UI = (() => {
   const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage unavailable */ } };
   const icon = (name, cls = "") => `<svg class="ic ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 
+  // The first visit paints before a new worker can intercept requests. Give it the
+  // pictures already seen here, including ones loaded while it was installing.
+  if ("serviceWorker" in navigator && window.isSecureContext && location.protocol !== "file:") {
+    addEventListener("load", async () => {
+      const sw = navigator.serviceWorker, first = !sw.controller;
+      try {
+        await sw.register("sw.js");
+        if (first) {
+          const { active } = await sw.ready;
+          const images = performance.getEntriesByType("resource").map(e => e.name).filter(url => url.endsWith(".webp"));
+          active?.postMessage({ images });
+        }
+      } catch { /* the course still works without offline storage */ }
+    }, { once: true });
+  }
+
   /* Icons live here so every page gets them. */
   document.body.insertAdjacentHTML("afterbegin", `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
     <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5.5v-6h-5v6H4z"/></symbol>
@@ -68,6 +84,13 @@ window.UI = (() => {
   const VIEW = { wide: { w: 2400, h: 840, top: 575, train: 1.45 }, tall: { w: 640, h: 860, top: 650, train: 1.35 } }, EDGE = 70, TRAIN_H = 196, BAY = 336, MOSAIC = 920 / 673;
   const pictures = new Map();
   const picture = name => pictures.get(name) || pictures.set(name, new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = `assets/scenes/${name}.webp`; })).get(name);
+  function prepareStation(stop) {
+    const unit = unitOf(stop), type = unit > 8 ? "s" : "u";
+    const scene = kindOf(unit) + (innerWidth < 700 ? "-tall" : "-wide");
+    for (const name of [`train-${type}`, `train-${type}-doors`, `mosaic/${stop + 1}`, scene + "-white", scene + "-black"]) {
+      picture(name).catch(() => pictures.delete(name));
+    }
+  }
   const mosaicSrc = name => `assets/scenes/mosaic/${name}.webp`;
   const walls = new WeakMap();
   /* Paints the station on a canvas and hangs the picture named by `mosaic` on its wall. Sets --s, the scale, for the train in front. */
@@ -208,7 +231,12 @@ window.UI = (() => {
     const file = JSON.parse(text);
     const entries = Object.entries(file?.data || {}).filter(([k, v]) => k.startsWith("sprechen-") && typeof v === "string");
     if (file?.app !== "sprechen" || !entries.length) throw new Error("not a backup");
-    entries.forEach(([, v]) => JSON.parse(v));
+    const parsed = new Map(entries.map(([k, v]) => [k, JSON.parse(v)]));
+    // Opening Settings already created the current key, masking an older imported save.
+    if (typeof legacyLessons === "function" && !parsed.has(stateKey)) {
+      const lessons = legacyLessons(key => parsed.get(key));
+      if (lessons) entries.push([stateKey, JSON.stringify(lessons)]);
+    }
     return entries;
   }
   function openSettings() {
@@ -229,7 +257,17 @@ window.UI = (() => {
           try {
             const entries = parseBackup(await event.target.files[0].text());
             if (!confirm("Replace the progress on this device with the backup?")) return;
-            entries.forEach(([k, v]) => localStorage.setItem(k, v)); location.reload();
+            const original = entries.map(([key]) => [key, localStorage.getItem(key)]);
+            try {
+              entries.forEach(([k, v]) => localStorage.setItem(k, v));
+            } catch {
+              // Restore the previous values if the browser runs out of storage.
+              for (const [key] of entries) localStorage.removeItem(key);
+              for (const [key, value] of original) if (value !== null) localStorage.setItem(key, value);
+              d.querySelector("[data-note]").textContent = "There isn’t enough storage to restore that backup.";
+              return;
+            }
+            location.reload();
           } catch { d.querySelector("[data-note]").textContent = "That file isn’t a Wortbahn backup. Choose the .json file you saved from here."; }
         }
       });
@@ -292,5 +330,5 @@ window.UI = (() => {
     return [...new Set(list)].filter(t => t !== right).map(t => [score(t), t]).sort((a, b) => b[0] - a[0]).slice(0, n).map(([, t]) => t);
   }
 
-  return { moveTile, reserve, similar, esc, mark, shuffle, read, write, icon, unitOf, lineName, LINES, GLAZES, line, skin, glazeOf, wall, sign, train, hit, today, week, studyDays, settings, setSetting, speedButton, daysToExam, openSettings };
+  return { prepareStation, moveTile, reserve, similar, esc, mark, shuffle, read, write, icon, unitOf, lineName, LINES, GLAZES, line, skin, glazeOf, wall, sign, train, hit, today, week, studyDays, settings, setSetting, speedButton, daysToExam, openSettings };
 })();

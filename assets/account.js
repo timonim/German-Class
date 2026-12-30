@@ -19,6 +19,8 @@ window.Account = (() => {
 
   const PROBLEMS = {
     offline: "No connection. Check your internet and try again.",
+    "account-changed": "The signed-in account changed. Reload before continuing.",
+    "work-changed": "Your progress changed while signing out. It’s still here. Save it and try again.",
     "bad-email": "That doesn’t look like an email address. Check it and try again.",
     "wrong-code": "That code isn’t right. Check the email and try again.",
     "code-expired": "That code no longer works. Send a new one.",
@@ -30,9 +32,11 @@ window.Account = (() => {
     "storage-full": "This browser has no space left for your progress. Free some storage and try again."
   };
   const explain = error => PROBLEMS[error.message] || "Something went wrong on our side. Try again in a few minutes.";
-  async function api(method, path, data, keepalive = false) {
+  async function api(method, path, data, keepalive = false, accountId) {
+    const headers = data ? { "content-type": "application/json" } : {};
+    if (accountId != null) headers["x-wortbahn-account"] = String(accountId);
     let response;
-    try { response = await fetch(`/api/${path}`, { method, keepalive, cache: "no-store", headers: data ? { "content-type": "application/json" } : {}, body: data && JSON.stringify(data) }); }
+    try { response = await fetch(`/api/${path}`, { method, keepalive, cache: "no-store", headers, body: data && JSON.stringify(data) }); }
     catch { throw new Error("offline"); }
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.error || "server");
@@ -40,20 +44,25 @@ window.Account = (() => {
   }
 
   /* ---------------------------------------------------------------- sync */
-  async function exchange({ leaving, last }) {
-    if (!me) return;
+  function checkAccount(id) {
+    if (me?.id !== id || read()?.id !== id) throw new Error("account-changed");
+  }
+  async function exchange({ id, leaving, last }) {
     for (let tries = 0; tries < 4; tries++) {
-      const id = me.id, mine = local(), base = me.base;
+      checkAccount(id);
+      const mine = local(), base = me.base;
       if (leaving && base && equal(mine, base)) return;
-      const got = await api("GET", `progress?have=${base ? me.rev : 0}`, null, leaving);
+      const got = await api("GET", `progress?have=${base ? me.rev : 0}`, null, leaving, id);
+      checkAccount(id);
       const theirs = got.data || base, merged = mergeProgress(base, mine, theirs);
       let rev = got.rev;
       if (!equal(merged, theirs)) {
         const size = JSON.stringify(merged).length;
-        try { ({ rev } = await api("PUT", "progress", { rev, data: merged }, leaving && size < 6e4)); }
+        try { ({ rev } = await api("PUT", "progress", { rev, data: merged }, leaving && size < 6e4, id)); }
         catch (error) { if (error.message === "newer-version") continue; throw error; }
       }
-      if (me?.id !== id || last) return; // signed out meanwhile, or about to
+      checkAccount(id);
+      if (last) return;
       const now = local(), next = equal(now, mine) ? merged : mergeProgress(base, now, merged);
       incoming = !equal(next, now);
       if (!incoming) save({ ...me, rev, base: merged, synced: Date.now() });
@@ -77,13 +86,14 @@ window.Account = (() => {
   }
   async function sync({ leaving = false, loud = false, last = false } = {}) {
     if (!signedIn()) return false;
+    const id = me.id;
     if (last) await running?.catch(() => {});
     // One tab at a time: two would send the same changes twice.
-    const work = () => { me = read(); return exchange({ leaving, last }); };
+    const work = async () => { checkAccount(id); me = read(); return exchange({ id, leaving, last }); };
     running ||= (navigator.locks ? navigator.locks.request(STORE, work) : work()).finally(() => { running = null; });
     try { await running; note = ""; if (here() && !busy) draw(); return true; }
     catch (error) {
-      if (error.message === "signed-out" && me) save({ ...me, expired: true });
+      if (error.message === "signed-out" && me?.id === id && read()?.id === id) save({ ...me, expired: true });
       if (error.message !== "offline" || loud) note = explain(error);
       if (here() && !busy) draw();
       return false;
@@ -128,8 +138,9 @@ window.Account = (() => {
 
   async function signIn(code) {
     const user = await api("POST", "session", { email: draft.email, code });
+    me = read();
     if (me && me.id !== user.id) {
-      if (!confirm(`This browser has progress from ${me.email}. Replace it with the progress of ${user.email}?`)) { await api("DELETE", "session"); draft = { email: "", code: false }; return; }
+      if (!confirm(`This browser has progress from ${me.email}. Replace it with the progress of ${user.email}?`)) { await api("DELETE", "session", null, false, user.id); draft = { email: "", code: false }; return; }
       wipe();
     }
     // Signing in again after a session ran out continues from the last sync.
@@ -139,8 +150,17 @@ window.Account = (() => {
   }
   function wipe() { Object.keys(local()).forEach(k => localStorage.removeItem(k)); save(null); }
   async function signOut() {
+    const id = me.id, snapshot = local();
     if (!await sync({ loud: true, last: true })) return; // sync says why; nothing is removed
-    await api("DELETE", "session"); wipe(); location.replace("welcome.html");
+    checkAccount(id);
+    if (!equal(snapshot, local())) throw new Error("work-changed");
+    await api("DELETE", "session", null, false, id);
+    checkAccount(id);
+    if (!equal(snapshot, local())) {
+      save({ ...me, expired: true });
+      throw new Error("work-changed");
+    }
+    wipe(); location.replace("welcome.html");
   }
 
   document.addEventListener("submit", event => {
@@ -156,7 +176,7 @@ window.Account = (() => {
       out: () => attempt("out", signOut),
       again: () => send(draft.email),
       back: () => { draft.code = false; note = ""; draw(); document.getElementById("acEmail").focus(); },
-      delete: () => { if (confirm("Delete your account and the progress saved in it? This can’t be undone.")) attempt("delete", async () => { await api("DELETE", "account"); save(null); }); }
+      delete: () => { if (confirm("Delete your account and the progress saved in it? This can’t be undone.")) attempt("delete", async () => { const id = me.id; await api("DELETE", "account", null, false, id); checkAccount(id); save(null); }); }
     })[button.dataset.ac]();
   });
 
@@ -164,7 +184,7 @@ window.Account = (() => {
   P.register("konto", { title: "Account", el: "view-account", render: draw });
 
   /* When to sync: on opening, every minute of study, on leaving, on coming back, and when a waiting change can come in. */
-  addEventListener("storage", event => { if (event.key === STORE) { const was = me?.id; me = read(); if (was && !me) location.reload(); } });
+  addEventListener("storage", event => { if (event.key === STORE) { const was = me?.id; me = read(); if (was !== me?.id) location.reload(); } });
   addEventListener("online", () => sync());
   addEventListener("hashchange", () => { if (incoming) sync(); });
   document.addEventListener("visibilitychange", () => sync({ leaving: document.hidden }));

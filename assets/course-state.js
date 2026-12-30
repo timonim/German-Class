@@ -9,15 +9,16 @@ const shiftProgress = (saved, start, offset) => {
   const shift = index => index >= start ? index + offset : index;
   return saved && { ...saved, lesson: shift(Number(saved.lesson) || 0), complete: (Array.isArray(saved.complete) ? saved.complete : []).map(shift), checks: Object.fromEntries(Object.entries(saved.checks || {}).map(([index, checks]) => [shift(Number(index)), checks])) };
 };
+function legacyLessons(get) {
+  let saved32 = get("sprechen-a1-a2-32");
+  if (!saved32) saved32 = shiftProgress(get("sprechen-a1-a2"), 8, 6);
+  if (!saved32) saved32 = shiftProgress(get("sprechen-a12-a2"), 0, 14);
+  return shiftProgress(saved32, 20, 4);
+}
 let state;
 try {
-  state = JSON.parse(localStorage.getItem(stateKey));
-  if (!state) {
-    let saved32 = JSON.parse(localStorage.getItem("sprechen-a1-a2-32"));
-    if (!saved32) saved32 = shiftProgress(JSON.parse(localStorage.getItem("sprechen-a1-a2")), 8, 6);
-    if (!saved32) saved32 = shiftProgress(JSON.parse(localStorage.getItem("sprechen-a12-a2")), 0, 14);
-    state = shiftProgress(saved32, 20, 4);
-  }
+  const get = key => JSON.parse(localStorage.getItem(key));
+  state = get(stateKey) || legacyLessons(get);
 } catch { state = {}; }
 state = state && typeof state === "object" ? state : {};
 state = { lesson: 0, complete: [], checks: {}, ...state };

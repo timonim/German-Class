@@ -34,7 +34,7 @@ window.Everyday = (() => {
       return { say: `${[...prefix].map(d => ONES[d]).join(" ")}, ${pairs.map(nw).join(", ")}`, answer: shown, digits: shown.replace(/\D/g, ""), hint: "Phone number: the prefix digit by digit, then pairs." };
     },
     preis: () => { const e = rnd(1, 49), c = pick([10, 20, 49, 50, 79, 90, 95, 99]); return { say: `${e === 1 ? "ein" : nw(e)} Euro ${nw(c)}`, answer: `${e},${c} €`, digits: `${e}${c}`, hint: "Price: type euros and cents, e.g. 3,20." }; },
-    datum: () => { const d = rnd(1, 31), m = rnd(0, 11); return { say: `am ${ord(d)} ${MONTHS[m]}`, answer: `${d}.${m + 1}.`, dateParts: [d, m + 1], hint: "Date: type day.month, e.g. 13.5." }; },
+    datum: () => { const m = rnd(0, 11), d = rnd(1, [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m]); return { say: `am ${ord(d)} ${MONTHS[m]}`, answer: `${d}.${m + 1}.`, dateParts: [d, m + 1], hint: "Date: type day.month, e.g. 13.5." }; },
     plz: () => { const z = String(rnd(10000, 99999)); return { say: [...z].map(d => ONES[d]).join(" "), answer: z, digits: z, hint: "Postcode: five digits." }; }
   };
   const hour12 = x => (((x % 12) + 12) % 12) || 12;
@@ -52,8 +52,8 @@ window.Everyday = (() => {
     const cur = hour12(h), nxt = hour12(h + 1);
     if (m === 0) return cur === 1 ? "Full hour: say “ein Uhr” (not “eins Uhr”)." : `Full hour: ${cur} → ${nw(cur)} Uhr.`;
     if (m === 15) return `Quarter past ${cur} → Viertel nach ${cur === 1 ? "eins" : nw(cur)}.`;
-    if (m === 30) return `Halfway TO the next hour (${cur} + 1 = ${nxt}) → halb ${nxt === 1 ? "eins" : nw(nxt)}.`;
-    if (m === 45) return `Quarter to the next hour (${cur} + 1 = ${nxt}) → Viertel vor ${nxt === 1 ? "eins" : nw(nxt)}.`;
+    if (m === 30) return `Halfway TO the next hour (after ${cur} comes ${nxt}) → halb ${nxt === 1 ? "eins" : nw(nxt)}.`;
+    if (m === 45) return `Quarter to the next hour (after ${cur} comes ${nxt}) → Viertel vor ${nxt === 1 ? "eins" : nw(nxt)}.`;
     if (m === 25) return `25 past ${cur} (also commonly: „fünf vor halb ${nxt === 1 ? "eins" : nw(nxt)}“).`;
     if (m === 35) return `25 to ${nxt} (also commonly: „fünf nach halb ${nxt === 1 ? "eins" : nw(nxt)}“).`;
     if (m < 30) return `${m} minutes past ${cur} → ${nw(m)} nach ${cur === 1 ? "eins" : nw(cur)}.`;
@@ -245,7 +245,7 @@ window.Everyday = (() => {
     let ok;
     if (t.word) ok = v.toLowerCase() === t.answer.toLowerCase();
     else if (t.times) ok = t.times.includes(v.replace(/[.h]/g, ":").replace(/^0(\d):/, "$1:").replace(/:(\d)$/, ":0$1").replace(/\s*uhr$/i, ""));
-    else if (t.dateParts) { const m = v.match(/(\d{1,2})\D+(\d{1,2})/); ok = Boolean(m) && Number(m[1]) === t.dateParts[0] && Number(m[2]) === t.dateParts[1]; }
+    else if (t.dateParts) { const m = v.match(/^(\d{1,2})[.\/ -]+(\d{1,2})\.?$/); ok = Boolean(m) && Number(m[1]) === t.dateParts[0] && Number(m[2]) === t.dateParts[1]; }
     else if (t.digits) ok = v.replace(/\D/g, "") === t.digits;
     else ok = t.accept.includes(v.replace(/\D/g, ""));
     num = { ...num, value: v, result: ok, streak: ok ? num.streak + 1 : 0 }; UI.hit(1);

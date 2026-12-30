@@ -28,7 +28,7 @@ window.LessonSteps = (() => {
     // The start of the lesson: one button that goes to the first open step, and what each step is about.
     const about = { warm: "A few sentences from earlier lessons", words: `${pairs(x.words).length} words for this lesson`, phrases: "Hear them, then say them out loud", scene: course[i].dialogueTitle, grammar: grammarTopics[i][0], play: "A mixed round, about 6 minutes", speak: lessonPlans[i].activity[0], write: "A short text of your own" };
     const open = steps.find(([key]) => !done(key)), begun = steps.some(([key]) => done(key));
-    $("startButton").href = href(open ? open[0] : "finish"); $("startButton").innerHTML = `${!begun ? "Start" : open ? `Continue with ${open[1].toLowerCase()}` : over ? "Look at the end again" : "Finish the lesson"} ${icon("exit")}`;
+    $("startButton").href = href(open ? open[0] : "finish"); $("startButton").innerHTML = `${!begun ? i ? "Start the warm-up" : "Start with words" : open ? `Continue with ${open[1].toLowerCase()}` : over ? "Look at the end again" : "Finish the lesson"} ${icon("exit")}`;
     $("lessonOverview").innerHTML = steps.map(([key, label]) => `<li class="${done(key) ? "done" : ""}"><a href="${href(key)}">${mark(key)}<span><b>${label}</b><small${key === "grammar" ? ' lang="de"' : ""}>${esc(about[key])}</small></span>${done(key) ? '<span class="sr-only">done</span>' : ""}${icon("next", "go-ic")}</a></li>`).join("");
     $("readFirst").hidden = i > 0 || begun || Boolean(window.Reading?.finished());
     if (!at) return;
@@ -42,6 +42,7 @@ window.LessonSteps = (() => {
     const target = at === "finish" ? "stepFinish" : list().find(([key]) => key === at)?.[2];
     $("view-lessons").classList.toggle("stepping", Boolean(at));
     document.querySelectorAll(".lesson-shell > .panel").forEach(el => el.classList.toggle("on", el.id === target || (at === "finish" && el.matches(".lesson-note"))));
+    $("arrivalReview").hidden = true;
     $("lessonArrival").hidden = true; $("lessonArrival").innerHTML = "";
     nav();
     if (fresh) return;
@@ -54,8 +55,14 @@ window.LessonSteps = (() => {
   function arrive() {
     const next = course[i + 1], unit = UI.unitOf(i), box = $("lessonArrival"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     box.style.cssText = UI.skin(unit); box.className = `station home-station ${still ? "doors-open" : "arriving"}`; box.hidden = false;
-    box.innerHTML = `<canvas class="wall" aria-hidden="true"></canvas><div class="station-in">${UI.sign({ unit, to: `<span lang="de">${esc(course[i].title)}</span>`, title: `Lesson ${i + 1} finished`, sub: `You can now ${esc(course[i].goals.join(", ").replace(/, ([^,]*)$/, " and $1"))}.`, level: 2 })}
-      <a class="exit" href="${next ? `#/stunden/${i + 2}` : "#/start"}"><span>${next ? `Next: <span lang="de">${esc(next.title)}</span>` : "Back to Today"}</span>${icon("exit")}</a></div><div class="train-run">${UI.train({ unit: next ? UI.unitOf(i + 1) : unit, dest: next ? next.title : course[i].title })}</div>`;
+    const first = i === 0 && !state.complete.includes(1);
+    const recap = first ? 'Say it once more with your name. <b lang="de">Hallo, ich heiße … Wie heißt du?</b>'
+      : `You can now ${esc(course[i].goals.join(", ").replace(/, ([^,]*)$/, " and $1"))}.`;
+    box.innerHTML = `<canvas class="wall" aria-hidden="true"></canvas><div class="station-in">${UI.sign({ unit, to: `<span lang="de">${esc(course[i].title)}</span>`, title: `Lesson ${i + 1} finished`, sub: recap, level: 2 })}
+      <a class="exit" href="${next && !first ? `#/stunden/${i + 2}` : "#/start"}"><span>${first ? "See my plan for tomorrow" : next ? `Next: <span lang="de">${esc(next.title)}</span>` : "Back to Today"}</span>${icon("exit")}</a></div><div class="train-run">${UI.train({ unit: next ? UI.unitOf(i + 1) : unit, dest: next ? next.title : course[i].title })}</div>`;
+    $("arrivalReview").hidden = false;
+    $("arrivalReview").innerHTML = `${first ? "<p>Tomorrow, try that greeting from memory. Then learn how to ask someone to repeat a sentence.</p>" : ""}
+      <button type="button" class="button small" data-review-finish>Review the checklist</button>`;
     UI.wall(box.querySelector(".wall"), { unit, stop: i, mosaic: i + 1 });
     box.querySelector(".train").addEventListener("animationend", () => box.classList.add("doors-open"));
     window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
@@ -70,7 +77,7 @@ window.LessonSteps = (() => {
     return before && before[0] !== who && before[1].endsWith("?") && de.split(" ").length < 12 ? [before, lines[n]] : [lines[n]];
   };
   const why = q => q.why ? esc(q.why) : `<span lang="de">${q.proof.map(l => `„${esc(l[1])}“`).join(" ")}</span> <span class="subtle">${q.proof.map(l => esc(l[2])).join(" ")}</span>`;
-  const question = (q, k, group, german) => `<div class="quick" data-quick="${group}">${q.q ? `<p class="quick-q"${german ? ' lang="de"' : ""}>${esc(q.q)}</p>` : ""}<div class="lp-options">${q.options.map(o => `<button class="lp-option" type="button" data-pick="${k}"${q.german ? ' lang="de"' : ""}>${esc(o)}</button>`).join("")}</div><div class="hold"><p class="lp-explain learn ghost" aria-hidden="true"><b>Not quite.</b> ${why(q)}</p><div class="quick-why" aria-live="polite"></div></div></div>`;
+  const question = (q, k, group, german) => `<div class="quick" data-quick="${group}">${q.q ? `<p class="quick-q"${german ? ' lang="de"' : ""}>${esc(q.q)}</p>` : ""}<div class="lp-options">${q.options.map(o => `<button class="lp-option" type="button" data-pick="${k}"${q.german ? ' lang="de"' : ""}>${esc(o)}</button>`).join("")}</div><div class="hold"><p class="lp-explain learn ghost" aria-hidden="true"><b>Look again.</b> ${why(q)}</p><div class="quick-why" aria-live="polite"></div></div></div>`;
   let bank = {};
   const ask = (group, list, german) => { bank[group] = { list, left: new Set(list.map((_, k) => k)) }; return list.map((q, k) => question(q, k, group, german)).join(""); };
 
@@ -100,7 +107,7 @@ window.LessonSteps = (() => {
     $("writeModel").innerHTML = `<h3>One way to write it</h3><p lang="de">${esc(model)} ${say(model)}</p><p class="subtle">Yours can be quite different. Compare three things: is every point there, is the verb in the right place, do nouns have a capital letter?</p>`;
     count();
   }
-  const count = () => { const n = ($("writeText").value.match(/[\p{L}\d]+/gu) || []).length; $("writeCount").textContent = `${n} ${n === 1 ? "word" : "words"}`; $("writeShow").disabled = n < 5; };
+  const count = () => { const n = ($("writeText").value.match(/[\p{L}\d]+/gu) || []).length; $("writeCount").textContent = `${n} ${n === 1 ? "word" : "words"}${n < 5 ? " · Write 5 to compare" : ""}`; $("writeShow").disabled = n < 5; };
 
   function mount(index) {
     i = index; x = window.LESSON_EXTRA[i]; bank = {};
@@ -113,7 +120,8 @@ window.LessonSteps = (() => {
   $("view-lessons").addEventListener("click", event => {
     const on = sel => event.target.closest(sel);
     let b;
-    if (on("[data-next-step]")) finish(at);
+    if (on("[data-review-finish]")) go("finish");
+    else if (on("[data-next-step]")) finish(at);
     else if ((b = on("[data-recall]"))) {
       b.nextElementSibling.classList.remove("covered"); b.setAttribute("aria-expanded", "true"); b.disabled = true; hit(1);
       if (![...$("warmBody").querySelectorAll("[data-recall]")].some(n => !n.disabled)) finish("warm");
@@ -138,7 +146,7 @@ window.LessonSteps = (() => {
   function pick(b) {
     const box = b.closest("[data-quick]"), group = bank[box.dataset.quick], k = Number(b.dataset.pick), q = group.list[k], ok = b.textContent === q.right;
     box.querySelectorAll("[data-pick]").forEach(o => { o.disabled = true; if (o.textContent === q.right) o.classList.add("right"); else if (o === b) o.classList.add("wrong"); });
-    box.querySelector(".quick-why").innerHTML = `<p class="lp-explain ${ok ? "ok" : "learn"}"><b>${ok ? "Right." : "Not quite."}</b> ${why(q)}</p>`;
+    box.querySelector(".quick-why").innerHTML = `<p class="lp-explain ${ok ? "ok" : "learn"}"><b>${ok ? "You got it." : "Look again."}</b> ${why(q)}</p>`;
     if (!ok && box.dataset.quick === "grammar") window.Mistakes.missTrap(i, k);
     hit(1); group.left.delete(k);
     if (!group.left.size) finish(box.dataset.quick);

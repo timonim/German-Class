@@ -13,7 +13,7 @@ window.LESSON_EXTRA = [
     ask: "Do these two already know each other?",
     q: [["What does Tim NOT ask?", "Where Noa comes from", "What Noa’s name is", "How Noa is doing", 3], ["What does Und dir? mean here?", "And how are you?", "And what’s your name?", "And where are you going?", 3], ["How do you know they expect to meet again?", "Tim says bis bald.", "Tim says freut mich.", "Noa says super.", 6]],
     traps: [["Ich heiße Noa.", "Ich bin heiße Noa.", "One verb is enough: either ich bin or ich heiße. Heißt goes with du.", "Ich heißt Noa."], ["Wie geht es dir?", "Wie bist du?", "Wie bist du? asks what kind of person you are. For ‘How are you?’ German says ‘How goes it to you?’ Geht es needs dir, not du.", "Wie geht es du?", "You want to know if Noa is well."]],
-    write: ["You join a German chat group. Say hello, give your name and ask how everyone else is called.", "Hallo! Ich heiße Noa. Wie heißt ihr? Bis bald!"],
+    write: ["You join a German chat group. Say hello, give your name and ask everyone else their names.", "Hallo! Ich heiße Noa. Wie heißt ihr? Bis bald!"],
     note: ["Shaking hands and saying du", "At a first meeting at work or in an office, a short handshake and your surname are normal, and people say Sie. Among students, neighbours of the same age or at a party, du is usual from the start. If you’re unsure, begin with Sie and wait: someone will offer you the du."] },
   { // 2
     words: "die Frage=question|die Antwort=answer|das Wort=word|der Satz=sentence|das Beispiel=example|bedeuten=to mean|wiederholen=to repeat|langsam=slow",

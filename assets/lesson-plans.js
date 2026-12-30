@@ -3,7 +3,7 @@
 const lessonPlans = [
   {
     visual: [["ich", "Ich |heiße| Noa Levi."], ["du", "Wie |heißt| du?"], ["sein", "Ich |bin| Noa. Du |bist| Tim."]],
-    activity: ["Meet twice", "Do two 20-second first meetings. In the second, swap who starts and use an imaginary name. Ask your partner’s name without looking at the dialogue."]
+    activity: ["Meet twice", "Say *Hallo, ich heiße …* with your name. Ask *Wie heißt du?* Now answer as someone else. With a partner, swap roles and try again without looking."]
   },
   {
     visual: [["Negate an action", "Ich verstehe |nicht|."], ["Negate a noun", "Ich habe |keine| Frage."], ["Polite request", "Noch einmal, |bitte|."]],

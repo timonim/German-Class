@@ -17,7 +17,7 @@ A static German speaking course from A1 to A2. **[docs/ROADMAP.md](docs/ROADMAP.
 
 The start page asks for a first name once (optional, `settings.name`) and uses it in the greeting and in the sign-off phrases of the writing trainer. The two people in the lessons are fictional: Tim and Noa Levi.
 
-Settings holds the name, exam date, appearance, speech speed and backup. The Slow buttons in lessons, stories and Speak share the same setting. Changes apply from the next spoken line. Progress lives only in the browser under keys that start with `sprechen-`; the backup file contains all of them. The course used to be called Sprechen!; those keys and the `sprechen` marker in backups keep the old name on purpose, so nobody loses progress.
+Settings holds the name, exam date, appearance, speech speed and backup. The Slow buttons in lessons, stories and Speak share the same setting. Changes apply from the next spoken line. The browser keeps a working copy under keys that start with `sprechen-`. When signed in, that copy syncs with the account. The backup file contains all of them. The course used to be called Sprechen!; those keys and the `sprechen` marker in backups keep the old name on purpose, so nobody loses progress.
 
 Today offers a backup after seven study days. Downloading a backup or choosing **Later** postpones the reminder for 14 days. The export and snooze times are stored in `sprechen-settings-v1` as `lastBackup` and `backupSnoozed`.
 
@@ -54,7 +54,19 @@ The icon is a carriage that is also a speech bubble (`assets/icon.svg`). The PNG
 
 `welcome.html` introduces the course (`assets/welcome.js`, `assets/pages.css`). Someone who opens the site for the first time, without a section link, is sent there; anyone with saved progress goes straight to Today. The unit names and lesson titles on its route map are copied from the course, so update them there when a lesson title changes.
 
-`sw.js` keeps the site usable offline. It asks the network first, so a new version shows up on the next visit. It reads the file list from `index.html`, so a new script or stylesheet needs no change there. Files used only by `welcome.html` and `design.html` are listed in `sw.js` itself.
+`sw.js` keeps the site usable offline. It asks the network first, so a new version shows up on the next visit. It reads the file list from `index.html`, so a new script or stylesheet needs no change there. Files used only by the standalone pages are listed in `sw.js` itself. Install over HTTPS or localhost. The first visit also caches artwork loaded before the worker took control.
+
+`welcome-next.html` is a separate experiment with three spoken replies and a model conversation. Nothing in the site links to it. The microphone is optional. The typed name stays on the page until the learner follows a course link.
+
+## Browser smoke test
+
+With a static server running from the project root and Chromium installed for Playwright, run the following against its local URL.
+
+```sh
+PLAYWRIGHT_PATH=/absolute/path/to/playwright-core node tools/smoke.mjs http://127.0.0.1:8973/
+```
+
+This runs the beginner, placement and first-ride journeys on phone and desktop in both themes. It checks reloads, current and legacy backups, failed requests, console errors and horizontal overflow. It uses fresh browser contexts and blocks service workers to expose missing assets. Set `SMOKE_SHOTS` to a directory to save screenshots. No dependency is added to the course.
 
 ## Lessons and quizzes
 

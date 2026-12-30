@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <title>Wortbahn — Learn German from A1 to A2</title>
   <meta name="description" content="A German speaking course from A1 to A2: 48 lessons, role-plays, a graded story, daily practice and full A1 mock exams.">
-  <meta property="og:title" content="Wortbahn: Learn to speak German, one stop at a time">
+  <meta property="og:title" content="Wortbahn: Speak German from the first stop">
   <meta property="og:description" content="48 lessons from your first Hallo to everyday conversations, with role-plays, a story and A1 mock exams.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://timonim.github.io/German-Class/">
-  <meta property="og:image" content="https://timonim.github.io/German-Class/assets/share.jpg?v=2">
+  <meta property="og:image" content="https://timonim.github.io/German-Class/assets/share.jpg?v=3">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="A yellow train at a blue-tiled station under a sign that says: Learn to speak German, one stop at a time.">
+  <meta property="og:image:alt" content="Wortbahn — Speak German from the first stop. A passenger waves from the open door of a yellow train at a cream-coloured station.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#ffffff">
   <meta name="color-scheme" content="light dark">
@@ -66,6 +66,7 @@
         <div class="station-in"><div class="sign"><div class="sign-bar"><span class="sign-no" id="lessonUnit"></span><span class="sign-to"><i aria-hidden="true"></i><span id="lessonLabel"></span></span></div><h1 id="lessonTitle" lang="de"></h1><p id="lessonIntro"></p></div></div>
       </section>
       <section class="station home-station" id="lessonArrival" hidden></section>
+      <div class="arrival-review" id="arrivalReview" hidden></div>
       <div class="lesson-layout">
         <div class="lesson-rail">
           <nav id="lessonNav" aria-label="Lessons in this unit"></nav>
@@ -94,14 +95,14 @@
 
           <section class="panel" id="stepPhrases" aria-labelledby="phrasesTitle">
             <div class="panel-head"><h2 id="phrasesTitle">Say these out loud</h2><div class="action-row"><button class="button small" id="listenPhrases" type="button"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg> Hear all</button><a class="button small" id="lessonEcho" href="#/sprechen">Practise as echo</a></div></div>
-            <p class="subtle no-print">Tap a phrase to hear it and see what it means.</p>
+            <p id="phraseHint" class="subtle no-print">Tap a phrase to hear it and see what it means.</p>
             <div id="timeline"></div>
             <div class="callout-line"><b>Pronunciation</b><p id="lessonSound"></p></div>
           </section>
 
           <section class="panel lesson-scene" id="stepScene" aria-labelledby="dialogueTitle">
             <h2 id="dialogueTitle"></h2>
-            <p class="scene-ask"><b>Listen for this:</b> <span id="sceneAsk"></span></p>
+            <p class="scene-ask"><b id="sceneHint">Listen for this:</b> <span id="sceneAsk"></span></p>
             <div class="action-row no-print"><button class="button" id="listenDialogue" type="button"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg> Listen</button><button class="button" id="sceneText" type="button" aria-controls="dialogue" aria-expanded="false">Show the text</button></div>
             <div class="dialogue" id="dialogue"></div>
             <h3>What did you understand?</h3>
@@ -177,6 +178,9 @@
   <script src="assets/lesson-extra.js"></script>
   <script src="assets/course-state.js"></script>
   <script>
+    // Start Today's artwork while the other lesson and practice scripts are loading.
+    const nextLesson = () => { const i = course.findIndex((_, n) => !state.complete.includes(n)); return i < 0 ? course.length - 1 : i; };
+    if (!location.hash || location.hash === "#/start") UI.prepareStation(nextLesson());
     const $ = id => document.getElementById(id);
     const canSpeak = "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
 
@@ -259,7 +263,6 @@
       $("lessonGrammarTitle").textContent = grammar[0];
       $("lessonGrammar").innerHTML = grammarBlock(grammar, visual);
       $("lessonActivityTitle").textContent = activity[0];
-      $("lessonActivity").textContent = activity[1];
       const unit = UI.unitOf(lessonIndex);
       $("view-lessons").style.cssText = UI.skin(unit);
       $("lessonUnit").textContent = UI.lineName(unit);
@@ -267,7 +270,8 @@
       $("lessonRole").href = `#/sprechen/rolle/${lessonIndex + 1}`;
       $("lessonEcho").href = `#/sprechen/echo/${lessonIndex + 1}`;
       $("lessonTitle").textContent = lesson.title;
-      $("lessonIntro").textContent = lesson.intro;
+      $("lessonIntro").textContent = lessonIndex ? lesson.intro : "Meet Tim and Noa. Then introduce yourself in German.";
+      $("lessonActivity").innerHTML = UI.mark(activity[1]);
       UI.wall($("lessonWall"), { unit, stop: lessonIndex, mosaic: lessonIndex + 1 });
       $("lessonGoals").textContent = lesson.goals.join(", ").replace(/, ([^,]*)$/, " and $1").replace(/([^…])$/, "$1.");
       $("lessonSound").innerHTML = pronunciationTopics[lessonIndex];
@@ -279,7 +283,7 @@
       $("dialogue").innerHTML = lesson.dialogue.map(([speaker, de, en]) => `<div class="turn"><span class="speaker">${window.LANG?.speakers?.[speaker] ?? (speaker === "A" ? "Tim" : "Noa")}</span><div class="turn-copy"><span lang="de">${de}</span><small class="english" lang="en">${en}</small></div></div>`).join("");
       $("challenge").innerHTML = `<b>${lesson.challenge}</b><br><br>${lesson.variations.map((variation, index) => `${index + 1}. ${variation}`).join("<br>")}`;
       const lessonChecks = state.checks[lessonIndex] || [];
-      $("checklist").innerHTML = `<h2>Can you do this now?</h2><div class="mini-exercises">${lesson.checks.map((check, index) => `<label class="mini-exercise check-item"><input type="checkbox" data-check="${index}" ${lessonChecks.includes(index) ? "checked" : ""}><p>${check}</p></label>`).join("")}</div>`;
+      $("checklist").innerHTML = `<h2>Can you do this now?</h2><div class="mini-exercises">${lesson.checks.map((check, index) => `<label class="mini-exercise check-item"><input type="checkbox" data-check="${index}" ${lessonChecks.includes(index) ? "checked" : ""}><p>${UI.mark(check.replace("Wie geht es dir?", "*Wie geht es dir?*"))}</p></label>`).join("")}</div>`;
       $("homework").textContent = lesson.homework;
       $("lessonPager").innerHTML = lessonPageLink(lessonIndex - 1, "Previous") + lessonPageLink(lessonIndex + 1, "Next");
       renderCompletion();
@@ -383,6 +387,8 @@
     });
 
     $("listenPhrases").hidden = !canSpeak;
+    if (!canSpeak) $("phraseHint").textContent = "Say each phrase, then tap to see what it means.";
+    if (!canSpeak) $("sceneHint").textContent = "As you read, look for this.";
     $("listenDialogue").hidden = !canSpeak;
     if (canSpeak) $("listenDialogue").insertAdjacentHTML("afterend", UI.speedButton());
     $("listenRevision").hidden = !canSpeak;
@@ -400,8 +406,8 @@
   <script src="assets/everyday.js"></script>
   <script src="assets/exam.js"></script>
   <script src="assets/a2.js"></script>
-  <script src="assets/exam-mix-a1.js"></script>
-  <script src="assets/exam-mix-a2.js"></script>
+  <script defer fetchpriority="low" src="assets/exam-mix-a1.js"></script>
+  <script defer fetchpriority="low" src="assets/exam-mix-a2.js"></script>
   <script src="assets/exam-mix.js"></script>
   <script src="assets/keyboard.js"></script>
   <script src="assets/practice.js"></script>
@@ -417,7 +423,6 @@
   <script src="assets/account.js"></script> -->
   <script>
     Practice.boot();
-    if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
     navigator.storage?.persist?.().catch(() => {});
   </script>
 </body>

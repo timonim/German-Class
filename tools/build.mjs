@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../", import.meta.url)), out = `${root}dist/`;
 const draft = process.argv.includes("--draft");
 const SITE = (process.env.SITE_URL || "https://wortbahn.app").replace(/\/$/, "") + "/", OLD = "https://timonim.github.io/German-Class/";
-const pages = ["index.html", "welcome.html", "design.html", "impressum.html", "privacy.html"];
+const pages = ["index.html", "welcome.html", "welcome-next.html", "design.html", "impressum.html", "privacy.html"];
 const problems = [];
 
 rmSync(out, { recursive: true, force: true });

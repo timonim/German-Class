@@ -263,6 +263,15 @@ window.ExamMix = (() => {
   // Coming back to an unfinished mix continues it.
   function render(level) {
     const want = level === "a2" ? "a2" : "a1";
+    // The two large question banks load after the rest of the course, even on a deep link.
+    if (!window[want === "a2" ? "EXAM_MIX_A2" : "EXAM_MIX_A1"]) {
+      const route = location.hash;
+      if (document.readyState === "loading") {
+        view().innerHTML = '<p role="status">Loading questions…</p>';
+        document.addEventListener("DOMContentLoaded", () => { if (location.hash === route) render(level); }, { once: true });
+      } else view().innerHTML = '<p role="alert">Questions unavailable. Reload to try again.</p><a href="#/test">Back to Exam</a>';
+      return;
+    }
     if (!m || m.over || m.level !== want) start(want); else { const t = cur(); t.playing = false; show(); }
   }
   return { render };

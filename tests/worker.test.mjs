@@ -122,3 +122,22 @@ test("the nightly job clears old sessions and codes; long study keeps a session"
   await worker.scheduled({}, env);
   assert.equal(db.prepare("SELECT (SELECT count(*) FROM sessions) + (SELECT count(*) FROM codes) n").get().n, 0);
 });
+
+test("an old tab cannot read, save, sign out or delete a different signed-in account", async () => {
+  const first = await signIn(), second = await signIn("second@example.com");
+  const headers = { "x-wortbahn-account": first.id }, cookie = second.cookie;
+  for (const [method, path] of [["GET", "progress"], ["PUT", "progress"], ["DELETE", "session"], ["DELETE", "account"]]) {
+    const reply = await call(method, path, { cookie, headers, body: method === "PUT" ? { rev: 0, data: {} } : undefined });
+    assert.equal(reply.error, "account-changed");
+  }
+  const got = await call("GET", "progress", { cookie, headers: { "x-wortbahn-account": second.id } });
+  assert.equal(got.status, 200);
+  assert.equal(got.rev, 0);
+});
+
+test("the origin fallback checks the scheme as well as the hostname", async () => {
+  const body = { email: "test@example.com" };
+  for (const [origin, status] of [["http://w.test", 403], ["https://w.test", 200]]) {
+    assert.equal((await call("POST", "code", { body, headers: { "sec-fetch-site": "", origin } })).status, status);
+  }
+});

@@ -7,28 +7,29 @@ window.Speech = (() => {
   const TENS = ["", "", "zwanzig", "dreißig", "vierzig", "fünfzig", "sechzig", "siebzig", "achtzig", "neunzig"];
   const number = n => n < 20 ? ONES[n] : `${n % 10 ? (n % 10 === 1 ? "ein" : ONES[n % 10]) + "und" : ""}${TENS[Math.floor(n / 10)]}`;
   // Recognisers write digits and symbols; the lessons spell numbers out.
-  const spell = text => text.replace(/€/g, " Euro ").replace(/%/g, " Prozent ").replace(/(\d{1,2})[:.](\d{2})\s*(Uhr)?/gi, (_, h, m) => `${number(+h % 100)} Uhr ${+m ? number(+m) : ""}`).replace(/\b\d{1,2}\b/g, d => number(+d));
+  const spell = text => text.normalize("NFC")
+    .replace(/(\d+)[,.](\d\d)\s*(?:€|Euro\b)/gi, "$1 Euro $2")
+    .replace(/€/g, " Euro ").replace(/%/g, " Prozent ")
+    .replace(/\b(\d{1,2})[:.]([0-5]\d)\b(?:\s*Uhr\b)?/gi, (_, h, m) => `${+h === 1 ? "ein" : number(+h)} Uhr ${+m ? number(+m) : ""}`)
+    .replace(/\b1(?=\s*(?:Euro|Uhr)\b)/gi, "ein")
+    .replace(/\b\d{1,2}\b/g, d => number(+d))
+    .replace(/\b(geht|gibt|ist|war|hat|wird|kann|macht|sieht|finde)['’]?s\b/gi, "$1 es");
+
   const key = w => w.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").replace(/[^a-z0-9]/g, "");
   const tokens = text => spell(text).split(/[\s–—-]+/).filter(w => key(w));
-  // Names are rarely in a recogniser’s vocabulary, so they never count against the learner.
-  const NAMES = new Set(["noa", "noah", "levi", "tim", "haifa", "anna", "emre", "lina", "jana", "yilmaz", "h"]);
-  const near = (a, b) => {
-    if (a === b) return true;
-    if (Math.min(a.length, b.length) < 5 || Math.abs(a.length - b.length) > 1) return false;
-    let i = 0; while (a[i] === b[i] && i < a.length) i++;
-    let j = 0; while (a[a.length - 1 - j] === b[b.length - 1 - j] && j < Math.min(a.length, b.length) - i) j++;
-    return Math.max(a.length, b.length) - i - j <= 1;
-  };
+  // A narrow list avoids scoring unrelated words like "nicht" and "Licht" as matches.
+  const aliases = new Map([["noah", "noa"], ["lewy", "levi"], ["levy", "levi"]]);
+  const normalized = w => aliases.get(key(w)) || key(w);
   /* Which words of `target` were heard, in order (longest common subsequence). */
   function compare(target, heard) {
-    const t = tokens(target), h = tokens(heard).map(key), k = t.map(key);
-    const L = Array.from({ length: k.length + 1 }, () => new Uint8Array(h.length + 1));
-    for (let i = k.length - 1; i >= 0; i--) for (let j = h.length - 1; j >= 0; j--) L[i][j] = near(k[i], h[j]) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    const t = tokens(target), h = tokens(heard).map(normalized), k = t.map(normalized);
+    const L = Array.from({ length: k.length + 1 }, () => new Uint16Array(h.length + 1));
+    for (let i = k.length - 1; i >= 0; i--) for (let j = h.length - 1; j >= 0; j--) L[i][j] = k[i] === h[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
     const ok = []; let i = 0, j = 0;
     while (i < k.length) {
-      if (j < h.length && near(k[i], h[j]) && L[i][j] === L[i + 1][j + 1] + 1) { ok.push(true); i++; j++; }
+      if (j < h.length && k[i] === h[j] && L[i][j] === L[i + 1][j + 1] + 1) { ok.push(true); i++; j++; }
       else if (j < h.length && L[i][j + 1] > L[i + 1][j]) j++;
-      else { ok.push(NAMES.has(k[i])); i++; }
+      else { ok.push(false); i++; }
     }
     const words = t.map((w, n) => ({ w, ok: ok[n] }));
     return { words, score: words.length ? Math.round(ok.filter(Boolean).length / words.length * 100) : 0 };
@@ -36,31 +37,62 @@ window.Speech = (() => {
   const best = (target, alternatives) => alternatives.map(a => ({ ...compare(target, a), heard: a })).sort((a, b) => b.score - a.score)[0];
   let active = null;
   function listen({ onResult, onError, onEnd }) {
-    stop(); window.TTS?.stop(); window.TTS?.recordSession();
-    const r = new SR(); active = r;
-    r.lang = window.LANG?.locale || "de-DE"; r.maxAlternatives = 5; r.interimResults = false; r.continuous = false;
-    let answered = false;
-    r.onresult = e => { if (r.stopped) return; answered = true; onResult([...e.results[0]].map(a => a.transcript)); };
-    r.onerror = e => { if (r.stopped || answered || e.error === "aborted") return; answered = true; onError({ "not-allowed": "The microphone is blocked. Allow it for this page in your browser’s settings.", "service-not-allowed": "Speech recognition is switched off in this browser.", "no-speech": "I didn’t hear anything. Tap the microphone and speak right away.", network: "Speech recognition needs an internet connection.", "audio-capture": "No microphone found." }[e.error] || "Speech recognition didn’t work this time. Try again.", e.error); };
-    r.onend = () => { if (active === r) active = null; window.TTS?.playbackSession(); if (!answered && !r.stopped) onError("I didn’t hear anything. Tap the microphone and speak right away.", "no-speech"); onEnd?.(); };
-    try { r.start(); } catch { answered = true; active = null; onError("The microphone is busy. Try again.", "busy"); onEnd?.(); }
+    stop(); window.TTS?.stop();
+    let r, quiet, limit, alternatives = [];
+    try { r = new SR(); } catch { onError("Use the self-check in this browser.", "service-not-allowed"); return; }
+    window.TTS?.recordSession();
+    r.lang = window.LANG?.locale || "de-DE"; r.maxAlternatives = 5;
+    r.interimResults = true; r.continuous = true;
+    // Keep the best alternatives for each phrase. A short pause needn't end a long turn.
+    function finish(error, cancel = false) {
+      if (active !== end) return;
+      active = null;
+      clearTimeout(quiet); clearTimeout(limit);
+      try { r.abort(); } catch { /* already ended */ }
+      window.TTS?.playbackSession();
+      if (cancel) return;
+      if (alternatives.length) onResult(alternatives);
+      else onError({
+        "not-allowed": "Microphone blocked. You can still check your own answer.",
+        "service-not-allowed": "Speech recognition is off in this browser.",
+        "audio-capture": "No microphone found.",
+        network: "Speech recognition needs a connection.",
+        busy: "The microphone is busy. Try again."
+      }[error] || "No clear words came through. Try again or use the self-check.", error);
+      onEnd?.();
+    }
+    const end = active = cancel => finish("no-speech", cancel);
+    r.onresult = e => {
+      if (active !== end) return;
+      const parts = Array.from(e.results);
+      alternatives = Array.from({ length: Math.min(5, Math.max(0, ...parts.map(p => p.length))) }, (_, i) =>
+        parts.map(p => (p[i] || p[0]).transcript.trim()).join(" ").trim()).filter(Boolean);
+      clearTimeout(quiet);
+      quiet = setTimeout(() => end(), 1900);
+    };
+    r.onerror = e => finish(e.error);
+    r.onend = () => end();
+    limit = setTimeout(() => end(), 20000);
+    try { r.start(); } catch { finish("busy"); }
   }
-  function stop() { const r = active; active = null; if (r) r.stopped = true; try { r?.abort(); } catch { /* already stopped */ } }
-  return { available: Boolean(SR), listen, stop, compare, best };
+  function stop() { active?.(true); }
+  function submit() { active?.(); }
+  return { available: Boolean(SR), listen, stop, submit, compare, best };
 })();
 
 (() => {
   const { esc, icon, read, write, shuffle, hit, skin, unitOf } = window.UI;
   const P = window.Practice, STORE = "sprechen-speak-v1";
-  const saved = read(STORE, { roles: {}, echo: {}, quick: 0 });
+  const progress = read(STORE, {});
+  const scores = values => Object.fromEntries(Object.entries(values || {}).filter(([, n]) => Number.isFinite(n) && n >= 0 && n <= 100));
+  const saved = { roles: scores(progress?.roles), echo: scores(progress?.echo), quick: Number.isSafeInteger(progress?.quick) ? progress.quick : 0 };
   const root = () => document.getElementById("view-speak");
   const say = (text, who = "F", done, control) => TTS.supported ? TTS.speak([[who, text]], { rate: .88, control, onDone: done, onFail: done }) : done?.();
-  const PASS = 75;
   let s = null; // the running exercise
 
   const spoken = r => `<p class="heard" lang="de">${r.words.map(x => `<span class="${x.ok ? "hit" : "miss"}">${esc(x.w)}</span>`).join(" ")}</p>`;
   const micButton = (label = "Speak") => `<button class="mic" type="button" data-sp-mic>${icon("mic")}<span>${label}</span></button>`;
-  const privacy = () => Speech.available ? `<p class="subtle">When you tap Speak or Answer, your browser turns your speech into text. In Chrome and Safari this can run on Google’s or Apple’s servers. This site stores only your score.</p>` : `<p class="subtle">This browser can’t recognise speech, so you compare with the model and score yourself. Chrome, Edge and Safari can do it for you.</p>`;
+  const privacy = () => Speech.available ? `<p class="subtle">When you tap Speak or Answer, your browser turns your speech into text. In Chrome and Safari this can run on Google’s or Apple’s servers. This site stores only your score.</p>` : `<p class="subtle">This browser can’t recognise speech, so say each line and compare it yourself.</p>`;
 
   /* One take per learner turn. Only playback needs a URL, and each play releases its own. */
   const canRecord = Boolean(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
@@ -189,7 +221,7 @@ window.Speech = (() => {
         <a class="button small" href="#/sprechen/rolle/${i + 1}">Role-play${r ? ` <span class="pc">${r}%</span>` : ""}</a><a class="button small ghost" href="#/sprechen/echo/${i + 1}">Echo${e ? ` <span class="pc">${e}%</span>` : ""}</a></li>`; };
     const from = Math.max(0, next - 3);
     root().innerHTML = `
-      <header class="view-head"><h1>Speak</h1><p class="lead">Say your line and see which words came through.</p></header>
+      <header class="view-head"><h1>Speak</h1><p class="lead">Speak aloud. Compare with the model or try the microphone.</p></header>
       <section class="start scene-start"><img src="assets/scenes/mosaic/${next + 1}.webp" alt="" width="920" height="673"><div><p>Your next scene</p><h2>${esc(l.dialogueTitle)}</h2><p>${name("A")} talks to you, and you answer. Read along first, then try it from memory.</p>
         <div class="action-row"><a class="button primary big" href="#/sprechen/rolle/${next + 1}">${icon("mic")} Start the scene</a></div></div></section>
       <ul class="rows speak-ways">
@@ -223,15 +255,15 @@ window.Speech = (() => {
       const current = n === s.at && me;
       return `<li class="bubble ${me ? "me" : ""} ${current ? "now" : ""}"><small>${me ? "You" : name(line.who)}</small>
         ${current && !r ? `<p class="cue" lang="en">${esc(line.en)}</p>${s.help !== "none" ? `<p lang="de">${veil(line.de, s.help)}</p>` : ""}` : r?.words ? spoken(r) : `<p lang="de">${esc(line.de)}</p>`}
-        ${current && !r && s.mode !== "echo" ? "" : `<button class="icon-btn" type="button" data-sp-hear="${n}" aria-label="Listen: ${esc(line.de)}">${icon("sound")}</button>`}</li>`;
+        ${!TTS.supported || current && !r && s.mode !== "echo" ? "" : `<button class="icon-btn" type="button" data-sp-hear="${n}" aria-label="Listen: ${esc(line.de)}">${icon("sound")}</button>`}</li>`;
     };
     const line = s.lines[s.at], r = s.results[s.at];
     const controls = !s.started ? `<button class="button primary big" type="button" data-sp-begin>${s.mode === "rolle" ? "Start the scene" : "Start"}</button>`
       : over ? "" : !mine(line) ? `<p class="subtle" role="status">${name(line.who)} is speaking …</p><div class="turn-actions">${TTS.supported ? `<button class="button" type="button" data-sp-hold>${icon("sound")} Listen</button>` : ""}<button class="button" type="button" data-sp-skip>Continue</button></div>`
       : r ? `<div class="turn-actions"><button class="button" type="button" data-sp-again>Say it again</button><button class="button primary" type="button" data-sp-next>${s.at === s.lines.length - 1 ? "Finish" : "Next"}</button></div>`
-      : Speech.available && !s.noMic ? `${micButton(s.busy ? "Listening …" : "Speak")}<button class="button small" type="button" data-sp-self>Check without microphone</button>`
+      : Speech.available && !s.noMic ? `${micButton(s.busy ? "Listening · Finish" : "Speak")}<button class="button small" type="button" data-sp-self>Check without microphone</button>`
       : `<button class="button primary big" type="button" data-sp-self>I said it. Show the line</button>`;
-    const mineDone = s.results.filter(Boolean), avg = mineDone.length ? Math.round(mineDone.reduce((a, x) => a + x.score, 0) / mineDone.length) : 0;
+    const checked = s.results.filter(x => x?.words);
     root().innerHTML = `
       <section class="stage" style="${skin(unitOf(s.i))}">
         <header class="stage-head"><a class="back-link" href="#/sprechen">All scenes</a><h1 lang="de">${esc(s.mode === "rolle" ? l.title : l.title)}</h1><p class="lead">${s.mode === "rolle" ? esc(l.dialogueTitle) : "Listen to each sentence, then say it back."}</p></header>
@@ -240,22 +272,25 @@ window.Speech = (() => {
           <div class="seg" role="group" aria-label="Help">${Object.entries(HELP).map(([k, v]) => `<button type="button" data-sp-help="${k}" class="${s.help === k ? "active" : ""}" aria-pressed="${s.help === k}">${v}</button>`).join("")}</div>
           ${UI.speedButton()}</div>
         <ol class="talk">${s.lines.map(bubble).join("")}</ol>
-        ${over ? finish(avg) : `<div class="stage-controls" aria-live="polite">${s.note ? `<p class="feedback bad">${esc(s.note)}</p>` : ""}${r?.words ? `<p class="turn-score">${r.score >= PASS ? "Understood." : "Some words didn’t come through. They’re underlined."}</p>` : ""}${controls}${canRecord && s.started && mine(line) ? memoControls() : ""}</div>`}
+        ${over ? finish(checked) : `<div class="stage-controls" aria-live="polite">${s.note ? `<p class="feedback bad">${esc(s.note)}</p>` : ""}${r?.self ? '<p class="turn-score">Compare your words with the line above.</p>' : r?.words ? `<p class="turn-score">${r.score === 100 ? "All the model words matched." : "The underlined words didn’t match the transcript."}</p>` : ""}${controls}${canRecord && s.started && mine(line) ? memoControls() : ""}</div>`}
         ${s.started ? "" : privacy()}
       </section>`;
     paintMemo();
-    root().querySelector(".bubble:last-child")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    const controlsBox = root().querySelector(".stage-controls, .stage-end");
+    if (s.started) controlsBox?.scrollIntoView({ block: "nearest", behavior: "instant" });
   }
-  function finish(avg) {
+  const average = checked => checked.length ? Math.round(checked.reduce((a, x) => a + x.score, 0) / checked.length) : 0;
+  function finish(checked) {
+    const avg = average(checked);
     const next = s.help === "read" ? "hint" : s.help === "hint" ? "none" : null;
-    return `<div class="stage-end"><h2>${avg >= 90 ? "Every word landed." : avg >= PASS ? "People will understand you." : "Good practice. Once more?"}</h2><p>${avg}% of your words came through.</p><div class="action-row">${next ? `<button class="button primary" type="button" data-sp-level="${next}">Again: ${HELP[next].toLowerCase()}</button>` : ""}<button class="button" type="button" data-sp-level="${s.help}">Repeat</button><a class="button" href="#/stunden/${s.i + 1}">Open lesson ${s.i + 1}</a></div></div>`;
+    return `<div class="stage-end"><h2>${s.mode === "echo" ? "Echo complete." : "Scene complete."}</h2><p>${checked.length ? `Average word match on ${checked.length} microphone ${checked.length === 1 ? "turn" : "turns"}: ${avg}%. This checks the transcript, not pronunciation.` : "You checked your own lines. Try the same words with less help."}</p><div class="action-row">${next ? `<button class="button primary" type="button" data-sp-level="${next}">Again: ${HELP[next].toLowerCase()}</button>` : ""}<button class="button" type="button" data-sp-level="${s.help}">Repeat</button><a class="button" href="#/stunden/${s.i + 1}">Open lesson ${s.i + 1}</a></div></div>`;
   }
   function advance() {
     if (!s) return;
     stopMemo(true);
     s.note = "";
     if (s.at >= s.lines.length) {
-      const done = s.results.filter(Boolean), avg = Math.round(done.reduce((a, x) => a + x.score, 0) / (done.length || 1));
+      const avg = average(s.results.filter(x => x?.words));
       const bucket = s.mode === "rolle" ? saved.roles : saved.echo;
       bucket[s.i] = Math.max(bucket[s.i] || 0, avg); write(STORE, saved);
       draw(); return;
@@ -270,7 +305,8 @@ window.Speech = (() => {
   }
   function record(alternatives) {
     const line = s.lines[s.at];
-    s.results[s.at] = alternatives ? Speech.best(line.de, alternatives) : { score: 100, self: true };
+    // Self-checks count as practice. Only microphone turns enter the average.
+    s.results[s.at] = alternatives ? Speech.best(line.de, alternatives) : { self: true };
     hit(1); s.note = ""; draw();
     if (!alternatives) say(line.de, line.who === "A" ? "M" : "F", null, `[data-sp-hear="${s.at}"]`);
   }
@@ -282,16 +318,22 @@ window.Speech = (() => {
     q = { items: shuffle(pool).slice(0, 6), i: 0, shown: false, heard: "", busy: false, note: "", text: false };
     drawQuick(); ask();
   }
-  const ask = () => q && q.i < q.items.length && say(q.items[q.i][0], "M", null, "[data-qk-hear]");
+  function ask() {
+    if (!q || q.i >= q.items.length || !TTS.supported) return;
+    const run = q, i = q.i;
+    TTS.speak([["M", q.items[i][0]]], { control: "[data-qk-hear]", onFail: () => {
+      if (q === run && q.i === i && !q.text) { q.text = true; drawQuick(); }
+    } });
+  }
   function drawQuick() {
     if (q.i >= q.items.length) { root().innerHTML = `<section class="stage"><div class="stage-end"><h1>Six questions answered.</h1><p>Each one could come up in Sprechen Teil 1 or 2.</p><div class="action-row"><button class="button primary" type="button" data-qk-restart>Six more</button><a class="button" href="#/sprechen">Back to Speak</a></div></div></section>`; return; }
     const [de, en, model] = q.items[q.i];
     root().innerHTML = `
       <section class="stage"><header class="stage-head"><a class="back-link" href="#/sprechen">Speak</a><h1 lang="de">Antworte!</h1><p class="lead">Question ${q.i + 1} of ${q.items.length}. Answer in a full sentence, about yourself.</p></header>
-        <div class="ask"><div class="action-row"><button class="button" type="button" data-qk-hear>${icon("sound")} Hear the question</button>${UI.speedButton()}</div>${q.text || !TTS.supported ? `<p class="ask-text" lang="de">${esc(de)}</p><p class="subtle">${esc(en)}</p>` : `<button class="button ghost" type="button" data-qk-text>Show it in writing</button>`}</div>
-        <div class="stage-controls" aria-live="polite">${q.note ? `<p class="feedback bad">${esc(q.note)}</p>` : ""}${q.heard ? `<div class="said"><small>You said</small><p lang="de">${esc(q.heard)}</p></div>` : ""}
-          ${q.shown ? `<div class="said model"><small>One possible answer</small><p lang="de">${esc(model)} <button class="icon-btn" type="button" data-qk-model aria-label="Listen to the answer">${icon("sound")}</button></p></div><button class="button primary big" type="button" data-qk-next>${q.i === q.items.length - 1 ? "Finish" : "Next question"}</button>`
-          : `${Speech.available ? micButton(q.busy ? "Listening …" : q.heard ? "Say it again" : "Answer") : ""}<button class="button" type="button" data-qk-show>${q.heard || !Speech.available ? "Compare with an answer" : "Skip to an answer"}</button>`}</div></section>`;
+        <div class="ask">${TTS.supported ? `<div class="action-row"><button class="button" type="button" data-qk-hear>${icon("sound")} Hear the question</button>${UI.speedButton()}</div>` : ""}${q.text || !TTS.supported ? `<p class="ask-text" lang="de">${esc(de)}</p><p class="subtle">${esc(en)}</p>` : `<button class="button ghost" type="button" data-qk-text>Show it in writing</button>`}</div>
+        <div class="stage-controls" aria-live="polite">${q.note ? `<p class="feedback bad">${esc(q.note)}</p>` : ""}${q.heard ? `<div class="said"><small>The browser heard</small><p lang="de">${esc(q.heard)}</p></div>` : ""}
+          ${q.shown ? `<div class="said model"><small>One possible answer</small><p lang="de">${esc(model)} ${TTS.supported ? `<button class="icon-btn" type="button" data-qk-model aria-label="Listen to the answer">${icon("sound")}</button>` : ""}</p></div><button class="button primary big" type="button" data-qk-next>${q.i === q.items.length - 1 ? "Finish" : "Next question"}</button>`
+          : `${Speech.available && !q.noMic ? micButton(q.busy ? "Listening · Finish" : q.heard ? "Say it again" : "Answer") : ""}<button class="button" type="button" data-qk-show>Compare with an answer</button>`}</div>${privacy()}</section>`;
   }
 
   document.addEventListener("click", event => {
@@ -315,7 +357,7 @@ window.Speech = (() => {
       if ("spAgain" in d) { TTS.stop(); stopMemo(true); s.results[s.at] = null; draw(); }
       if ("spNext" in d) { TTS.stop(); s.at += 1; advance(); }
       if ("spMic" in d) {
-        if (s.busy) { Speech.stop(); s.busy = false; draw(); return; }
+        if (s.busy) { Speech.submit(); return; }
         const run = s; s.busy = true; s.note = ""; draw();
         Speech.listen({ onResult: a => { if (s !== run) return; s.busy = false; record(a); }, onError: (m, code) => { if (s !== run) return; s.busy = false; s.note = m; if (/allowed|capture/.test(code)) s.noMic = true; draw(); } });
       }
@@ -328,9 +370,9 @@ window.Speech = (() => {
       if ("qkNext" in d) { q.i += 1; Object.assign(q, { shown: false, heard: "", note: "", text: false }); drawQuick(); ask(); }
       if ("qkRestart" in d) quick();
       if ("qkMic" in d || "spMic" in d) {
-        if (q.busy) { Speech.stop(); q.busy = false; drawQuick(); return; }
+        if (q.busy) { Speech.submit(); return; }
         const run = q; q.busy = true; q.note = ""; drawQuick();
-        Speech.listen({ onResult: a => { if (q !== run) return; q.busy = false; q.heard = a[0]; drawQuick(); }, onError: m => { if (q !== run) return; q.busy = false; q.note = m; drawQuick(); } });
+        Speech.listen({ onResult: a => { if (q !== run) return; q.busy = false; q.heard = a[0]; drawQuick(); }, onError: (m, code) => { if (q !== run) return; if (/allowed|capture/.test(code)) q.noMic = true; q.busy = false; q.note = m; drawQuick(); } });
       }
     }
   });
@@ -338,10 +380,16 @@ window.Speech = (() => {
   window.addEventListener("hashchange", leaveStage, true);
   window.addEventListener("pagehide", leaveStage);
   // Background tabs can suspend the safety timer.
-  document.addEventListener("visibilitychange", () => { if (document.hidden && capture) stopMemo(); });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) return;
+    if (capture) stopMemo();
+    Speech.stop();
+    if (s?.busy) { s.busy = false; draw(); }
+    if (q?.busy) { q.busy = false; drawQuick(); }
+  });
 
   P.register("sprechen", { title: "Speak", el: "view-speak", render(sub, id) {
-    const i = Math.min(course.length, Math.max(1, Number(id) || 1)) - 1;
+    const i = Math.min(course.length, Math.max(1, Math.trunc(Number(id)) || 1)) - 1;
     s = null; q = null;
     if (sub === "rolle" || sub === "echo") start(sub, i);
     else if (sub === "antworte") quick();
