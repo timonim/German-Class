@@ -358,7 +358,8 @@ check("Local page and service worker assets", expect => {
   for (const ref of result.requests) verify(ref, "sw.js");
   // Also cover hardcoded offline fallbacks outside the install handler.
   const literalPath = /(["'`])([^"'`\s$\\]+\.[a-z][a-z0-9]*(?:[?#][^"'`\s$]*)?)\1/gi;
-  for (const [, , ref] of source.matchAll(literalPath)) verify(ref, "sw.js");
+  // The legal pages in /*hosted … */ are only in the hosted build; their drafts are not in the repository.
+  for (const [, , ref] of source.replace(/\/\*hosted[^]*?\*\//g, "").matchAll(literalPath)) verify(ref, "sw.js");
   return `${files.size} files`;
 });
 
