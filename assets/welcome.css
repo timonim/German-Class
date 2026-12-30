@@ -1,5 +1,7 @@
-/* A platform view, then one close-up per doorway. */
+/* The welcome page: the platform (.hall in pages.css), then one close-up per doorway. */
 .page .topnav > .button { margin-left: auto; }
+.sign-in { margin-left: auto; color: var(--ink); font-size: var(--text-small); font-weight: 500; } .page .sign-in + .button { margin-left: 0; } .riding .sign-in { display: none; }
+@media (max-width: 600px) { .sign-in { display: none; } .page .sign-in + .button { margin-left: auto; } }
 .page .hall-go .button { justify-content: center; gap: 22px; }
 /* The side of the train fills the screen. The conversation runs on a display in its side, next to the door where someone is talking to you. */
 #ride:not([hidden]) { --bar: 60px; --mid: max(150px, 26vw); position: relative; display: grid; align-items: center; min-height: calc(100svh - var(--bar)); overflow: hidden; background: #0f1113; }

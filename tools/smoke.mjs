@@ -14,7 +14,8 @@ const shots = process.env.SMOKE_SHOTS;
 async function mia({ page, click, check }) {
   await page.goto(new URL("welcome.html", base).href);
   await check("welcome");
-  await click(".hall-go .primary");
+  await click('.topnav [href="#course"]');
+  await click('#course [href="./#/lesen"]');
   await check("read");
   assert.equal(await page.innerText(".say-hello [lang=de]"), "Hallo!");
   await click(".read-page .primary");
@@ -77,7 +78,7 @@ async function restore(page, file) {
 
 async function jonas({ page, click, check, nav }) {
   await page.goto(new URL("welcome.html", base).href);
-  await click(".hall-go a:last-child");
+  await click('#course a[href="./#/stunden"]');
   await check("lessons");
   await click("[data-placement]:visible");
   await check("placement");
@@ -146,7 +147,7 @@ async function jonas({ page, click, check, nav }) {
 }
 
 async function ride({ page, click, check }) {
-  await page.goto(new URL("welcome-next.html", base).href);
+  await page.goto(new URL("welcome.html", base).href);
   await check("platform");
   await page.focus("#board");
   await page.keyboard.press("Enter");

@@ -1,13 +1,13 @@
 /* Wortbahn — offline copy. Network first, so an update shows up on the next visit; the cache is only the fallback. */
-const CACHE = "sprechen-34";
+const CACHE = "sprechen-35";
 self.addEventListener("install", event => event.waitUntil((async () => {
   const cache = await caches.open(CACHE);
   const html = await (await fetch("./", { cache: "reload" })).text();
   const files = [...html.matchAll(/(?:src|href)="((?:assets\/|manifest)[^"]+)"/g)].map(m => m[1]);
   const fonts = [400, 500, 600, "400i", "condensed-600", "condensed-700"].map(w => `assets/fonts/fira-sans-${w}.woff2`);
   await cache.addAll([
-    "./", "welcome.html", "welcome-next.html", "design.html", /*hosted "privacy.html", "impressum.html", */
-    "assets/pages.css", "assets/welcome.js", "assets/welcome-next.js", "assets/welcome-next.css", "assets/design.js",
+    "./", "welcome.html", "design.html", /*hosted "privacy.html", "impressum.html", */
+    "assets/pages.css", "assets/welcome.js", "assets/welcome.css", "assets/design.js",
     // Chromium can bring the first story poster into lazy-load range on an offline reload.
     "assets/scenes/mosaic/ankunft.webp", ...new Set([...files, ...fonts])
   ]);

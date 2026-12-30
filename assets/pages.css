@@ -14,9 +14,6 @@
 .legal ul { padding-left: 1.2em; } .legal li { margin-bottom: 6px; } .legal hr { margin: 56px 0; border: 0; border-top: 1px solid var(--line); } .legal [id] { scroll-margin-top: 84px; }
 .todo { padding: 1px 6px; border-radius: var(--r-s); color: var(--note-ink); background: var(--note-bg); }
 
-/* ---------------------------------------------------------------- welcome: sections */
-.section { padding: 136px 0 128px; } .page .section > .wrap .lead { font-size: var(--text-large); } .page .section h2 { font-size: clamp(2.375rem, 1.5rem + 3vw, 3.75rem); } .page .section.posterwall .lead { color: inherit; }
-
 /* ---------------------------------------------------------------- welcome: the hall
    Fills the window, with the menu on its ceiling. One wide bay of the station of lines U1 to U4 in cream tiles (tools/render/welcome.py):
    two green pillars frame the headline, the train stands in front. The picture is 2236 CSS pixels wide at scale 1 with the pillars 1186
@@ -27,7 +24,6 @@
 /* the lights come up while the train pulls in */
 .hall-dusk { grid-area: 1 / 1 / 5; z-index: 1; opacity: 0; background: radial-gradient(90% 80% at 50% 40%, #2a1c08b3, #120b02e0); mix-blend-mode: multiply; pointer-events: none; } .hall.arriving .hall-dusk { animation: lights-up 1.9s .1s ease-out backwards; } @keyframes lights-up { from { opacity: 1; } 22% { opacity: .72; } 27% { opacity: .9; } 34% { opacity: .5; } }
 .page .topnav { transition: background-color .25s, border-color .25s; } .page .topnav.over { --ink: #17181a; --muted: #17181a; --card: transparent; --line-strong: #17181a80; --line: transparent; color: #17181a; } .page .topnav.over::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -34px; background: linear-gradient(#f6ead2e6 calc(100% - 34px), #f6ead200); pointer-events: none; }
-.hall .sr-only { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .hall-in { grid-area: 2 / 1; place-self: center; position: relative; z-index: 1; display: grid; justify-items: center; padding: 8px 24px 14px; text-align: center; }
 .hall h1 { margin: 0; font-size: calc(100px * var(--s)); line-height: .96; letter-spacing: -.015em; white-space: nowrap; } .hall h1 > span { display: block; }
 .page .hall-in p { max-width: none; margin: 16px 0 0; color: #17181a; font-size: 1.3125rem; font-weight: 500; line-height: 1.4; text-wrap: balance; } .hall-in i { font-style: normal; font-weight: 600; }
@@ -35,10 +31,8 @@
 .hall-train { grid-area: 3 / 1; position: relative; z-index: 2; width: calc(2400px * var(--t)); height: calc(232px * var(--t)); margin: calc(-30px * var(--t)) 0 0 calc(var(--left) - 176px * var(--t)); pointer-events: none; } .hall-train > * { --s: var(--t); } .hall-train .train { animation: none; }
 /* the front of the train, one and a half times as sharp as the strip in the lessons */
 .hall-train .train { --strip: url(scenes/train-u-big.webp); } .hall-train .train::before, .hall-train .train::after { background-size: calc(1760px * var(--s)) 100%; }
-.hall-train > [role="group"] { position: absolute; inset: 0; } .hall-train button { position: absolute; left: calc(var(--x) * 1px * var(--s)); top: calc(var(--y) * 1px * var(--s)); width: calc(var(--w) * 1px * var(--s)); height: calc(var(--h) * 1px * var(--s)); padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer; pointer-events: auto; } .hall-train button:focus-visible { outline: 3px solid #fff; outline-offset: 1px; box-shadow: 0 0 0 6px #17181a; }
-/* what a passenger says, on the display over the window */
-.hall-train .dest { box-sizing: border-box; justify-content: space-between; padding: 0 .35em; font-size: calc(15px * var(--s)); } .hall-train .dest:nth-of-type(1) b { padding: 0; color: inherit; background: none; } .hall-train .dest span:not([lang]), .hall-led span { color: #fff; font-size: .7em; text-shadow: none; }
-.hall-led { display: none; }
+/* the display over the window */
+.hall-train .dest { box-sizing: border-box; justify-content: space-between; padding: 0 .35em; font-size: calc(15px * var(--s)); } .hall-train .dest:nth-of-type(1) b { padding: 0; color: inherit; background: none; } .hall-train .dest span:not([lang]) { color: #fff; font-size: .7em; text-shadow: none; }
 /* the train's reflection goes out of focus towards the viewer, with the floor in the picture */
 .hall-lens { grid-area: 4 / 1; z-index: 2; pointer-events: none; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); -webkit-mask: linear-gradient(transparent 12%, #000 75%); mask: linear-gradient(transparent 12%, #000 75%); }
 .hall.arriving .hall-train { animation: pull-in 1.8s cubic-bezier(.12, .72, .16, 1) backwards; } @keyframes pull-in { from { transform: translateX(100vw); } }
@@ -46,7 +40,7 @@
 .hall-train::before { content: ""; position: absolute; z-index: 1; left: calc(140px * var(--t)); top: calc(162px * var(--t)); width: calc(90px * var(--t)); height: calc(70px * var(--t)); background: radial-gradient(closest-side, #fff8dccc, #ffe9a84d 45%, transparent); mix-blend-mode: screen; }
 /* Scrolling drives the train on. The headline sinks behind its roof and the hall comes a little closer. */
 @supports (animation-timeline: scroll(root)) and (animation-range: 0 100vh) { @media (prefers-reduced-motion: no-preference) {
-  .hall-train::before, .hall-train > .train, .hall-train > [role="group"] { animation: drive-on linear both !important; animation-timeline: scroll(root) !important; animation-range: 0 100vh !important; }
+  .hall-train::before, .hall-train > .train { animation: drive-on linear both !important; animation-timeline: scroll(root) !important; animation-range: 0 100vh !important; }
   .hall-in { animation: sink linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
   .hall picture img { animation: closer linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
 } }
@@ -58,59 +52,17 @@
 @media (max-width: 760px) { .hall { --s: .9; --t: 1.15; } }
 @media (max-height: 560px) { .hall { height: auto; } .page .topnav.over::before { bottom: 0; } }
 @media (prefers-reduced-motion: reduce) { .hall.arriving :is(.hall-train, .hall-dusk) { animation: none; } }
-/* Phones: the words on the wall, the display as a strip under the picture, then the buttons. */
+/* Phones: a taller, narrower picture. */
 @media (max-width: 600px) {
-  .hall { --s: 1; --t: 1.2; --top: 678; --floor: 44px; --left: 16px; height: auto; min-height: 0; margin-top: calc(-56px - env(safe-area-inset-top)); grid-template: 122px minmax(var(--wall), auto) auto var(--floor) auto / minmax(0, 1fr); background: var(--paper); }
+  .hall { --s: 1; --t: 1.2; --top: 678; --floor: 44px; --left: 16px; height: auto; min-height: 0; margin-top: calc(-56px - env(safe-area-inset-top)); grid-template: 122px minmax(var(--wall), auto) auto var(--floor) / minmax(0, 1fr); background: var(--paper); }
   .hall picture img { width: max(100vw, 640px * var(--s)); }
   .hall-in { width: 100%; box-sizing: border-box; padding: 0 16px 14px; } .hall h1 { font-size: min(4rem, 15.4vw); } .hall h1 span span { display: block; } .page .hall-in p { margin-top: 12px; font-size: var(--text-body); }
   .hall-go { display: grid; gap: 10px; width: 100%; margin-top: 16px; } .hall-go .button { justify-content: center; min-height: 50px; }
   .hall-train { margin-left: calc(4px - 176px * var(--t)); } .hall-train .train { --strip: url(scenes/train-u-big-phone.webp); } .hall-train .train::before, .hall-train .train::after { background-size: calc(640px * var(--s)) 100%; }
-  .page .hall-led { grid-area: 5 / 1; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: none; min-height: 50px; margin: 0; padding: 0 16px; color: var(--led); background: linear-gradient(#26282a, #0f1011); font: 600 var(--text-title)/1 var(--sign-type); text-shadow: 0 0 8px #ffb81c66; }
-  .hall-led { position: relative; }
 }
 
-/* ---------------------------------------------------------------- welcome: letters. Set large and flat, with a mosaic of the word they are in. */
-.abc { color: #fff; background: #1c5140; } .page .abc .wrap .lead { color: #fff; }
-.abc-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 72px; align-items: center; } .abc h2 { font-size: clamp(2.5rem, 5vw, 4.25rem); line-height: 1; } .abc .link-out { display: inline-block; margin-top: 14px; color: #fff; }
-.abc-word { display: grid; grid-template-columns: minmax(0, 1fr) auto; } .abc-word img { grid-column: 1 / 3; display: block; width: 100%; height: auto; border-radius: 4px; box-shadow: 0 24px 40px -14px #000000a6; }
-.page .abc-word p { max-width: none; margin: 0; } .abc-plate { grid-column: 1 / 3; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; padding-top: 18px; font-size: var(--text-large); } .abc-plate b { font: 700 clamp(2.25rem, 4vw, 3.25rem)/1 var(--sign-type); } .abc-plate mark { color: var(--yellow); background: none; } .abc-sound { grid-column: 1 / 3; margin-top: 6px !important; font-size: var(--text-large); }
-.abc-row { display: flex; justify-content: space-between; margin-top: 56px; border-top: 2px solid #ffffff40; } .abc-row button { position: relative; min-width: 60px; padding: 18px 6px 0; border: 0; color: #ffffffa8; background: none; font: 700 clamp(3rem, 9vw, 8rem)/1 var(--sign-type); cursor: pointer; transition: color .16s; } .abc-row button[aria-pressed="true"] { color: var(--yellow); } .abc-row button[aria-pressed="true"]::before { content: ""; position: absolute; top: -6px; left: 0; right: 0; height: 10px; border-radius: 5px; background: var(--yellow); } .abc-row button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-@media (hover: hover) and (pointer: fine) { .abc-row button:not([aria-pressed="true"]):hover { color: #fff; } }
-
-/* ---------------------------------------------------------------- welcome: the route */
-.net { position: relative; aspect-ratio: 1100 / 460; margin: 56px 0 40px; } .net svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.net button { position: absolute; display: grid; place-items: center; width: 58px; height: 46px; margin: -23px 0 0 -29px; padding: 0; border: 0; border-radius: var(--r-control); color: var(--on-lc); background: var(--lc); font: 700 var(--text-heading)/1 var(--sign-type); cursor: pointer; transition: transform .16s; } .net button[aria-pressed="true"] { box-shadow: 0 0 0 4px var(--paper), 0 0 0 7px var(--ink); }
-.net img { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: var(--r-control); box-shadow: 0 0 0 3px var(--paper); transition: left .55s cubic-bezier(.3, 0, .2, 1), top .55s cubic-bezier(.3, 0, .2, 1); }
-#route { padding-bottom: 0; } .halt { position: relative; display: grid; align-items: end; min-height: 760px; overflow: hidden; background: #6f6b62; } .halt > .wall { position: absolute; inset: 0; width: 100%; height: 100%; }
-.unit { position: relative; padding: 130px 0 118px; } .unit-sign { display: flex; align-items: center; gap: 18px; width: fit-content; margin-bottom: 26px; padding: 12px 26px 12px 12px; border-radius: var(--r-control); color: #17181a; background: linear-gradient(168deg, #fff 0 40%, #f3f3ee); box-shadow: 0 0 0 1px #0000004d, 0 10px 18px -6px #0009; } .unit-sign .line-no { min-width: 74px; height: 62px; font-size: var(--text-headline); } .unit h3 { margin: 0; font: 700 var(--text-heading)/1.1 var(--sign-type); } .page .unit-sign p { margin: 2px 0 0; color: #3c4043; font-size: var(--text-body); }
-.unit ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px; margin: 0; padding: 0; list-style: none; } .unit li { display: grid; } .unit a { display: flex; flex-direction: column; color: #17181a; text-decoration: none; background: #fbfaf5; border-radius: 4px; box-shadow: 0 0 0 1px #0000004d, 0 18px 26px -10px #000000b3; transition: transform .2s var(--ease-out); } .unit img { display: block; width: 100%; height: auto; border-radius: 4px 4px 0 0; background: #ccc; } .unit a > span { padding: 12px 16px 16px; } .unit a b { display: block; font: 700 var(--text-large)/1.2 var(--sign-type); } .unit small { color: #4b4f52; font-size: var(--text-small); }
-@media (hover: hover) and (pointer: fine) { .unit a:hover { transform: translateY(-5px); } .net button:hover { transform: translateY(-2px); } }
-
-/* ---------------------------------------------------------------- welcome: try it, posters */
-/* The section is the side of the train, seen from very close. Its door shows whoever is asking; the train moves up one door per question. */
-.carriage { position: relative; overflow: hidden; color: #17181a; background: linear-gradient(#ffd23e, #fdc20a 7%, #fcbd04 60%, #f5b400 92%, #dc9f00); }
-.carriage-door.ready i { background-image: url(scenes/train-u-big.webp); }
-.carriage-door { --k: 3.9; --mid: max(22px * var(--k), 50vw - 95px * var(--k)); position: absolute; top: 0; bottom: 0; left: 0; width: calc(var(--mid) + 68px * var(--k)); overflow: hidden; -webkit-mask: linear-gradient(90deg, #000 calc(100% - 11px * var(--k)), transparent); mask: linear-gradient(90deg, #000 calc(100% - 11px * var(--k)), transparent); } .carriage-door i { position: absolute; left: var(--mid); bottom: -10px; width: calc(1760px * var(--k)); height: calc(232px * var(--k)); background-size: 100% 100%; transform: translateX(calc(var(--door, 476) * -1px * var(--k))); transition: transform 1.3s cubic-bezier(.5, 0, .15, 1); }
-.try { position: relative; padding: 104px 0 96px min(454px, 42vw); } .try h2 { font-size: clamp(2.5rem, 5vw, 4.25rem); line-height: 1; } .page .carriage .wrap .lead { max-width: 52ch; color: #17181a; }
-.try-panel { margin-top: 30px; padding: 26px 28px 20px; border-radius: 16px; color: #fff; background: #15171a; box-shadow: inset 0 2px 5px #000, 0 0 0 1px #0006, 0 1px 0 1px #fff6; }
-@media (prefers-reduced-motion: reduce) { .carriage-door i { transition: none; } }
-.try .why p { margin: 0; } .try .reply { margin-bottom: 9px; } .try .ask-who { margin: 0; color: var(--on-cab-muted); font-size: var(--text-body); } .try .ask-foot { display: flex; align-items: center; justify-content: space-between; color: var(--on-cab-muted); font-variant-numeric: tabular-nums; } .try .ask-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; max-width: none; margin: 0 0 20px; } .try .ask-row b { color: #fff; font: 700 var(--text-heading)/1.15 var(--sign-type); } .try .icon-btn { color: #fff; background: #ffffff1f; }
-.reply { display: block; width: 100%; margin: 0 0 9px; padding: 13px 16px; border: 1.5px solid #6b7074; border-radius: var(--r-control); color: #fff; background: #ffffff0d; font: 500 var(--text-body)/1.3 "Fira Sans", system-ui, sans-serif; text-align: left; cursor: pointer; } .reply:disabled { cursor: default; } .reply.yes { border-color: #7fd6a4; background: #17402f; } .reply.no { border-color: #ff9d92; background: #4d2030; }
-@media (hover: hover) and (pointer: fine) { .reply:hover:not(:disabled) { border-color: #fff; } }
-.try .why { margin: 12px 0 14px; color: #fff; font-size: var(--text-body); }
-/* posters in steel frames on the station wall; the prints are flat colour, the glass over them catches the lamps */
-.posterwall { color: #fff; background: #17454e; }
-.posters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; margin-top: 56px; }
-.poster { position: relative; display: flex; flex-direction: column; overflow: hidden; border: 7px solid; border-color: #dfe3e4 #b9bfc1 #8f9698 #c9cecf; border-radius: 4px; color: #fff; background: var(--print); box-shadow: 0 0 0 1px #0009, 0 16px 26px -8px #000000a6; text-decoration: none; }
-.poster > div { display: flex; flex: 1; flex-direction: column; padding: 30px 32px 28px; } .poster.wide { grid-column: 1 / 3; display: grid; grid-template-columns: 1.25fr 1fr; } .poster.wide > div { justify-content: center; padding: 40px 48px; } .poster.wide h3 { font-size: clamp(2.5rem, 5vw, 4.25rem); } .poster.wide p { font-size: var(--text-large); }
-.poster::after { content: ""; position: absolute; inset: 0; background: linear-gradient(118deg, #ffffff24, #ffffff0a 26%, transparent 26.200%); box-shadow: inset 0 0 0 1px #0006, inset 0 5px 10px #00000059; pointer-events: none; }
-.poster img { display: block; width: 100%; height: 100%; object-fit: cover; } .poster:not(.wide) img { height: auto; aspect-ratio: 920 / 560; } .poster h3 { margin: 0 0 18px; font: 700 clamp(2.125rem, 3.6vw, 3.125rem)/1 var(--sign-type); } .poster p { max-width: 44ch; margin: 0; line-height: 1.45; }
-.poster-go { margin-top: auto; padding-top: 22px; font-weight: 600; text-decoration: underline; text-decoration-color: #ffffff80; text-underline-offset: 4px; }
-.poster-talk { display: grid; gap: 12px; margin: 0 0 20px; } .poster small { display: block; font-size: var(--text-small); } .poster-talk b { font: 600 var(--text-title)/1.15 var(--sign-type); } .poster-talk p + p b { color: var(--yellow); }
-.poster dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 0 0 20px; } .poster dt { font: 700 var(--text-heading)/1.1 var(--sign-type); } .poster dd { margin: 2px 0 0; font-size: var(--text-small); line-height: 1.35; }
-@media (hover: hover) and (pointer: fine) { .poster:hover .poster-go { text-decoration-color: currentColor; } } .poster:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
 /* the last platform, at night */
-.last { position: relative; overflow: hidden; overflow: clip; padding-top: 120px; color: #fff; background: linear-gradient(#0c1420, #1c2b40 72%, #33404f); } .last h2 { font-size: clamp(3rem, 7vw, 6rem); line-height: 1; } .page .last .wrap .lead { color: #d3dae2; } .last .board { margin-top: 40px; } .last .board a { grid-template-columns: 74px minmax(0, 1fr) auto; } .last .board .line-no { min-width: 60px; height: 46px; font-size: var(--text-title); } .last .board .to b { font-size: var(--text-title); }
+.last { position: relative; overflow: hidden; overflow: clip; padding-top: 120px; color: #fff; background: linear-gradient(#0c1420, #1c2b40 72%, #33404f); } .last h2 { font-size: clamp(3rem, 7vw, 6rem); line-height: 1; } .page .last .wrap .lead { color: #d3dae2; }
 .last-train { --s: 1.1; position: relative; margin-top: 40px; padding-bottom: 46px; background: linear-gradient(#0000 calc(100% - 46px), #8a857a 0, #57534b); } .last-train .train { margin-left: calc(50vw - 700px); }
 @supports (animation-timeline: view()) and (animation-range: entry 0% cover 45%) { @media (prefers-reduced-motion: no-preference) { .last-train .train { animation: roll-in linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; } } } @keyframes roll-in { from { transform: translateX(70vw); } }
 
@@ -135,16 +87,7 @@
 @media (max-width: 1050px) { .page .topnav nav { display: none; } .page .topnav .button { margin-left: auto; } .page .topnav .icon-btn { margin-left: 0; } .ds { grid-template-columns: minmax(0, 1fr); gap: 34px; } .ds-nav { position: static; } .ds-nav ol { display: flex; flex-wrap: wrap; gap: 0 20px; } }
 @media (max-width: 760px) {
   .page .topnav .button { min-width: 0; padding-inline: 14px; font-size: min(var(--text-small), 4.5vw); white-space: normal; line-height: 1.1; } .lines-table { display: block; overflow-x: auto; }
-  .wrap { width: calc(100% - 32px); } .try .ask-row b { font-size: var(--text-title); } .section { padding: 84px 0 72px; }
-
-
-  .abc-top { grid-template-columns: minmax(0, 1fr); gap: 36px; } .abc-row { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 32px; } .abc-row button { padding: 14px 0 6px; font-size: 3.75rem; } .abc-row button[aria-pressed="true"]::before { left: 12px; right: 12px; top: auto; bottom: 0; height: 6px; }
-  .net { aspect-ratio: 360 / 650; width: min(100%, 420px); margin-inline: auto; } .net button { width: 48px; height: 44px; margin: -22px 0 0 -24px; font-size: var(--text-title); }
-  .halt { min-height: 0; } .unit { padding: 96px 0 90px; } .unit ol { grid-template-columns: 1fr 1fr; gap: 14px; } .unit a > span { padding: 10px 12px 12px; } .unit-sign { width: auto; }
-  .try { padding: 400px 0 64px; } .carriage-door { --k: 1.75; bottom: auto; width: 100%; height: 360px; -webkit-mask: linear-gradient(#000 92%, transparent); mask: linear-gradient(#000 92%, transparent); } .carriage-door { --mid: 50vw; } .carriage-door i { bottom: 0; } .try-panel { padding: 20px 16px 14px; }
-  .last { padding-top: 80px; } .last .board .line-no { min-width: 48px; } .last-train { --s: .8; } .last-train .train { margin-left: -110px; } .last .board a { grid-template-columns: 58px minmax(0, 1fr) auto; } .last .board .min { font-size: var(--text-body); }
+  .wrap { width: calc(100% - 32px); }
+  .last { padding-top: 80px; } .last-train { --s: .8; } .last-train .train { margin-left: -110px; }
   .spec { grid-template-columns: minmax(0, 1fr); gap: 2px; } .two { grid-template-columns: minmax(0, 1fr); } .demo { padding: 18px 16px; } .lines-table .hide-s { display: none; }
 }
-/* Narrow phones: the longest question takes two lines, so every question gets that space. */
-@media (max-width: 385px) { .try .ask-row { min-height: 3.8rem; } }
-@media (max-width: 900px) { .posters { grid-template-columns: minmax(0, 1fr); } .poster.wide { grid-column: auto; grid-template-columns: minmax(0, 1fr); } .poster.wide > div { padding: 28px 26px; } .poster > div { padding: 26px; } }

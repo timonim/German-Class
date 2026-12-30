@@ -42,7 +42,7 @@ The image model never returns the same picture twice. Always look at the joins a
 
 A tilt-shift picture that makes the station look like a toy set: a level band around the platform is sharp, and the blur grows above and below it.
 
-- Train: `ai_train_big.py` in the folder with the edited pieces writes `hi.png`; `strip_big.py` cuts `train-u-big.webp` and `train-u-big-phone.webp` from it (quality 82). The places where passengers can be tapped are in `PEOPLE` in `assets/welcome.js`, in CSS pixels of the train at scale 1.
+- Train: `ai_train_big.py` in the folder with the edited pieces writes `hi.png`; `strip_big.py` cuts `train-u-big.webp` and `train-u-big-phone.webp` from it (quality 82). The doors where the ride stops are in `DOORS` in `assets/welcome.js`, in CSS pixels of the train at scale 1.
 - Station: `python welcome.py hall-wide-white.png hall-wide-black.png "#fffdf8" 2400 out.png bay` with what `ai_station.py` wrote, and the same for `tall` with 640 and without `bay`. Quality 86. The blur is in the file, so the browser has nothing to compute.
 - `--s` in `assets/pages.css` is the scale of the station, `--t` of the train. If the headline touches the lamps, `--t` is too large for `--s`.
 

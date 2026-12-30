@@ -538,8 +538,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
    Text that shows up after a tap has its place from the start. `.hold` stacks a hidden `.ghost` of the longest version
    under the live one; `.gone` keeps the slot of a word tile that moved up into the sentence. */
 .hold { display: grid; } .hold > * { grid-area: 1 / 1; min-width: 0; }
-/* A ghost button is a visible secondary action. Only the welcome quiz reserves an empty button slot. */
-.ghost:not(.button), .try .button.ghost { visibility: hidden; pointer-events: none; }
+/* A ghost button is a visible secondary action. */
+.ghost:not(.button) { visibility: hidden; pointer-events: none; }
 .word-tile.gone { visibility: hidden; } .tile-answer { align-content: flex-start; }
 [data-st-play] { min-width: 11em; } [data-st-en] { min-width: 8.6em; } #view-cards .rate, #cardStage > .button.wide { min-height: 4.7rem; }
 #englishToggle { min-width: 8.6em; } #wordTest { min-width: 11em; } .a2-play .button { min-width: 10em; }
