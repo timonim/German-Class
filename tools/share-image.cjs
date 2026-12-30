@@ -15,16 +15,17 @@ const path = require("node:path");
     page.on("response", response => { if (response.status() >= 400) errors.push(response.url()); });
     await page.goto(new URL("welcome.html", process.argv[2].replace(/\/?$/, "/")).href);
     await page.addStyleTag({ content: `
-      .topnav > :not(.brand), .hall-go, .hall-in p { display: none !important; }
+      .topnav > :not(.brand), .street-in > :not(h1) { display: none !important; }
       .page .topnav { justify-content: center; }
       .topnav .brand { margin: 0; font-size: 30px; }
-      .hall h1 { font-size: 96px; }
+      .street { --peek: -100px !important; }
+      .street-in { align-content: start; padding-top: 32px; }
+      .street h1 { font-size: 78px; line-height: 1; }
     ` });
-    await page.waitForSelector("#hall.doors-open .train");
+    await page.waitForSelector("#street h1");
     await page.evaluate(async () => {
       await document.fonts.ready;
-      await document.querySelector(".hall picture img").decode();
-      document.querySelector(".hall-train .dest").textContent = "U1  Alexanderplatz";
+      await document.querySelector(".street picture img").decode();
     });
     await page.waitForLoadState("networkidle");
     if (errors.length) throw new Error(errors.join("\n"));

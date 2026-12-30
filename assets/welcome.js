@@ -20,10 +20,21 @@
   let step = 0, name = "", choice = 0, mic, timer, beat;
   const carriage = train({ dest: "Berlin" });
   $("hallTrain").innerHTML = carriage;
-  $("hallTrain").addEventListener("animationend", () => $("hall").classList.add("doors-open"), { once: true });
-  if (still.matches) $("hall").classList.add("doors-open");
+  // The train pulls in when the camera gets down to the platform.
+  const hall = $("hall");
+  if (still.matches) hall.classList.add("doors-open");
+  else {
+    hall.classList.add("waiting");
+    $("hallTrain").addEventListener("animationend", e => { if (e.animationName === "pull-in") hall.classList.add("doors-open"); });
+    const seen = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      seen.disconnect();
+      hall.classList.replace("waiting", "arriving");
+    }, { rootMargin: "0px 0px -45%" });
+    seen.observe(hall);
+  }
   const header = document.querySelector(".topnav");
-  const shade = () => header.classList.toggle("over", !$("hall").hidden && scrollY < 50);
+  const shade = () => header.classList.toggle("over", !hall.hidden && scrollY < 50);
   addEventListener("scroll", shade, { passive: true });
   const move = el => {
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -32,7 +43,9 @@
 
   // Each platform is a real station wall. The doors and the walls travel at different speeds.
   function board() {
-    $("hall").hidden = true;
+    halt();
+    if (!$("ride").hidden) return;
+    $("street").hidden = hall.hidden = true;
     $("ride").hidden = false;
     header.classList.add("riding");
     shade();
@@ -41,10 +54,10 @@
     $("carriage").innerHTML = carriage;
     fit(); turn(0);
   }
-  // The train is as tall as the picture, so its side fills the screen.
+  // On a wide screen the side of the train fills the screen. Above the words on a phone, the whole train stands at the platform.
   function fit() {
-    const height = $("ride").querySelector(".ride-window").clientHeight;
-    $("carriage").style.setProperty("--s", Math.min(height / 152, Math.max(1.3, height / 226)));
+    const height = $("ride").querySelector(".ride-window").clientHeight, whole = height < $("ride").clientHeight;
+    $("carriage").style.setProperty("--s", whole ? height * .81 / 196 : Math.min(height / 152, Math.max(1.3, height / 226)));
   }
   addEventListener("resize", () => { if (!$("ride").hidden) fit(); });
   // The passenger answers, the display goes dark, the train drives one door on.
@@ -197,7 +210,33 @@
     };
     move($("arrival").querySelector("h2"));
   }
-  $("board").addEventListener("click", board);
+  // From the street the button takes the visitor down to the platform and, once the doors are open, inside.
+  // Scrolling, touching or a key hands the camera back; a second press goes straight in.
+  let trip = 0;
+  const HANDS = ["wheel", "touchstart", "pointerdown", "keydown"];
+  function halt() {
+    cancelAnimationFrame(trip); trip = 0;
+    HANDS.forEach(type => removeEventListener(type, halt));
+  }
+  function enter() {
+    if (still.matches || !document.startViewTransition) return board();
+    document.startViewTransition(board).ready.catch(() => {});
+  }
+  function descend() {
+    if (trip || still.matches) return enter();
+    const from = scrollY, to = hall.getBoundingClientRect().bottom + scrollY - innerHeight, start = performance.now(), time = 2600;
+    let open = 0;
+    const frame = now => {
+      const t = Math.min(1, Math.max(0, (now - start) / time));
+      if (t < 1) scrollTo({ top: from + (to - from) * (t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2), behavior: "instant" });
+      else if (hall.classList.contains("doors-open")) { open ||= now; if (now - open > 900) return enter(); }
+      trip = requestAnimationFrame(frame);
+    };
+    trip = requestAnimationFrame(frame);
+    HANDS.forEach(type => addEventListener(type, halt, { passive: true }));
+  }
+  $("board").addEventListener("click", descend);
+  $("enter").addEventListener("click", enter);
 
   // Leaving for the course mid-answer: the stop waits as it was, without pulling the visitor back up.
   document.querySelector('.button[href="#course"]').addEventListener("click", () => { stop(); if (!$("ride").hidden) turn(step, true); });

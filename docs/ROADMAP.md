@@ -38,7 +38,8 @@ Not checked yet:
 | 28 Dec 2026 | Accounts are optional. Sign-in is a code by email, without a password. | The course has to work at once for newcomers. No passwords means none to forget or leak, and a code, unlike a link, also works in the installed app. |
 | 28 Dec 2026 | The browser's storage stays the working copy; the account holds a synced copy. | The course keeps working offline and without an account. |
 | 30 Dec 2026 | **The welcome page is the first ride.** Three passengers, three answers aloud, then the way into the course. The earlier page with letters, quiz, route and posters is in commit 73756af. | A landing page that describes the course is like every other language site. This one lets people do it. |
-| 30 Dec 2026 | Make the link picture from the approved welcome hall. | The platform, train and headline now match the shared page. The picture leaves out interactive controls. |
+| 30 Dec 2026 | **The welcome page starts above ground.** Scrolling moves the camera down from a Berlin street, through the ground, to the platform. The button makes the same trip and then boards. | Tim's idea. Normal scrolling already is that camera move, so nothing takes over the scrollbar. Lights only come up evenly: no flicker and no dark frame on the way into the train. |
+| 30 Dec 2026 | Make the link picture from the welcome street. | It shows what the visitor sees first. The picture leaves out interactive controls. |
 | 30 Dec 2026 | Exercise three browser journeys in both themes and sizes. | A syntax check cannot catch a hidden button, missing progress or a broken handoff to the next screen. Playwright stays outside the project. |
 | 30 Dec 2026 | Check the account on each sync. Keep local work if it changes during sign-out. | Two tabs share one cookie and can belong to different study sessions. |
 | 30 Dec 2026 | Use the lesson migrations on file imports and roll back incomplete restores. | A new save could hide lessons in an older backup. |
