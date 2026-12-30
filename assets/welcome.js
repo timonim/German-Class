@@ -43,9 +43,8 @@
 
   // Each platform is a real station wall. The doors and the walls travel at different speeds.
   function board() {
-    halt();
     if (!$("ride").hidden) return;
-    $("street").hidden = hall.hidden = true;
+    $("street").hidden = $("floors").hidden = hall.hidden = true;
     $("ride").hidden = false;
     header.classList.add("riding");
     shade();
@@ -210,33 +209,11 @@
     };
     move($("arrival").querySelector("h2"));
   }
-  // From the street the button takes the visitor down to the platform and, once the doors are open, inside.
-  // Scrolling, touching or a key hands the camera back; a second press goes straight in.
-  let trip = 0;
-  const HANDS = ["wheel", "touchstart", "pointerdown", "keydown"];
-  function halt() {
-    cancelAnimationFrame(trip); trip = 0;
-    HANDS.forEach(type => removeEventListener(type, halt));
-  }
   function enter() {
     if (still.matches || !document.startViewTransition) return board();
     document.startViewTransition(board).ready.catch(() => {});
   }
-  function descend() {
-    if (trip || still.matches) return enter();
-    const from = scrollY, to = hall.getBoundingClientRect().bottom + scrollY - innerHeight, start = performance.now(), time = 2600;
-    let open = 0;
-    const frame = now => {
-      const t = Math.min(1, Math.max(0, (now - start) / time));
-      if (t < 1) scrollTo({ top: from + (to - from) * (t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2), behavior: "instant" });
-      else if (hall.classList.contains("doors-open")) { open ||= now; if (now - open > 900) return enter(); }
-      trip = requestAnimationFrame(frame);
-    };
-    trip = requestAnimationFrame(frame);
-    HANDS.forEach(type => addEventListener(type, halt, { passive: true }));
-  }
-  $("board").addEventListener("click", descend);
-  $("enter").addEventListener("click", enter);
+  $("board").addEventListener("click", enter);
 
   // Leaving for the course mid-answer: the stop waits as it was, without pulling the visitor back up.
   document.querySelector('.button[href="#course"]').addEventListener("click", () => { stop(); if (!$("ride").hidden) turn(step, true); });

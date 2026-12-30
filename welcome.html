@@ -19,8 +19,6 @@
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/icon-180.png">
   <link rel="preload" href="assets/fonts/fira-sans-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/scenes/train-u-big.webp" as="image" type="image/webp" media="(min-width: 601px) and (max-width: 2200px)" fetchpriority="high">
-  <link rel="preload" href="assets/scenes/train-u-big-phone.webp" as="image" type="image/webp" media="(max-width: 600px)" fetchpriority="high">
   <link rel="stylesheet" href="assets/base.css">
   <link rel="stylesheet" href="assets/practice.css">
   <link rel="stylesheet" href="assets/theme.css">
@@ -41,17 +39,34 @@
     <div class="street" id="street">
       <div class="street-in">
         <h1><span>Speak German</span> <span>from the first stop</span></h1>
-        <p>Three stops. Your first conversation. No German needed.</p>
-        <button type="button" class="button primary big onward" id="board">Board the train <svg class="ic" aria-hidden="true"><use href="#i-exit"/></svg></button>
+        <p>Wortbahn is a free German course for complete beginners. It runs in your browser, and you don’t need an account.</p>
+        <a class="button primary big down" href="#sounds">See how it works <svg class="ic" aria-hidden="true"><use href="#i-exit"/></svg></a>
       </div>
       <picture><source media="(max-width: 600px)" srcset="assets/scenes/street-tall.webp"><img src="assets/scenes/street-wide.webp" alt="" width="2880" height="1920" fetchpriority="high"></picture>
+    </div>
+    <div id="floors">
+      <section class="floor " id="sounds">
+        <div class="floor-in"><h2>First you learn to read</h2><p>German letters have their own sounds. Hear them, say them and read your first words, all before lesson&nbsp;1.</p></div>
+        <div class="posters"><a href="./#/lesen"><img src="assets/scenes/poster-read.webp" alt="The first reading lesson: Hallo, with its sound written as hah-LOH" width="585" height="960" loading="lazy"></a><a href="./#/lesen/1"><img src="assets/scenes/poster-vowels.webp" alt="The lesson on vowels: each letter with a word and how to say it" width="585" height="960" loading="lazy"></a></div>
+        <img class="floor-set" src="assets/scenes/floor-sounds.webp" srcset="assets/scenes/floor-sounds-small.webp 1500w, assets/scenes/floor-sounds.webp 2600w" sizes="(max-width: 600px) 200vw, max(100vw, 1100px)" alt="" width="2600" height="1734" loading="lazy">
+      </section>
+      <section class="floor " id="lessons">
+        <div class="floor-in"><h2>Then 48 short lessons</h2><p>Each one is about something you need: meeting people, food, trains, the doctor. They take you from zero to level&nbsp;A2.</p></div>
+        <div class="posters"><a href="./#/stunden/6"><img src="assets/scenes/poster-lesson.webp" alt="Lesson 6, My normal day: tell the time and describe a weekday" width="585" height="960" loading="lazy"></a><a href="./#/stunden/6/words"><img src="assets/scenes/poster-words.webp" alt="The words of a lesson, with a button to hear each one" width="585" height="960" loading="lazy"></a></div>
+        <img class="floor-set" src="assets/scenes/floor-lessons.webp" srcset="assets/scenes/floor-lessons-small.webp 1500w, assets/scenes/floor-lessons.webp 2600w" sizes="(max-width: 600px) 200vw, max(100vw, 1100px)" alt="" width="2600" height="1734" loading="lazy">
+      </section>
+      <section class="floor flip" id="practice">
+        <div class="floor-in"><h2>And you practise every day</h2><p>Act out conversations aloud, follow Lina’s story and repeat what you got wrong. Mock exams get you ready for the A1&nbsp;test.</p></div>
+        <div class="posters"><a href="./#/sprechen"><img src="assets/scenes/poster-speak.webp" alt="Speaking practice: a first meeting, played with Tim" width="585" height="960" loading="lazy"></a><a href="./#/geschichten"><img src="assets/scenes/poster-story.webp" alt="The story Nächster Halt: Lina arrives in Leipzig with two suitcases" width="585" height="960" loading="lazy"></a></div>
+        <img class="floor-set" src="assets/scenes/floor-practice.webp" srcset="assets/scenes/floor-practice-small.webp 1500w, assets/scenes/floor-practice.webp 2600w" sizes="(max-width: 600px) 200vw, max(100vw, 1100px)" alt="" width="2600" height="1734" loading="lazy">
+      </section>
     </div>
     <div class="hall" id="hall">
       <picture><source media="(max-width: 600px)" srcset="assets/scenes/welcome-tall.webp"><img src="assets/scenes/welcome-wide.webp" alt="" width="3354" height="1605"></picture>
       <div class="hall-in">
-        <h2>Your train is here</h2>
-        <p>Someone at each door talks to you. You answer in German.</p>
-        <div class="hall-go"><button type="button" class="button primary big onward" id="enter">Step inside <svg class="ic" aria-hidden="true"><use href="#i-exit"/></svg></button></div>
+        <h2>Try your first conversation</h2>
+        <ol class="line-map" aria-label="Three stops, all in German"><li>Say hello</li><li>Say your name</li><li>Order a coffee</li></ol>
+        <div class="hall-go"><button type="button" class="button primary big onward" id="board">Board the train <svg class="ic" aria-hidden="true"><use href="#i-exit"/></svg></button></div>
       </div>
       <div class="hall-dusk" aria-hidden="true"></div>
       <div class="hall-train" id="hallTrain"></div>
