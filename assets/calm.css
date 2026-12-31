@@ -200,7 +200,7 @@
 @media (max-width: 760px) {
   .practice .sticky-actions .action-row { flex-wrap: wrap; }
   .practice .sticky-actions .action-row .button { flex: 1 1 8em; }
-  .sign-no { font-size: min(var(--text-heading), 34px); }
+  .sign-no { font-size: min(var(--text-title), 28px); }
   .sign-to { font-size: min(var(--text-small), 22px); }
   .tabbar a, .tabbar button { font-size: min(var(--text-label), 4.5vw); }
   .home, .board a, .stage-controls { overflow-wrap: anywhere; }

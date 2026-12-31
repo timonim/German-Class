@@ -32,7 +32,7 @@
     if (hall.hidden) return;
     hall.style.removeProperty("--t");
     if (innerWidth <= 600) return;
-    const space = hall.clientHeight - 66 - hall.querySelector(".hall-in").offsetHeight - parseFloat(getComputedStyle(hall).getPropertyValue("--floor")) - 40;
+    const space = hall.clientHeight - 66 - hall.querySelector(".hall-in").offsetHeight - hall.querySelector(".hall-floor").offsetHeight - 40;
     hall.style.setProperty("--t", Math.max(1, Math.min(3.4, innerWidth / 600, space / 202)).toFixed(3));
   };
   size(); addEventListener("resize", size); document.fonts?.ready.then(size);
@@ -82,13 +82,45 @@
     standing = true;
   }
   // The sign and the clay people on the floors can be heard right there.
-  document.querySelectorAll("#floors [data-say]").forEach(b => {
+  document.querySelectorAll("#street [data-say], #floors [data-say]").forEach(b => {
     if (TTS.supported) b.addEventListener("click", () => TTS.speak([[b.dataset.voice || "D", b.dataset.say]], { rate: .82 }));
     else b.disabled = true;
   });
   const header = document.querySelector(".topnav");
   const shade = () => header.classList.toggle("over", !hall.hidden && scrollY < 50);
   addEventListener("scroll", shade, { passive: true });
+
+  // Light or dark: the street turns to day or evening with the page. The new picture is loaded first, so both change at once.
+  const system = matchMedia("(prefers-color-scheme: dark)"), root = document.documentElement, mode = $("mode");
+  const isDark = () => UI.settings.theme === "dark" || (UI.settings.theme !== "light" && system.matches);
+  const label = () => { const dark = root.classList.contains("evening"); mode.innerHTML = icon(dark ? "sun" : "moon"); mode.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode"); mode.title = dark ? "Light mode" : "Dark mode"; mode.hidden = false; };
+  const streetEnd = dark => dark ? "-evening.webp" : ".webp";
+  async function light(dark, save = () => {}) {
+    const next = new Image();
+    next.src = `assets/scenes/street-${innerWidth <= 600 ? "tall" : "wide"}${streetEnd(dark)}`;
+    await next.decode().catch(() => {});
+    const change = async () => {
+      save();
+      root.classList.toggle("evening", dark);
+      const img = document.querySelector(".street picture img");
+      img.previousElementSibling.srcset = `assets/scenes/street-tall${streetEnd(dark)}`;
+      img.src = `assets/scenes/street-wide${streetEnd(dark)}`;
+      label();
+      await img.decode().catch(() => {});
+    };
+    if (still.matches || !document.startViewTransition) await change(); else await document.startViewTransition(change).finished.catch(() => {});
+  }
+  let turning = false;
+  mode.addEventListener("click", async () => {
+    if (turning) return;
+    turning = true;
+    const dark = !isDark();
+    // Back to what the device uses anyway means following the device again.
+    await light(dark, () => UI.setSetting("theme", dark === system.matches ? "system" : dark ? "dark" : "light"));
+    turning = false;
+  });
+  system.addEventListener("change", () => light(isDark()));
+  label();
   const move = el => {
     window.scrollTo({ top: 0, behavior: "instant" });
     el.focus({ preventScroll: true });

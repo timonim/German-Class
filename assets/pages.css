@@ -24,10 +24,23 @@
 .street h1 { margin: 0; font-size: min(max(4.875rem, 4.2vw), 9vw, 10svh); line-height: 1.04; letter-spacing: 0; white-space: nowrap; } .street h1 > span { display: block; }
 .page .street-in p { max-width: 35em; margin: min(24px, 3svh) 0 min(34px, 4svh); color: #17181a; font-size: 1.3125rem; font-weight: 500; line-height: 1.4; text-wrap: balance; } .street .button { justify-content: center; gap: 22px; width: auto; } .down .ic { transform: rotate(90deg); }
 @media (prefers-reduced-motion: no-preference) { html:has(.street) { scroll-behavior: smooth; } }
+/* Clouds move a little to and fro beside the headline, behind the roofs. In the evening the small one makes room for the moon. */
+.sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; } .cloud { position: absolute; top: 17svh; left: 7vw; width: 15vw; aspect-ratio: 720 / 263; background: url(scenes/cloud.webp) 0 0 / 100% 100% no-repeat; } .cloud.small { top: 24svh; left: auto; right: 9vw; width: 9vw; aspect-ratio: 440 / 222; background-image: url(scenes/cloud-small.webp); }
+@media (prefers-reduced-motion: no-preference) { .cloud { animation: drift 48s ease-in-out infinite alternate; } .cloud.small { animation-duration: 36s; animation-direction: alternate-reverse; } } @keyframes drift { from { transform: translateX(-3vw); } to { transform: translateX(4vw); } }
+/* Two people greet each other in front of the station: the first German sentence on the page. The names on the signs are text too. */
+.street .street-props { position: absolute; left: 50%; display: block; width: var(--w); max-width: none; aspect-ratio: 3 / 2; margin: 0; transform: translateX(-50%); font-size: calc(var(--w) * .0148); }
+.street-props .bub.bub { --x: 46%; --y: 56.6%; --bub: var(--bub-order); position: absolute; inset: auto auto calc(100% - var(--y)) calc(var(--x) - 3.2em); }
+.station-name, .shop-name { position: absolute; display: grid; place-items: center; transform: translate(-50%, -50%); color: #17181a; line-height: 1; font-family: var(--sign-type); font-weight: 700; }
+.station-name { top: 55.45%; left: 30.9%; font-size: calc(var(--w) * .0158); text-shadow: 0 .04em 0 #ffe58a, 0 -.02em .02em #6b4a00; } .shop-name { top: 55.9%; left: 93.4%; width: 6.9%; aspect-ratio: 1300 / 321; background: url(scenes/sign.webp) 0 0 / 100% 100%; font-size: calc(var(--w) * .0098); filter: drop-shadow(0 1px 1px #4a351066); }
+.evening .street { color: #fff; background: linear-gradient(#0f1a3d, #2b3d75 70svh); } .evening .page .street-in p { color: #fff; } .evening .cloud { filter: brightness(.36) sepia(1) hue-rotate(185deg) saturate(2.2); }
+.evening .cloud.small { top: 15svh; right: 12vw; width: max(44px, 3.8vw); aspect-ratio: 300 / 522; background-image: url(scenes/moon.webp); filter: drop-shadow(0 0 18px #ffe9a03d); rotate: -14deg; animation: none; } .evening .shop-name { filter: brightness(.86) sepia(.25) drop-shadow(0 1px 1px #0008); }
+@media (max-width: 1000px) { .cloud, .cloud.small, .evening .cloud.small { top: auto; bottom: calc(var(--w) * (var(--under) + var(--roof) + .05)); } .cloud.small { bottom: calc(var(--w) * (var(--under) + var(--roof) + .1)); right: 24vw; } .evening .cloud.small { right: 28vw; } } @media (max-width: 600px) and (max-height: 720px) { .sky { display: none; } }
 /* The headline goes down slower than the street and sets behind the roofs. */
 @supports (animation-timeline: scroll(root)) and (animation-range: 0 100vh) { @media (prefers-reduced-motion: no-preference) { .street-in { animation: set linear both; animation-timeline: scroll(root); animation-range: 0 100vh; } } } @keyframes set { to { transform: translateY(55vh); } }
 @media (max-width: 600px) {
   .street { --w: 100vw; --roof: .69; --under: .2842; --text: 270px; --peek: min(var(--w) * var(--under), 100svh - var(--w) * var(--roof) - 330px); margin-top: calc(-56px - env(safe-area-inset-top)); }
+  .cloud, .evening .cloud.small { bottom: calc(var(--w) * (var(--under) + .7)); } .cloud { left: 5vw; width: 23vw; } .cloud.small { display: none; } .evening .cloud.small { display: block; right: 22vw; width: 7.5vw; min-width: 0; }
+  .street .street-props { aspect-ratio: 2 / 3; font-size: calc(var(--w) * .04); } .street-props .bub.bub { --x: 24%; --y: 63.4%; } .street-props .bub span { font-size: .8em; } .shop-name { display: none; } .station-name { top: 64.1%; left: 62.6%; font-size: calc(var(--w) * .0262); }
   .street h1 { font-size: 11.2vw; } .page .street-in p { margin: 16px 0 24px; font-size: var(--text-body); }
 }
 
@@ -83,22 +96,23 @@
    apart; from the platform edge it goes 900 up and 170 down, and the wall ends --top above it. --s is the scale of the station and --t of
    the train, plain numbers. The words share the wall above the train, which is smooth there so that nothing runs through the letters. --floor is how much platform shows in front of the train. */
 /* --t, the size of the train, is a first guess: welcome.js fits it to the space under the button. --w sizes the picture so that its ceiling ends just under the top bar. */
-.hall { --s: 1.05; --t: 1.3; --floor: 88px; --left: max(28px, 6vw - 40px); --w: calc((max(100vh, 600px) - var(--floor) - 68px) / 603); --w: calc((max(100svh, 600px) - var(--floor) - 68px) / 603); position: relative; display: grid; box-sizing: border-box; height: min(100vh, 900px * var(--s) + var(--floor)); height: min(100svh, 900px * var(--s) + var(--floor)); min-height: 600px; grid-template: 66px minmax(auto, 1fr) auto var(--floor) / minmax(0, 1fr); overflow: hidden; overflow: clip; color: #17181a; background: #cbb893; }
+/* The hall fills the window. In a tall one the floor gets deeper too. */
+.hall { --s: 1.05; --t: 1.3; --floor: clamp(104px, 22vh - 86px, 240px); --left: max(28px, 6vw - 40px); --w: calc((clamp(600px, 100vh, 1600px) - var(--floor) - 68px) / 603); --w: calc((clamp(600px, 100svh, 1600px) - var(--floor) - 68px) / 603); position: relative; display: grid; box-sizing: border-box; height: min(100vh, 1600px); height: min(100svh, 1600px); min-height: 600px; grid-template: 66px minmax(auto, 1fr) auto var(--floor) / minmax(0, 1fr); overflow: hidden; overflow: clip; color: #17181a; background: #cbb893; }
 .hall picture { display: contents; } .hall picture img { grid-area: 1 / 1 / 5; position: absolute; bottom: calc(var(--floor) - 170 * var(--w)); left: 50%; width: max(100vw, 2236 * var(--w)); max-width: none; height: auto; transform: translateX(-50%); transform-origin: 50% 82%; }
 /* the lights come up while the train pulls in */
 .hall-dusk { grid-area: 1 / 1 / 5; z-index: 1; opacity: 0; background: radial-gradient(90% 80% at 50% 40%, #2a1c08b3, #120b02e0); mix-blend-mode: multiply; pointer-events: none; } .hall.arriving .hall-dusk { animation: lights-up 1.9s .1s ease-out backwards; } @keyframes lights-up { from { opacity: 1; } }
-.page .topnav { transition: background-color .25s, border-color .25s; } .page .topnav.over { --ink: #17181a; --muted: #17181a; --card: transparent; --line-strong: #17181a80; --line: transparent; color: #17181a; } .page .topnav.over::before { display: none; }
+.page .topnav { transition: background-color .25s, border-color .25s; } .page .topnav.over { --ink: #17181a; --muted: #17181a; --card: transparent; --line-strong: #17181a80; --line: transparent; color: #17181a; } .page .topnav.over::before { display: none; } .evening .page .topnav.over { --ink: #fff; --muted: #fff; --line-strong: #ffffff99; color: #fff; }
 .hall-in { grid-area: 2 / 1; place-self: center; position: relative; z-index: 1; display: grid; justify-items: center; padding: 8px 24px 14px; text-align: center; }
 .hall h2 { margin: 0; font-size: calc(72px * var(--s)); line-height: .96; letter-spacing: 0; }
 .page .hall-in p { max-width: none; margin: 16px 0 0; color: #17181a; font-size: 1.3125rem; font-weight: 500; line-height: 1.4; text-wrap: balance; } .hall-in i { font-style: normal; font-weight: 600; }
 .hall-go { display: flex; gap: 12px; margin-top: 22px; } .hall-go .button { flex: none; width: auto; min-width: 0; white-space: nowrap; } .hall-go .button:not(.primary) { color: #fff; border-color: #17181a; background: #17181a; }
 .hall-train { grid-area: 3 / 1; position: relative; z-index: 2; width: calc(2400px * var(--t)); height: calc(232px * var(--t)); margin: calc(-30px * var(--t)) 0 0 calc(var(--left) - 176px * var(--t)); pointer-events: none; } .hall-train > * { --s: var(--t); } .hall-train .train { animation: none; }
 /* the front of the train, one and a half times as sharp as the strip in the lessons */
-:is(.hall-train, .last-train) :is(.train, .tail) { --strip: url(scenes/train-u-big.webp); --leaves: url(scenes/train-u-doors-big.webp); } .hall-train .crew-2:is(.train, .tail) { --strip: url(scenes/train-u-big-2.webp); } :is(.hall-train, .last-train) .train::before, :is(.hall-train, .last-train) .train::after { background-size: calc(1760px * var(--s)) 100%; }
+:is(.hall-train, .last-train) :is(.train, .tail) { --strip: url(scenes/train-u-big.webp); --leaves: url(scenes/train-u-doors-big.webp); } .hall-train .crew-2:is(.train, .tail) { --strip: url(scenes/train-u-big-2.webp); } :is(.hall-train, .last-train) .train::before { background-size: calc(1760px * var(--s)) 100%; }
 /* the display over the window */
 .hall-train .dest { box-sizing: border-box; justify-content: space-between; padding: 0 .35em; font-size: calc(15px * var(--s)); } .hall-train .dest:nth-of-type(1) b { padding: 0; color: inherit; background: none; } .hall-train .dest span:not([lang]) { color: #fff; font-size: .7em; text-shadow: none; }
-/* the train's reflection goes out of focus towards the viewer, with the floor in the picture */
-.hall-lens { grid-area: 4 / 1; z-index: 2; pointer-events: none; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); -webkit-mask: linear-gradient(transparent 12%, #000 75%); mask: linear-gradient(transparent 12%, #000 75%); }
+/* The paved platform: safety strip, slabs, and the cut edge of the model with its green beam, as under the floors above. It lies in the shade where the train stands. */
+.hall-floor { grid-area: 4 / 1; z-index: 2; pointer-events: none; background: linear-gradient(#1a120880, #1a12081a 3%, #0000 9%), url(scenes/platform.webp) 50% 0 / auto 100% repeat-x; } :is(.hall-train, .last-train, #carriage) .train::after { content: none; }
 /* The line map on the wall across the track. The first stop is marked as in the bar at the top of the ride. */
 .line-map { --dot: 34px; display: flex; width: min(840px, 100vw - 32px); margin: 34px 0 0; padding: 0; list-style: none; font-size: 1.5rem; font-weight: 600; line-height: 1.2; } .line-map li { flex: 1; position: relative; padding-top: calc(var(--dot) + 14px); }
 .line-map li::before, .line-map li::after { content: ""; position: absolute; } .line-map li:not(:last-child)::before { top: calc(var(--dot) / 2 - 7px); left: 50%; width: 100%; height: 14px; background: #009bd5; transform-origin: 0; }
@@ -111,23 +125,22 @@
 .hall-train::before { content: ""; position: absolute; z-index: 1; left: calc(140px * var(--t)); top: calc(162px * var(--t)); width: calc(90px * var(--t)); height: calc(70px * var(--t)); background: radial-gradient(closest-side, #fff8dccc, #ffe9a84d 45%, transparent); mix-blend-mode: screen; }
 /* Scrolling on sends the train off (welcome.js): the doors close, it drives away by itself and the next one pulls in.
    The picture stops in the second carriage, so the train is cut at a seam there and the mirrored cab closes it. */
-:is(.hall-train, .last-train) .train::before, :is(.hall-train, .last-train) .train::after { right: auto; width: calc(1598px * var(--s)); }
+:is(.hall-train, .last-train) .train::before { right: auto; width: calc(1598px * var(--s)); }
 :is(.hall-train, .last-train) .door:nth-of-type(n+5), :is(.hall-train, .last-train) .dest:nth-of-type(2) { display: none; }
 .hall:not(.doors-open) .hall-train .leaf { transition-duration: .5s; }
 :is(.hall-train, .last-train) .tail { position: absolute; top: 0; left: calc(1597px * var(--s)); width: calc(234px * var(--s)); height: 100%; transform: scaleX(-1); }
-:is(.hall-train, .last-train) .tail::before, :is(.hall-train, .last-train) .tail::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at calc(10px * var(--s)) calc(211px * var(--s)), #d3200f calc(5px * var(--s)), #0000 calc(6px * var(--s))), radial-gradient(circle at calc(21px * var(--s)) calc(211px * var(--s)), #d3200f calc(5px * var(--s)), #0000 calc(6px * var(--s))), var(--strip) calc(-170px * var(--s)) 0 / calc(1760px * var(--s)) 100% no-repeat; }
-:is(.hall-train, .last-train) .tail::after { top: 100%; bottom: -100%; transform: scaleY(-1); opacity: .30; filter: blur(3px); -webkit-mask: linear-gradient(transparent 66%, #000); mask: linear-gradient(transparent 66%, #000); }
+:is(.hall-train, .last-train) .tail::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at calc(10px * var(--s)) calc(211px * var(--s)), #d3200f calc(5px * var(--s)), #0000 calc(6px * var(--s))), radial-gradient(circle at calc(21px * var(--s)) calc(211px * var(--s)), #d3200f calc(5px * var(--s)), #0000 calc(6px * var(--s))), var(--strip) calc(-170px * var(--s)) 0 / calc(1760px * var(--s)) 100% no-repeat; }
 @media (min-width: 1600px) { .hall { --s: 1.2; --t: 1.5; } }
-@media (min-width: 1800px) and (min-height: 1000px) { .hall { --s: 1.34; --t: 1.72; --floor: 100px; } }
-@media (min-width: 2200px) and (min-height: 1200px) { .hall { --s: 1.62; --t: 2.15; --floor: 130px; } .page .hall-in p { font-size: 1.625rem; } }
-@media (max-height: 800px) { .hall { --s: .87; --t: 1; --floor: 52px; } .page .hall-in p { margin-top: 10px; font-size: var(--text-large); } .hall-go { margin-top: 16px; } .line-map { margin-top: 24px; } .page .hall .line-map + .hall-go { margin-top: 26px; } }
+@media (min-width: 1800px) and (min-height: 1000px) { .hall { --s: 1.34; --t: 1.72; --floor: clamp(120px, 22vh - 86px, 240px); } }
+@media (min-width: 2200px) and (min-height: 1200px) { .hall { --s: 1.62; --t: 2.15; --floor: clamp(140px, 22vh - 86px, 240px); } .page .hall-in p { font-size: 1.625rem; } }
+@media (max-height: 800px) { .hall { --s: .87; --t: 1; --floor: 76px; } .page .hall-in p { margin-top: 10px; font-size: var(--text-large); } .hall-go { margin-top: 16px; } .line-map { margin-top: 24px; } .page .hall .line-map + .hall-go { margin-top: 26px; } }
 @media (max-width: 760px) { .hall { --s: .9; --t: 1.15; } }
 @media (max-height: 560px) { .hall { height: auto; } }
 .street[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) { .hall.arriving :is(.hall-train, .hall-dusk, .hall-in > *, .line-map li::before) { animation: none; } }
 /* Phones: a taller, narrower picture. */
 @media (max-width: 600px) {
-  .hall { --s: 1; --t: 1.2; --w: 1px; --floor: 44px; --left: 16px; height: auto; min-height: 0; grid-template: 80px minmax(calc(678px - 202px * var(--t)), auto) auto var(--floor) / minmax(0, 1fr); background: var(--paper); }
+  .hall { --s: 1; --t: 1.2; --w: 1px; --floor: clamp(72px, 100vh - 758px, 160px); --floor: clamp(72px, 100svh - 758px, 160px); --left: 16px; height: auto; min-height: 0; grid-template: 80px minmax(calc(678px - 202px * var(--t)), auto) auto var(--floor) / minmax(0, 1fr); background: var(--paper); }
   .hall picture img { width: max(100vw, 640px); }
   .hall-in { align-self: end; width: 100%; box-sizing: border-box; padding: 0 16px 52px; } .hall h2 { font-size: 11.2vw; } .line-map { --dot: 28px; margin-top: 30px; font-size: var(--text-body); } .line-map li { padding-inline: 14px; } .line-map li::after { border-width: 6px; } .line-map li:not(:last-child)::before { top: 9px; height: 10px; } .page .hall-in p { margin-top: 12px; font-size: var(--text-body); }
   .hall-go { display: grid; gap: 10px; width: 100%; margin-top: 16px; } .hall-go .button { justify-content: center; min-height: 50px; }
@@ -136,7 +149,7 @@
 
 /* the last platform, at night */
 .last { position: relative; overflow: hidden; overflow: clip; padding-top: 120px; color: #fff; background: linear-gradient(#0c1420, #1c2b40 72%, #33404f); } .last h2 { font-size: clamp(3rem, 7vw, 6rem); line-height: 1; } .page .last .wrap .lead { color: #d3dae2; }
-.last-train { --s: 1.1; position: relative; margin-top: 40px; padding-bottom: 46px; background: linear-gradient(#0000 calc(100% - 46px), #8a857a 0, #57534b); } .last-train .run { position: relative; margin-left: calc(50vw - 700px); } .last-train .train { animation: none; }
+.last-train { --s: 1.1; position: relative; margin-top: 40px; padding-bottom: 96px; background: linear-gradient(#0a101ab3, #0a101a66 8%, #0a101a40) 0 100% / 100% 96px no-repeat, url(scenes/platform.webp) 50% 100% / auto 96px repeat-x; } .last-train .run { position: relative; margin-left: calc(50vw - 700px); } .last-train .train { animation: none; }
 @media (prefers-reduced-motion: no-preference) { .last-train.waiting .run { transform: translateX(100vw); } .last-train.arriving .run { animation: pull-in 2.2s cubic-bezier(.12, .72, .16, 1) backwards; } }
 
 /* ---------------------------------------------------------------- design system */

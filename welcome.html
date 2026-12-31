@@ -18,6 +18,12 @@
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <!-- Light mode shows the street by day, dark mode in the evening with its lights on. The choice is shared with the settings in the course. -->
+  <script>{ const root = document.documentElement; let theme;
+    try { theme = JSON.parse(localStorage.getItem("sprechen-settings-v1"))?.theme; } catch { /* storage unavailable */ }
+    if (theme === "light" || theme === "dark") root.dataset.theme = theme; else theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    root.classList.toggle("evening", theme === "dark");
+    for (const [size, media] of [["tall", "(max-width: 600px)"], ["wide", "(min-width: 600.02px)"]]) document.head.append(Object.assign(document.createElement("link"), { rel: "preload", as: "image", href: "assets/scenes/street-" + size + (theme === "dark" ? "-evening.webp" : ".webp"), media, fetchPriority: "high" })); }</script>
   <link rel="preload" href="assets/fonts/fira-sans-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/base.css">
   <link rel="stylesheet" href="assets/practice.css">
@@ -25,24 +31,31 @@
   <link rel="stylesheet" href="assets/calm.css">
   <link rel="stylesheet" href="assets/pages.css">
   <link rel="stylesheet" href="assets/welcome.css">
-  <script>try { const t = JSON.parse(localStorage.getItem("sprechen-settings-v1"))?.theme; if (t && t !== "system") document.documentElement.dataset.theme = t; } catch { /* storage unavailable */ }</script>
 </head>
 <body class="page">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="topnav over">
     <a class="brand" href="welcome.html" aria-label="Wortbahn Welcome"><img class="brand-mark" src="assets/icon.svg" alt="" width="32" height="32"><b>Wortbahn</b></a>
     <ol id="rideRoute" aria-label="Stops"><li>Hello</li><li>Names</li><li>Coffee</li></ol>
+    <button class="icon-btn mode" id="mode" type="button" hidden></button>
     <!--hosted <a class="sign-in" href="./#/konto">Sign in</a> -->
     <a class="button" href="#course">Skip to course</a>
   </header>
   <main id="main" tabindex="-1">
     <div class="street" id="street">
+      <div class="sky" aria-hidden="true"><i class="cloud"></i><i class="cloud small"></i></div>
       <div class="street-in">
         <h1><span>Speak German</span> <span>from the first stop</span></h1>
         <p>Go from zero to real German conversations. Free, in your browser, with no account needed.</p>
         <a class="button primary big down" href="#sounds">Enter the station <svg class="ic" aria-hidden="true"><use href="#i-exit"/></svg></a>
       </div>
-      <picture><source media="(max-width: 600px)" srcset="assets/scenes/street-tall.webp"><img src="assets/scenes/street-wide.webp" alt="" width="2880" height="1920" fetchpriority="high"></picture>
+      <script>{ const end = document.documentElement.classList.contains("evening") ? "-evening.webp" : ".webp";
+        document.currentScript.insertAdjacentHTML("afterend", `<picture><source media="(max-width: 600px)" srcset="assets/scenes/street-tall${end}"><img src="assets/scenes/street-wide${end}" alt="" width="2880" height="1920" fetchpriority="high"></picture>`); }</script>
+      <noscript><picture><source media="(max-width: 600px)" srcset="assets/scenes/street-tall.webp"><img src="assets/scenes/street-wide.webp" alt="" width="2880" height="1920"></picture></noscript>
+      <div class="props street-props">
+        <b class="station-name" aria-hidden="true">Wortbahn</b><b class="shop-name" aria-hidden="true">Bäckerei</b>
+        <button type="button" class="bub" data-voice="F" data-say="Hallo, ich bin Noa."><b lang="de">Hallo, ich bin Noa.</b> <span>Hello, I’m Noa. <svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg></span></button>
+      </div>
     </div>
     <div id="floors">
       <section class="floor" id="sounds">
@@ -81,7 +94,7 @@
       </div>
       <div class="hall-dusk" aria-hidden="true"></div>
       <div class="hall-train" id="hallTrain"></div>
-      <div class="hall-lens" aria-hidden="true"></div>
+      <div class="hall-floor" aria-hidden="true"></div>
     </div>
     <section id="ride" aria-label="Your first ride" hidden>
       <div class="ride-window doors-open" aria-hidden="true">

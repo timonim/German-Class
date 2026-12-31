@@ -210,6 +210,7 @@ for (const name of ["A1_EXAM", "A2_EXAM", "EXAM_MIX_A1", "EXAM_MIX_A2", "PRACTIC
 
 // 7. Welcome page prompts & orders
 for (const [who, text, voice] of [
+  ["F", "Hallo, ich bin Noa.", "F1"],
   ["M", "Hallo!", "M1"],
   ["F", "Wie heißt du?", "F1"],
   ["F", "Ich heiße …", "F1"],

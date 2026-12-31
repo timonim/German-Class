@@ -1,7 +1,9 @@
 /* The welcome page: the platform (.hall in pages.css), then one close-up per doorway. */
 .page .topnav > .button { margin-left: auto; }
+/* Light or dark, first in the group on the right. */
+.page .topnav .mode { flex: none; width: 44px; height: 44px; margin-left: auto; } .mode .ic { width: 23px; height: 23px; } .riding .mode { display: none; } @media (hover: hover) and (pointer: fine) { .page .topnav .mode:hover { background: color-mix(in srgb, currentColor 12%, transparent); } } .page .topnav:not(.riding) .mode:not([hidden]) ~ .sign-in { margin-left: 4px; } .page .topnav:not(.riding) .mode:not([hidden]) + .button { margin-left: 8px; }
 .sign-in { margin-left: auto; color: var(--ink); font-size: var(--text-small); font-weight: 500; } .page .sign-in + .button { margin-left: 0; } .riding .sign-in { display: none; } .page .riding .sign-in + .button { margin-left: auto; }
-@media (max-width: 600px) { .sign-in { display: none; } .page .sign-in + .button { margin-left: auto; } }
+@media (max-width: 600px) { .sign-in { display: none; } .page .sign-in + .button { margin-left: auto; } .page .topnav:not(.riding) .mode:not([hidden]) ~ .button { margin-left: 0; } }
 .page .hall-go .button { justify-content: center; gap: 22px; }
 /* The side of the train fills the screen. The conversation runs on a display in its side, next to the door where someone is talking to you. */
 #ride:not([hidden]) { --bar: 60px; --s: 3; --roof: 50px; --ground: 0px; --mid: max(56px * var(--s) + 20px, 21vw); --door-side: max(200px, 58px * var(--s)); position: relative; display: grid; align-items: center; min-height: calc(100svh - var(--bar)); overflow: hidden; background: #0f1113; }
@@ -11,7 +13,8 @@
 /* Between two stations: lamps in a brick tunnel. Only the part above the roof shows, so the picture fits exactly there. */
 #platforms .tunnel { flex: 0 0 65%; box-sizing: border-box; border-inline: 14px solid #1a3324; background: #07110d; }
 #platforms .tunnel::before { content: ""; position: absolute; inset: 0 0 auto; height: max(90px, var(--roof) + 12px); background: url(scenes/tunnel.webp) 50% 0 / auto 100% repeat-x; }
-#platforms li::after { content: ""; position: absolute; inset: auto 0 0; height: calc(var(--ground) + 1px); background: linear-gradient(#a8a294, #7d776b); } #platforms .tunnel::after { inset-inline: -14px; }
+/* One paved platform under all three stations and the tunnels between them. Where only a little shows, it is the safety strip and the slabs. */
+#platforms::after { content: ""; position: absolute; bottom: 0; left: 0; width: 430%; height: calc(var(--ground) + 1px); background: linear-gradient(#1a120880, #1a12081a 3%, #0000 9%), url(scenes/platform.webp) 0 0 / auto max(100%, 96px) repeat-x; }
 #carriage { position: absolute; left: var(--mid); bottom: var(--ground); transform: translateX(calc(-1px * var(--door) * var(--s))); }
 #carriage .train { --strip: url(scenes/train-u-big.webp); --leaves: url(scenes/train-u-doors-big.webp); } #carriage .train.crew-2 { --strip: url(scenes/train-u-big-2.webp); }
 #carriage .train::before, #carriage .train::after { background-size: calc(1760px * var(--s)) 100%; }
