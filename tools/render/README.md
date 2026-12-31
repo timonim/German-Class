@@ -42,10 +42,21 @@ The image model never returns the same picture twice. Always look at the joins a
 
 A tilt-shift picture that makes the station look like a toy set: a level band around the platform is sharp, and the blur grows above and below it.
 
-- Train: `ai_train_big.py` in the folder with the edited pieces writes `hi.png`; `strip_big.py` cuts `train-u-big.webp` and `train-u-big-phone.webp` from it (quality 82). The doors where the ride stops are in `DOORS` in `assets/welcome.js`, in CSS pixels of the train at scale 1.
+- Train: `ai_train_big.py` in the folder with the edited pieces writes `hi.png`; `strip_big.py` cuts `train-u-big.webp` and `train-u-big-phone.webp` from it (quality 82). `crew.py` makes `train-u-big-2.webp`, the same train with other passengers (`prompts/crew.txt`): run it again after a change to the first one. `wave.py` then puts the waving man (`prompts/wave.txt`) into the first door of all four pictures of the U-Bahn; run it last. The doors where the ride stops are in `DOORS` in `assets/welcome.js`, in CSS pixels of the train at scale 1.
 - Station: `python welcome.py hall-wide-white.png hall-wide-black.png "#fffdf8" 2400 out.png bay` with what `ai_station.py` wrote, and the same for `tall` with 640 and without `bay`. Quality 86. The blur is in the file, so the browser has nothing to compute.
 - Street: `street-wide.webp` and `street-tall.webp` are not Blender renders. ChatGPT's image tool made them from `prompts/street-wide.txt` (3:2) and `prompts/street-tall.txt` (2:3), with the train and the hall as style references. Then Real-ESRGAN (`realesr-animevideov3`, twice the size) and `node street_cut.cjs in.png out.png 2880` (1240 for `tall`), which makes the sky transparent. Quality 80 and 78. The three floors (`floor-*.webp`, prompts of the same name) were made the same way with the street and the train as references, 2600 and 1500 px wide, not cut out: `--wall-c` continues the wall above them. A new picture has the kerb and the roofs at other heights: update `--under` and `--roof` in `assets/pages.css`.
 - `--s` in `assets/pages.css` is the scale of the station, `--t` of the train. If the headline touches the lamps, `--t` is too large for `--s`.
+
+### The look of real pottery
+
+On 31 December 2026 every picture of the welcome page was redone to look like a photograph of real, hand-made ceramic dolls and sets: the street, the three floors, both big trains, the bubbles, the sign, the buttons and the doors (`train-u-doors-big.webp`). The trains and stations in the lessons followed the same day.
+
+- Prompt: `prompts/real-ceramic.txt`. The second attached picture is always a finished one (the café), so light and colours match. ChatGPT's image tool gives 1536 x 1024, so big pictures were made in overlapping sections; each later section already holds the finished edge of its neighbour. Then the tone was evened out on both sides of every join.
+- Lessons: `real/stations.py` holds the prompts, the sections, the joins and the split into the white-tile and black-tile picture (it replaces `ai_station.py` and needs no OpenCV). `real/trains.py` makes both small trains from the big U-Bahn; the S-Bahn is the same picture with new colours, so a new passenger appears on both. They need a work folder with the older pictures in `oldl/` (take them from git, commit `f347442`) and the ChatGPT pictures in `s/<name>/out.png`. Both are a record of how it was done more than ready-made commands.
+- `lesen-wide.webp` and `lesen-tall.webp` (the blue wall with ÄÖÜß) are in the same look and stand at the top of “Read German aloud”.
+- `floor_patch.py` still works for a small repair. `crew.py` and `wave.py` belong to the older look: running them again would bring old parts back.
+- Faces: not everybody smiles. People smile when they have a reason (they greet, talk, laugh); the others read, doze, listen to music, look at a phone or wait. No eyebrows, and no ruler-straight mouths: at small size they look angry or sad.
+- `wall-masks.cjs` makes the tiles thinner in a shadow, so the real shadows beside the kiosks stay visible.
 
 ## The hand-laid mosaics
 

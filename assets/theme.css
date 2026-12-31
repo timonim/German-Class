@@ -236,6 +236,7 @@ body:not([data-view]) #view-lessons, body[data-view] .view:not(.is-active) { dis
 .train .leaf.right { inset: 0 0 0 50%; background-position-x: 100%; }
 .doors-open .leaf.left { transform: translateX(-101%); } .doors-open .leaf.right { transform: translateX(101%); }
 .train .dest { position: absolute; bottom: calc(163px * var(--s)); left: calc((var(--x) - 90) * 1px * var(--s)); display: flex; align-items: center; gap: .4em; width: calc(180px * var(--s)); height: calc(23px * var(--s)); overflow: hidden; color: var(--led); font: 600 calc(16px * var(--s))/1 var(--sign-type); white-space: nowrap; text-shadow: 0 0 6px #ffb81c80; }
+.train .dest span { font-size: calc(1em * var(--fit, 1)); } /* a long lesson title gets smaller letters, so it fits the sign */
 .train .dest b { padding: .12em .35em; border-radius: 2px; color: var(--on-lc); background: var(--lc); text-shadow: none; }
 .arriving .train { animation: arrive 2.4s cubic-bezier(.12, .72, .16, 1) backwards; }
 @keyframes arrive { from { transform: translateX(min(110vw, 100%)); } }

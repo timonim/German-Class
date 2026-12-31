@@ -149,7 +149,7 @@ window.UI = (() => {
      closed and with open doors: each door shows the open strip, covered by two leaves cut from the closed one.
      No BVG logo or seat fabric; both belong to someone else. DOORS and SIGNS are printed by tools/render/train.py. */
   const DOORS = [476, 804, 1132, 1532.1, 1874.8, 2217.5], SIGNS = [640, 1703.5];
-  const train = ({ unit = 0, dest = "" } = {}) => `<div class="train ${unit > 8 ? "s" : "u"}" aria-hidden="true" style="${skin(unit)}">${DOORS.map(x => `<i class="door" style="--x:${x}"><i class="leaf left"></i><i class="leaf right"></i></i>`).join("")}${SIGNS.map(x => `<span class="dest" style="--x:${x}"><b>${lineName(unit)}</b><span lang="de">${esc(dest)}</span></span>`).join("")}</div>`;
+  const train = ({ unit = 0, dest = "" } = {}) => `<div class="train ${unit > 8 ? "s" : "u"}" aria-hidden="true" style="${skin(unit)}">${DOORS.map(x => `<i class="door" style="--x:${x}"><i class="leaf left"></i><i class="leaf right"></i></i>`).join("")}${SIGNS.map(x => `<span class="dest" style="--x:${x}"><b>${lineName(unit)}</b><span lang="de" style="--fit:${Math.min(1, Math.max(.6, 19 / (dest.length || 1))).toFixed(2)}">${esc(dest)}</span></span>`).join("")}</div>`;
 
   /* ---------------------------------------------------------------- Activity log: which days, how many answers, how long */
   const LOG = "sprechen-activity-v1";

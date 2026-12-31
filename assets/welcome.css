@@ -4,13 +4,19 @@
 @media (max-width: 600px) { .sign-in { display: none; } .page .sign-in + .button { margin-left: auto; } }
 .page .hall-go .button { justify-content: center; gap: 22px; }
 /* The side of the train fills the screen. The conversation runs on a display in its side, next to the door where someone is talking to you. */
-#ride:not([hidden]) { --bar: 60px; --mid: max(150px, 26vw); position: relative; display: grid; align-items: center; min-height: calc(100svh - var(--bar)); overflow: hidden; background: #0f1113; }
+#ride:not([hidden]) { --bar: 60px; --s: 3; --roof: 50px; --ground: 0px; --mid: max(56px * var(--s) + 20px, 21vw); --door-side: max(200px, 58px * var(--s)); position: relative; display: grid; align-items: center; min-height: calc(100svh - var(--bar)); overflow: hidden; background: #0f1113; }
 .ride-window { position: absolute; inset: 0; overflow: hidden; }
 #platforms { position: absolute; inset: 0; display: flex; margin: 0; padding: 0; list-style: none; }
 #platforms li { position: relative; flex: 0 0 100%; }
-#carriage { --s: 3.6; position: absolute; left: var(--mid); bottom: 0; transform: translateX(calc(-1px * var(--door) * var(--s))); }
-#carriage .train { --strip: url(scenes/train-u-big.webp); }
+/* Between two stations: lamps in a brick tunnel. Only the part above the roof shows, so the picture fits exactly there. */
+#platforms .tunnel { flex: 0 0 65%; box-sizing: border-box; border-inline: 14px solid #1a3324; background: #07110d; }
+#platforms .tunnel::before { content: ""; position: absolute; inset: 0 0 auto; height: max(90px, var(--roof) + 12px); background: url(scenes/tunnel.webp) 50% 0 / auto 100% repeat-x; }
+#platforms li::after { content: ""; position: absolute; inset: auto 0 0; height: calc(var(--ground) + 1px); background: linear-gradient(#a8a294, #7d776b); } #platforms .tunnel::after { inset-inline: -14px; }
+#carriage { position: absolute; left: var(--mid); bottom: var(--ground); transform: translateX(calc(-1px * var(--door) * var(--s))); }
+#carriage .train { --strip: url(scenes/train-u-big.webp); --leaves: url(scenes/train-u-doors-big.webp); } #carriage .train.crew-2 { --strip: url(scenes/train-u-big-2.webp); }
 #carriage .train::before, #carriage .train::after { background-size: calc(1760px * var(--s)) 100%; }
+/* The conversation hangs under the destination sign. In a very short window it covers the sign, which then goes dark. */
+@media (min-width: 801px) and (max-height: 630px) { #ride:not(.moving) #carriage .dest { opacity: 0; } }
 @media (prefers-reduced-motion: no-preference) {
   #platforms { transition: transform 1.8s cubic-bezier(.6,0,.2,1); }
   #carriage { transition: transform 1.8s cubic-bezier(.6,0,.2,1); }
@@ -21,7 +27,7 @@
   .ride-copy { transition: opacity .3s; } .ride-answer h2 { animation: answered .5s var(--ease-out); } @keyframes answered { from { transform: scale(.86); opacity: .2; } }
 }
 .moving .ride-copy { opacity: 0; }
-.ride-copy { --ink: #fff; --muted: #b9c0c5; --accent: #ffb81c; --line: #ffffff2e; --line-strong: #ffffff80; --card: #22262a; position: relative; box-sizing: border-box; display: flex; width: min(620px, 100% - var(--mid) - 260px); min-height: min(560px, 100svh - 116px); margin: 28px 0 28px calc(var(--mid) + 236px); padding: 34px 40px 28px; border-radius: 22px; color: #fff; background: linear-gradient(#1b1e21, #0f1113); box-shadow: inset 0 2px 6px #000, 0 0 0 5px #0b0c0d, 0 0 0 7px #ffffff2e, 0 16px 30px -8px #0008; overflow-wrap: anywhere; }
+.ride-copy { --ink: #fff; --muted: #b9c0c5; --accent: #ffb81c; --line: #ffffff2e; --line-strong: #ffffff80; --card: #22262a; position: relative; box-sizing: border-box; display: flex; width: min(max(620px, 210px * var(--s)), 860px, 100% - var(--mid) - var(--door-side) - 24px); min-height: min(500px, 100svh - var(--bar) - var(--roof) - 38px * var(--s) - 20px); margin: min(var(--roof) + 38px * var(--s), 100svh - var(--bar) - 440px) 0 20px calc(var(--mid) + var(--door-side)); padding: 34px 40px 28px; border-radius: 22px; color: #fff; background: linear-gradient(#1b1e21, #0f1113); box-shadow: inset 0 2px 6px #000, 0 0 0 5px #0b0c0d, 0 0 0 7px #ffffff2e, 0 16px 30px -8px #0008; overflow-wrap: anywhere; }
 #turn, .your-turn { display: flex; flex: 1; flex-direction: column; min-width: 0; }
 .ride-answer { display: grid; flex: 1; align-content: center; } #turn .ride-answer h2 { font-size: clamp(3rem, 4.4vw, 4rem); color: #ffb81c; text-wrap: wrap; }
 /* The line map hangs in the top bar, as it does above a train door. It stays put while the train moves. */
@@ -36,7 +42,7 @@
 #rideRoute [aria-current]::after { border-color: var(--ink); background: var(--yellow); }
 #turn p { margin: 0; }
 .ride-cue { color: var(--muted); }
-#turn h2 { margin: 6px 0 10px; font-size: clamp(2.75rem, 3.9vw, 3.5rem); line-height: 1.05; letter-spacing: -.02em; }
+#turn h2 { margin: 6px 0 10px; font-size: clamp(2.75rem, 3.9vw, 3.5rem); line-height: 1.05; letter-spacing: 0; }
 #turn .icon-btn { flex: none; width: 44px; height: 44px; vertical-align: middle; } #turn .icon-btn svg { width: 21px; height: 21px; } #turn h2 .icon-btn { margin-left: 6px; }
 .pronounce { color: var(--accent); font-weight: 600; font-size: var(--text-large); line-height: 1.3; }
 .pronounce span { display: inline-block; margin-left: .4em; color: var(--muted); font-weight: 400; font-size: var(--text-body); }
@@ -76,7 +82,7 @@
   .riding #rideRoute { position: static; order: 3; width: 100%; translate: none; }
   #ride:not([hidden]) { --bar: 108px; --mid: 50vw; grid-template-rows: clamp(210px, 33svh, 440px) 1fr; align-items: stretch; background: #0f1113; } .ride-window { position: relative; inset: auto; }
   /* Roof, wall above it and platform below: the train is never cut off between the header and the words. */
-  #platforms li::after { content: ""; position: absolute; inset: 90% 0 0; background: linear-gradient(#a8a294, #7d776b); } #carriage { bottom: 9%; }
+ 
   .ride-copy { width: 100%; min-height: 0; margin: 0; padding: 18px 20px 20px; border-radius: 0; box-shadow: inset 0 3px 0 #000; } .ride-answer { min-height: 240px; }
   .ride-cue { font-size: var(--text-body); } #turn h2 { font-size: clamp(2rem, 9.2vw, 3.25rem); }
   .pronounce { font-size: 1.1875rem; } #turn .ride-answer h2 { font-size: clamp(2.5rem, 11.5vw, 4rem); }
@@ -90,7 +96,7 @@
   .ride-board li { gap: 6px; }
 }
 #hall[hidden], #arrival[hidden] { display: none; }
-@media (min-width: 801px) and (max-height: 780px) and (orientation: landscape) { .ride-copy { min-height: 0; margin-block: 14px; padding-block: 22px 18px; } #turn h2 { font-size: 2.75rem; } .your-turn .button { min-height: 52px; } .your-turn { margin-top: 16px; padding-top: 16px; } .your-turn h3 { margin-bottom: 8px; } #reply { margin: 8px 0 12px; } }
+@media (min-width: 801px) and (max-height: 780px) and (orientation: landscape) { .ride-copy { min-height: 422px; margin-bottom: 14px; padding-block: 22px 18px; } #turn h2 { font-size: 2.75rem; } .your-turn .button { min-height: 52px; } .your-turn { margin-top: 16px; padding-top: 16px; } .your-turn h3 { margin-bottom: 8px; } #reply { margin: 8px 0 12px; } }
 /* Keep the answer within reach on short phones, even on the longer stops. */
 @media (max-width: 800px) and (max-height: 785px) {
   #ride:not([hidden]) { grid-template-rows: clamp(160px, 28svh, 215px) 1fr; }

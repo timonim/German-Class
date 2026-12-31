@@ -108,11 +108,13 @@ window.Reading = (() => {
 
   function home() {
     const n = count(), all = n === PARTS.length;
-    view().innerHTML = `<div class="read-page read-home">
+    view().innerHTML = `<picture class="read-wall"><source media="(max-width: 760px)" srcset="assets/scenes/lesen-tall.webp" width="1280" height="1720"><img src="assets/scenes/lesen-wide.webp" width="2800" height="1147" alt="Station wall with the letters Ä, Ö, Ü and ß"></picture>
+      <div class="read-page read-home">
       <header class="first-word">
-        <img src="assets/scenes/mosaic/1.webp" width="920" height="673" alt="">
         <div><h1>Read German aloud</h1>
           <p>${all ? "You’ve finished all seven parts." : n ? `You’ve finished ${n} of 7 parts.` : "Start with a word you can say right now."}</p>
+        </div>
+        <div>
           <p class="say-hello"><span lang="de">Hallo!</span> ${sayBtn("Hallo!")}</p>
           <p><b>hah-LOH</b> · Hello!</p>
           <p>${all ? "Take that greeting into your first conversation." : 'Say it aloud. Hold the last sound. That’s the German letter <b lang="de">o</b>.'}</p>

@@ -18,21 +18,74 @@
   const thanks = [["M", "Super!", "ZOO-per", "Great!"], ["F", "Freut mich!", "froyt mikh", "Nice to meet you!"]];
   const DOORS = [476, 804, 1132];
   let step = 0, name = "", choice = 0, mic, timer, beat;
-  const carriage = train({ dest: "Berlin" });
-  $("hallTrain").innerHTML = carriage;
+  // The trains that call at the platform, one after the other. The visitor boards whichever is standing there.
+  // The second one carries other people. They play the same parts: he waves, she asks, he has a dog.
+  const fleet = [[0, "Berlin"], [1, "Pankow"], [2, "Dahlem"]].map(([unit, dest]) => train({ unit, dest }));
+  fleet[1] = fleet[1].replace('class="train', 'class="crew-2 train');
+  let current = 0, standing = false, armed = true, before = scrollY;
+  const park = () => { $("hallTrain").innerHTML = fleet[current] + `<i class="tail${current === 1 ? " crew-2" : ""}"></i>`; };
+  park();
   // The train pulls in when the camera gets down to the platform.
   const hall = $("hall");
+  // The train takes all the height the heading leaves, as long as the first door still fits beside the cab. Phones have a fixed size.
+  const size = () => {
+    if (hall.hidden) return;
+    hall.style.removeProperty("--t");
+    if (innerWidth <= 600) return;
+    const space = hall.clientHeight - 66 - hall.querySelector(".hall-in").offsetHeight - parseFloat(getComputedStyle(hall).getPropertyValue("--floor")) - 40;
+    hall.style.setProperty("--t", Math.max(1, Math.min(3.4, innerWidth / 600, space / 202)).toFixed(3));
+  };
+  size(); addEventListener("resize", size); document.fonts?.ready.then(size);
   if (still.matches) hall.classList.add("doors-open");
   else {
     hall.classList.add("waiting");
-    $("hallTrain").addEventListener("animationend", e => { if (e.animationName === "pull-in") hall.classList.add("doors-open"); });
+    $("hallTrain").addEventListener("animationend", e => {
+      if (e.animationName !== "pull-in") return;
+      hall.classList.add("doors-open");
+      const whole = new Image();
+      whole.onload = () => { hall.classList.add("long"); standing = true; };
+      whole.src = "assets/scenes/train-u-big.webp";
+    });
     const seen = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       seen.disconnect();
       hall.classList.replace("waiting", "arriving");
     }, { rootMargin: "0px 0px -45%" });
     seen.observe(hall);
+    addEventListener("scroll", leaving, { passive: true });
   }
+  // Scrolling on sends the train off, once per visit to the platform. From then on it moves by itself, so the scrollbar never drags it back.
+  function leaving() {
+    const down = scrollY > before, box = hall.getBoundingClientRect(), gone = Math.min(innerHeight, box.height) - box.bottom;
+    before = scrollY;
+    if (hall.hidden) return;
+    if (gone < 20) armed = true;
+    else if (armed && standing && down && gone > 90 && box.bottom > 200) { armed = false; send(); }
+  }
+  async function send() {
+    const el = $("hallTrain"), tail = el.querySelector(".tail");
+    standing = false;
+    hall.classList.remove("doors-open");
+    const people = new Image();
+    if (current === 0) people.src = "assets/scenes/train-u-big-2.webp";
+    const loaded = current === 0 ? people.decode().then(() => true, () => false) : true;
+    const out = el.animate({ transform: ["none", `translateX(${-(el.offsetLeft + tail.offsetLeft + tail.offsetWidth)}px)`] },
+      { delay: 450, duration: 2100, easing: "cubic-bezier(.5, 0, .85, .6)", fill: "forwards" });
+    await out.finished;
+    // Without its picture the second train stays away, and the third one comes instead.
+    current = await loaded ? (current + 1) % fleet.length : 2;
+    park();
+    const next = el.animate({ transform: ["translateX(100vw)", "none"] }, { delay: 500, duration: 1900, easing: "cubic-bezier(.12, .72, .16, 1)", fill: "backwards" });
+    out.cancel();
+    await next.finished;
+    hall.classList.add("doors-open");
+    standing = true;
+  }
+  // The sign and the clay people on the floors can be heard right there.
+  document.querySelectorAll("#floors [data-say]").forEach(b => {
+    if (TTS.supported) b.addEventListener("click", () => TTS.speak([[b.dataset.voice || "D", b.dataset.say]], { rate: .82 }));
+    else b.disabled = true;
+  });
   const header = document.querySelector(".topnav");
   const shade = () => header.classList.toggle("over", !hall.hidden && scrollY < 50);
   addEventListener("scroll", shade, { passive: true });
@@ -48,15 +101,19 @@
     $("ride").hidden = false;
     header.classList.add("riding");
     shade();
-    $("platforms").innerHTML = [0, 4, 9].map(() => '<li><canvas class="wall"></canvas></li>').join("");
-    [0, 4, 9].forEach((unit, i) => UI.wall($("platforms").children[i].firstChild, { unit }));
-    $("carriage").innerHTML = carriage;
+    $("platforms").innerHTML = [0, 4, 9].map((_, i) => (i ? '<li class="tunnel" aria-hidden="true"></li>' : "") + '<li><canvas class="wall"></canvas></li>').join("");
+    [0, 4, 9].forEach((unit, i) => UI.wall($("platforms").querySelectorAll("canvas")[i], { unit }));
+    $("carriage").innerHTML = fleet[current];
     fit(); turn(0);
   }
-  // On a wide screen the side of the train fills the screen. Above the words on a phone, the whole train stands at the platform.
+  // On a wide screen the train fills the height under a strip of the station, as long as two doors fit side by side.
+  // The rest of the height is platform. The picture is sharp up to about five times its size. Above the words on a phone, the whole train stands at the platform.
   function fit() {
     const height = $("ride").querySelector(".ride-window").clientHeight, whole = height < $("ride").clientHeight;
-    $("carriage").style.setProperty("--s", whole ? height * .81 / 196 : Math.min(height / 152, Math.max(1.3, height / 226)));
+    const scale = whole ? height * .81 / 196 : Math.min(5, height * .93 / 196, Math.max(innerWidth * .79 / 372, height * .72 / 196));
+    $("ride").style.setProperty("--s", scale);
+    $("ride").style.setProperty("--roof", `${height * (whole ? .1 : .07)}px`);
+    $("ride").style.setProperty("--ground", `${whole ? height * .09 : Math.max(0, height * .93 - 196 * scale)}px`);
   }
   addEventListener("resize", () => { if (!$("ride").hidden) fit(); });
   // The passenger answers, the display goes dark, the train drives one door on.
@@ -75,15 +132,17 @@
     }, last ? 2600 : 2100);
   }
   function drive(n) {
-    $("platforms").style.transform = `translateX(-${n * 100}%)`;
+    $("platforms").style.transform = `translateX(-${n * 165}%)`;
     $("carriage").style.setProperty("--door", DOORS[n]);
     [...$("rideRoute").children].forEach((li, i) => {
       li.classList.toggle("done", i < n);
       if (i === n) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
     });
   }
+  const canMic = Boolean(window.LocalASR?.supported || SR);
   function stopMic() {
     clearTimeout(timer);
+    if (mic === "local") { mic = null; window.LocalASR?.stop(); return; }
     if (!mic) return;
     const old = mic;
     mic = null;
@@ -99,7 +158,23 @@
   function listen() {
     stop();
     const note = $("micNote");
-    const done = message => { stopMic(); note.textContent = message; };
+    const done = message => { stopMic(); if (note) note.textContent = message; };
+    if (window.LocalASR?.supported) {
+      mic = "local";
+      const match = txt => /\bhallo\b/i.test(txt || "");
+      window.LocalASR.listen({
+        lang: "de",
+        onStatus: msg => { if (mic === "local" && note) note.textContent = msg === "Listening…" ? "Listening for hah-LOH…" : msg; },
+        onPartial: txt => { if (mic === "local" && match(txt)) { stopMic(); answer(); } },
+        onResult: a => {
+          if (mic !== "local") return;
+          if (match(a[0])) { stopMic(); answer(); }
+          else done("Try hah-LOH again, or choose “I said it”.");
+        },
+        onError: msg => { if (mic === "local") done(msg || "No clear sound. Say hah-LOH and choose “I said it”."); }
+      });
+      return;
+    }
     try {
       const run = mic = new SR();
       run.lang = "de-DE";
@@ -148,8 +223,8 @@
         ${n === 2 ? `<div class="seg" role="group" aria-label="Your order">${["Coffee", "Tea", "The dog"].map((x, i) => `<button type="button" data-order="${i}" aria-pressed="${choice === i}">${x}</button>`).join("")}</div>` : ""}
         ${n === 2 ? '<div id="reply" class="hold" aria-live="polite"></div>' : ""}
         <div class="action-row"><button class="button big primary" id="said">I said it ${icon("exit")}</button>
-          ${!n && SR ? `<button class="button" id="tryMic" aria-describedby="micNote">${icon("mic")} Try the mic</button>` : ""}</div>
-        ${!n && SR ? '<p class="subtle" role="status" id="micNote">Optional. Your browser may send your voice to a speech service. Wortbahn keeps no recording.</p>' : ""}
+          ${!n && canMic ? `<button class="button" id="tryMic" aria-describedby="micNote">${icon("mic")} Try the mic</button>` : ""}</div>
+        ${!n && canMic ? `<p class="subtle" role="status" id="micNote">${window.LocalASR?.supported ? "Optional. Speech recognition runs on this device (33 MB the first time). Wortbahn keeps no recording." : "Optional. Your browser may send your voice to a speech service. Wortbahn keeps no recording."}</p>` : ""}
         ${n === 1 ? '<p class="subtle" id="nameNote">Typing your name is optional. It stays here until you open the course.</p>' : ""}
         <p role="status" class="subtle" id="voiceNote"></p>
       </div>`;
@@ -195,7 +270,9 @@
       <ol>${lines.map(([voice, line], i) => `<li${voice === "D" ? ' class="mine"' : ""}><small>${voice === "D" ? "You" : "Passenger"}</small><b lang="de">${esc(i === 4 && name ? "Ich heiße " + name + "." : i === 5 && name ? "Freut mich, " + name + "!" : line)}</b>${sound(i, "Replay line " + (i + 1))}</li>`).join("")}</ol></div>
       <p class="subtle"><span id="replayNote" role="status">${TTS.supported ? "These are model voices. Say your name in the gap." : "Read your lines aloud once more."}</span> <button class="link" id="again">Ride again</button></p>
       <div class="action-row"><a class="button primary big onward" href="./#/lesen">Keep going: learn the sounds ${icon("exit")}</a></div></div>
-      <div class="last-train" aria-hidden="true">${train({ unit: 9, dest: "Berlin" })}</div>`;
+      <div class="last-train waiting" aria-hidden="true"><div class="run">${train({ unit: 9, dest: "Berlin" })}<i class="tail"></i></div></div>`;
+    const night = $("arrival").querySelector(".last-train");
+    new IntersectionObserver(([e], seen) => { if (e.isIntersecting) { seen.disconnect(); night.classList.replace("waiting", "arriving"); } }, { threshold: .5 }).observe(night);
     $("arrival").onclick = e => {
       const b = e.target.closest("button");
       if (!b) return;
