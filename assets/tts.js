@@ -11,8 +11,35 @@
    - Chrome and Android can’t be trusted to resume after pause(): there we cancel, remember the last word
      that was spoken, and start again from it. */
 window.TTS = (() => {
-  const supported = "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
-  const synth = supported ? window.speechSynthesis : null;
+  const hasSynth = "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+  const synth = hasSynth ? window.speechSynthesis : null;
+  const player = typeof Audio !== "undefined" ? new Audio() : null;
+  if (player) { player.preload = "auto"; player.playsInline = true; }
+  const normText = text => String(text || "").replace(/\s+/g, " ").trim();
+  function audioKey(who, text) {
+    const s = `${who}\n${normText(text)}`;
+    let h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+      h2 = Math.imul(h2 ^ (c + i), 0x85ebca6b) >>> 0;
+    }
+    return h1.toString(16).padStart(8, "0") + h2.toString(16).padStart(8, "0").slice(0, 4);
+  }
+  function clipUrl(who, text) {
+    const set = window.TTS_AUDIO;
+    if (!player || !set || !set.size) return null;
+    const clean = normText(text);
+    if (!clean) return null;
+    const w = who === "F" || who === "M" ? who : "D";
+    const order = w === "D" ? ["D", "F", "M"] : [w, "D", w === "F" ? "M" : "F"];
+    for (const k of order) {
+      const id = audioKey(k, clean);
+      if (set.has(id)) return `assets/audio/${id}.mp4`;
+    }
+    return null;
+  }
+  const supported = Boolean(hasSynth || (player && window.TTS_AUDIO?.size));
   const NOVELTY = /\b(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|bad news|bells|bubbles|jester|organ|superstar|trinoids|whisper|wobble|zarvox|albert|bahh|boing|cellos|good news|junior|ralph|fred|kathy|hysterical)\b/i;
   const FEMALE = /anna|petra|helena|katja|hedda|amala|marlene|vicki|sabine|female|frau|seraphina|katharina/i;
   const MALE = /markus|yannick|viktor|martin|conrad|stefan|hans|male|mann|florian|killian|jonas/i;
@@ -120,15 +147,20 @@ window.TTS = (() => {
      Exactly one of onDone, onStop and onFail is called. */
   const active = new Set();
   let current = null;
+  function clearPlayer() {
+    if (!player) return;
+    player.onended = player.onerror = player.onplaying = null;
+    try { player.pause(); } catch { /* ignore */ }
+  }
   function speak(lines, { times = 1, gap = 3000, lineGap, rate = 0.9, control: selector, onRound, onDone, onStop, onFail } = {}) {
-    if (!synth) { onFail?.(); return; }
+    if (!supported) { onFail?.(); return; }
     const list = typeof lines === "string" ? [["D", lines]] : lines;
-    const wasBusy = synth.speaking || synth.pending || synth.paused;
+    const wasBusy = Boolean(synth && (synth.speaking || synth.pending || synth.paused));
     stop();
     const my = ++token;
     let started = false, ended = false, paused = false, round = 0, curIndex = 0;
     let gapTimer = null, pendingStep = null, activeWatchdog = null, activePoll = null, resumeCheck = null;
-    let curAdvance = null, curTextLen = 0, curRate = rate, spokenTo = 0, runs = 0;
+    let curAdvance = null, curTextLen = 0, curRate = rate, spokenTo = 0, runs = 0, usingClip = false;
     const alive = () => my === token && !ended;
     const clearTimers = () => {
       clearTimeout(gapTimer); gapTimer = null;
@@ -136,18 +168,19 @@ window.TTS = (() => {
       clearInterval(activePoll); activePoll = null;
       clearTimeout(resumeCheck); resumeCheck = null;
     };
-    const finish = cb => { if (ended) return; ended = true; clearTimers(); active.delete(entry); if (current === entry) current = null; release(button); cb?.(); };
+    const finish = cb => { if (ended) return; ended = true; clearTimers(); clearPlayer(); active.delete(entry); if (current === entry) current = null; release(button); cb?.(); };
     const armMonitors = () => {
       clearTimeout(activeWatchdog);
       clearInterval(activePoll);
+      if (usingClip) return;
       let quietSince = 0;
       activeWatchdog = setTimeout(() => {
         if (!alive() || paused) return;
-        if (!started && !synth.speaking) { clearInterval(activePoll); if (alive()) { token += 1; finish(onFail); } return; }
+        if (!started && (!synth || !synth.speaking)) { clearInterval(activePoll); if (alive()) { token += 1; finish(onFail); } return; }
         curAdvance?.();
       }, 2500 + curTextLen * 90 / curRate);
       activePoll = setInterval(() => {
-        if (!alive() || paused || !started || synth.speaking || synth.pending) { quietSince = 0; return; }
+        if (!alive() || paused || !started || !synth || synth.speaking || synth.pending) { quietSince = 0; return; }
         if (!quietSince) quietSince = Date.now();
         else if (Date.now() - quietSince > 500) curAdvance?.();
       }, 200);
@@ -169,6 +202,8 @@ window.TTS = (() => {
       clearInterval(activePoll); activePoll = null;
       clearTimeout(resumeCheck); resumeCheck = null;
       if (gapTimer) { clearTimeout(gapTimer); gapTimer = null; return true; }
+      if (usingClip && player) { try { player.pause(); } catch { /* ignore */ } return true; }
+      if (!synth) return true;
       if (cutToPause) { runs += 1; synth.cancel(); return true; }
       try { synth.pause?.(); } catch { /* ignore */ }
       return true;
@@ -182,6 +217,11 @@ window.TTS = (() => {
         nextFn();
         return true;
       }
+      if (usingClip && player) {
+        player.play?.().catch(() => { if (alive() && !paused) run(curIndex, 0); });
+        return true;
+      }
+      if (!synth) return false;
       if (cutToPause) { scheduleStep(() => run(curIndex, spokenTo), 120); return true; }
       try { synth.resume?.(); } catch { /* ignore */ }
       // Some mobile browsers (especially iOS Safari) drop the utterance on pause/resume.
@@ -203,17 +243,9 @@ window.TTS = (() => {
     const same = SAYS.map(a => `[${a}="${CSS.escape(list[0]?.[1] || "")}"]`).join();
     const button = tapped ? { el: tapped, key: keyOf(tapped) } : { el: null, key: selector || (list.length === 1 ? same : null) };
     take(button);
-    const run = (i, from = 0) => {
-      if (!alive() || paused) return;
-      const id = ++runs;
-      curIndex = i; spokenTo = from;
-      if (i >= list.length) {
-        round += 1;
-        if (round < times) { onRound?.(round); scheduleStep(() => run(0), gap); }
-        else finish(onDone);
-        return;
-      }
-      const who = list[i][0], text = list[i][1].slice(from);
+    const speakSynth = (i, from, id, who, text) => {
+      usingClip = false;
+      if (!synth) { finish(onFail); return; }
       const u = new SpeechSynthesisUtterance(text);
       const v = voiceFor(who);
       if (v) u.voice = v;
@@ -250,6 +282,50 @@ window.TTS = (() => {
       synth.resume?.();
       synth.speak(u);
     };
+    const run = (i, from = 0) => {
+      if (!alive() || paused) return;
+      const id = ++runs;
+      curIndex = i; spokenTo = from;
+      if (i >= list.length) {
+        round += 1;
+        if (round < times) { onRound?.(round); scheduleStep(() => run(0), gap); }
+        else finish(onDone);
+        return;
+      }
+      const who = list[i][0], fullText = list[i][1], text = fullText.slice(from);
+      const url = from === 0 ? clipUrl(who, fullText) : null;
+      if (url && player) {
+        usingClip = true;
+        clearPlayer();
+        playbackSession();
+        let next = false;
+        const advance = () => {
+          if (next || paused || id !== runs) return;
+          next = true;
+          clearPlayer();
+          if (alive()) scheduleStep(() => run(i + 1), lineGap?.(fullText) ?? 350);
+        };
+        const fallback = () => {
+          if (next || paused || id !== runs) return;
+          clearPlayer();
+          if (synth) speakSynth(i, 0, id, who, fullText);
+          else if (alive() && !paused) finish(onFail);
+        };
+        player.onplaying = () => { if (id === runs) started = true; };
+        player.onended = advance;
+        player.onerror = fallback;
+        player.src = url;
+        const slow = window.UI?.settings.speed === "slow";
+        const speed = Math.max(.65, Math.min(1.15, (rate / .9) * (slow ? .78 : 1)));
+        player.playbackRate = speed;
+        if ("preservesPitch" in player) player.preservesPitch = true;
+        if ("webkitPreservesPitch" in player) player.webkitPreservesPitch = true;
+        const p = player.play?.();
+        if (p && typeof p.catch === "function") p.catch(fallback);
+        return;
+      }
+      speakSynth(i, from, id, who, text);
+    };
     // iOS drops speech started right after cancel(), so wait a moment when something was playing.
     if (wasBusy) scheduleStep(() => run(0), 150); else run(0);
   }
@@ -260,6 +336,7 @@ window.TTS = (() => {
   function stop() {
     token += 1;
     current = null;
+    clearPlayer();
     [...active].forEach(entry => entry.stop());
     if (synth && (synth.speaking || synth.pending || synth.paused)) {
       try { if (synth.paused) synth.resume?.(); } catch { /* ignore */ }
@@ -267,5 +344,5 @@ window.TTS = (() => {
     }
   }
 
-  return { supported, speak, pause, resume, isPaused, isPlaying, stop, recordSession, playbackSession, voices: () => voices };
+  return { supported, speak, pause, resume, isPaused, isPlaying, stop, recordSession, playbackSession, voices: () => voices, audioKey, clipUrl };
 })();

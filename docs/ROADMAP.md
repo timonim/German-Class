@@ -2,7 +2,7 @@
 
 Start here when you come back to the project. It says what was decided and why, what comes next, and how to turn the course into another language. How the code works is in the [README](../README.md); how it looks is in [design.html](../design.html).
 
-Last updated: 30 December 2026. When something is decided or finished, change it here in the same piece of work.
+Last updated: 31 December 2026. When something is decided or finished, change it here in the same piece of work.
 
 ## Where it stands
 
@@ -20,6 +20,9 @@ Not checked yet:
 
 | Date | Decision | Why |
 |---|---|---|
+| 31 Dec 2026 | **Pre-render course audio with Supertonic 3** into `assets/audio/` (32 kbps Opus-in-MP4, content-hashed + `manifest.js`). Keep Web Speech as fallback for dynamic lines. | Gives consistent natural German across all 10 voices (Tim `M1`, Noa `F1`, varied `F2–F5`/`M2–M5` elsewhere) on every device for ~24 MB total, with zero client-side model download. |
+| 31 Dec 2026 | **On-device speech recognition with TinyASR (WASM + OPFS)** in `assets/asr.js` / `assets/asr-worker.js` / `assets/asr/tinyasr.wasm`. | Works across Chrome, Firefox and Safari with zero audio leaving the device; the ~31 MB German+French pack (`fr-de.tzf.gz`) downloads once on first mic use and caches in OPFS. |
+| 31 Dec 2026 | **The floors show simplified cards, not screenshots.** One word taken apart, one café exchange, one spoken answer. The wall is plain behind the words and tiled further down, behind the people. The ride goes through a brick tunnel with lamps between stations. | Tim: real screens held too much to understand at a glance, the wall was too bare, and the change of station looked abrupt. |
 | 25 Dec 2026 | The German course is called **Wortbahn** (word + railway). | "Sprechen!" is an everyday verb, and other German apps already use it. English speakers know "-bahn" from Autobahn, and there is no umlaut to type. |
 | 25 Dec 2026 | The icon is a carriage that is also a speech bubble. | It shows trains and talking in one shape, and it doesn't depend on the name, so other languages can use it too. |
 | 25 Dec 2026 | **Every language gets its own name.** Wortbahn stays German. | A German name on a Spanish course would suggest that it teaches German. |
@@ -38,6 +41,8 @@ Not checked yet:
 | 28 Dec 2026 | Accounts are optional. Sign-in is a code by email, without a password. | The course has to work at once for newcomers. No passwords means none to forget or leak, and a code, unlike a link, also works in the installed app. |
 | 28 Dec 2026 | The browser's storage stays the working copy; the account holds a synced copy. | The course keeps working offline and without an account. |
 | 30 Dec 2026 | **The welcome page is the first ride.** Three passengers, three answers aloud, then the way into the course. The earlier page with letters, quiz, route and posters is in commit 73756af. | A landing page that describes the course is like every other language site. This one lets people do it. |
+| 31 Dec 2026 | **The welcome floors talk through the scene.** A street sign, tiles and ceramic speech bubbles replace the white cards. The clerk sells a ticket and the café takes an order. | Floating cards with a tilted chip looked like any generated app page, and the café chat stood in the ticket hall. |
+| 31 Dec 2026 | **Scrolling sends the train, it never drags it.** On the welcome platform, scrolling on closes the doors; the train drives off by itself and the next line pulls in. The last platform works the same way. | Tim found it odd that the train slid back and forth with the scrollbar. A train only leaves and arrives. |
 | 30 Dec 2026 | **The welcome page starts above ground.** Scrolling moves the camera down from a Berlin street, through the ground, to the platform. | Tim's idea. Normal scrolling already is that camera move, so nothing takes over the scrollbar. Lights only come up evenly: no flicker and no dark frame on the way into the train. |
 | 30 Dec 2026 | **Introduce the course before the ride.** Between the street and the platform the station has three floors: learn to read, 48 lessons, practise. Real screens hang there as posters and link to their page. The ride is the last thing on the way down, as a try-out. | Tim: the page went straight to speaking German and never said what Wortbahn is. |
 | 30 Dec 2026 | Make the link picture from the welcome street. | It shows what the visitor sees first. The picture leaves out interactive controls. |
