@@ -65,3 +65,66 @@ test("only numeric scores from a backup reach the speaking page", () => {
   assert.doesNotMatch(area.innerHTML, /<bad>/);
   assert.match(area.innerHTML, /82%/);
 });
+
+test("TTS plays pre-rendered clips first and falls back to Web Speech for dynamic lines", () => {
+  const played = [], spoken = [];
+  class FakeAudio {
+    play() { played.push(this.src); queueMicrotask(() => { this.onplaying?.(); this.onended?.(); }); return Promise.resolve(); }
+    pause() {}
+    removeAttribute() {}
+    load() {}
+  }
+  class FakeUtterance { constructor(text) { this.text = text; } }
+  const env = {
+    Audio: FakeAudio,
+    SpeechSynthesisUtterance: FakeUtterance,
+    speechSynthesis: {
+      getVoices: () => [], addEventListener() {}, resume() {}, cancel() {},
+      speak(u) { spoken.push(u.text); queueMicrotask(() => { u.onstart?.(); u.onend?.(); }); }
+    },
+    document: { addEventListener() {}, body: {}, querySelectorAll: () => [] },
+    MutationObserver: class { observe() {} disconnect() {} },
+    CSS: { escape: s => s },
+    navigator: {}, setTimeout, clearTimeout, setInterval, clearInterval,
+    UI: { settings: { speed: "normal" } }
+  };
+  env.window = env;
+  vm.runInNewContext(readFileSync(new URL("../assets/tts.js", import.meta.url), "utf8"), env);
+  const halloId = env.TTS.audioKey("M", "Hallo!");
+  env.TTS_AUDIO = new Set([halloId]);
+
+  assert.equal(env.TTS.clipUrl("M", "Hallo!"), `assets/audio/${halloId}.mp4`);
+  assert.equal(env.TTS.clipUrl("D", "Hallo!"), `assets/audio/${halloId}.mp4`);
+  assert.equal(env.TTS.clipUrl("F", "Hallo Tim, dynamisch!"), null);
+
+  env.TTS.speak([["M", "Hallo!"], ["F", "Hallo Tim, dynamisch!"]], { lineGap: () => 0 });
+  return new Promise(resolve => setTimeout(() => {
+    assert.deepEqual(played, [`assets/audio/${halloId}.mp4`]);
+    assert.deepEqual(spoken, ["Hallo Tim, dynamisch!"]);
+    resolve();
+  }, 50));
+});
+
+test("Speech prefers LocalASR when available and forwards submit/stop", () => {
+  const calls = [];
+  const env = {
+    LocalASR: {
+      supported: true,
+      listen(opts) { calls.push("listen"); opts.onStatus?.("Listening…"); opts.onResult?.(["Hallo!"]); },
+      submit() { calls.push("submit"); },
+      stop() { calls.push("stop"); }
+    },
+    document: { addEventListener() {} }, addEventListener() {},
+    UI: { read: (_, fallback) => fallback }, Practice: { register() {} }, navigator: {},
+    setTimeout, clearTimeout
+  };
+  env.window = env;
+  vm.runInNewContext(readFileSync(new URL("../assets/speak.js", import.meta.url), "utf8"), env);
+  assert.equal(env.Speech.available, true);
+  assert.equal(env.Speech.local, true);
+  const out = [], statuses = [];
+  env.Speech.listen({ onStatus: s => statuses.push(s), onResult: a => out.push(a[0]), onError: assert.fail });
+  assert.deepEqual(calls, ["listen"]);
+  assert.deepEqual(statuses, ["Listening…"]);
+  assert.deepEqual(out, ["Hallo!"]);
+});

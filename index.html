@@ -171,7 +171,9 @@
 
   <script src="assets/lang-de.js"></script>
   <script src="assets/ui.js"></script>
+  <script src="assets/audio/manifest.js"></script>
   <script src="assets/tts.js"></script>
+  <script src="assets/asr.js"></script>
   <script src="assets/course-data.js"></script>
   <script src="assets/lesson-plans.js"></script>
   <script src="assets/lessons-s-bahn.js"></script>
@@ -182,7 +184,7 @@
     const nextLesson = () => { const i = course.findIndex((_, n) => !state.complete.includes(n)); return i < 0 ? course.length - 1 : i; };
     if (!location.hash || location.hash === "#/start") UI.prepareStation(nextLesson());
     const $ = id => document.getElementById(id);
-    const canSpeak = "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+    const canSpeak = Boolean(window.TTS?.supported) || ("speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined");
 
     function speakGerman(lines, control) {
       if (!canSpeak) return;

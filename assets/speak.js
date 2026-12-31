@@ -35,9 +35,23 @@ window.Speech = (() => {
     return { words, score: words.length ? Math.round(ok.filter(Boolean).length / words.length * 100) : 0 };
   }
   const best = (target, alternatives) => alternatives.map(a => ({ ...compare(target, a), heard: a })).sort((a, b) => b.score - a.score)[0];
+  const localAsr = () => window.LocalASR?.supported ? window.LocalASR : null;
   let active = null;
-  function listen({ onResult, onError, onEnd }) {
+  function listen({ onResult, onPartial, onStatus, onError, onEnd }) {
     stop(); window.TTS?.stop();
+    const asr = localAsr();
+    if (asr) {
+      const end = active = cancel => { active = null; if (cancel) asr.stop(); else asr.submit(); };
+      asr.listen({
+        lang: window.LANG?.code || "de",
+        onResult: a => { if (active === end) active = null; onResult(a); },
+        onPartial,
+        onStatus,
+        onError: (m, code) => { if (active === end) active = null; onError(m, code); },
+        onEnd
+      });
+      return;
+    }
     let r, quiet, limit, alternatives = [];
     try { r = new SR(); } catch { onError("Use the self-check in this browser.", "service-not-allowed"); return; }
     window.TTS?.recordSession();
@@ -77,7 +91,7 @@ window.Speech = (() => {
   }
   function stop() { active?.(true); }
   function submit() { active?.(); }
-  return { available: Boolean(SR), listen, stop, submit, compare, best };
+  return { available: Boolean(localAsr() || SR), local: Boolean(localAsr()), listen, stop, submit, compare, best };
 })();
 
 (() => {
@@ -92,7 +106,11 @@ window.Speech = (() => {
 
   const spoken = r => `<p class="heard" lang="de">${r.words.map(x => `<span class="${x.ok ? "hit" : "miss"}">${esc(x.w)}</span>`).join(" ")}</p>`;
   const micButton = (label = "Speak") => `<button class="mic" type="button" data-sp-mic>${icon("mic")}<span>${label}</span></button>`;
-  const privacy = () => Speech.available ? `<p class="subtle">When you tap Speak or Answer, your browser turns your speech into text. In Chrome and Safari this can run on Google’s or Apple’s servers. This site stores only your score.</p>` : `<p class="subtle">This browser can’t recognise speech, so say each line and compare it yourself.</p>`;
+  const privacy = () => Speech.local
+    ? `<p class="subtle">Speech recognition runs on this device (33 MB download the first time). Your voice never leaves your browser.</p>`
+    : Speech.available
+      ? `<p class="subtle">When you tap Speak or Answer, your browser turns your speech into text. In Chrome and Safari this can run on Google’s or Apple’s servers. This site stores only your score.</p>`
+      : `<p class="subtle">This browser can’t recognise speech, so say each line and compare it yourself.</p>`;
 
   /* One take per learner turn. Only playback needs a URL, and each play releases its own. */
   const canRecord = Boolean(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
@@ -359,7 +377,11 @@ window.Speech = (() => {
       if ("spMic" in d) {
         if (s.busy) { Speech.submit(); return; }
         const run = s; s.busy = true; s.note = ""; draw();
-        Speech.listen({ onResult: a => { if (s !== run) return; s.busy = false; record(a); }, onError: (m, code) => { if (s !== run) return; s.busy = false; s.note = m; if (/allowed|capture/.test(code)) s.noMic = true; draw(); } });
+        Speech.listen({
+          onStatus: msg => { if (s !== run || !s.busy) return; s.note = msg; draw(); },
+          onResult: a => { if (s !== run) return; s.busy = false; s.note = ""; record(a); },
+          onError: (m, code) => { if (s !== run) return; s.busy = false; s.note = m; if (/allowed|capture/.test(code)) s.noMic = true; draw(); }
+        });
       }
     }
     if (q) {
@@ -372,7 +394,11 @@ window.Speech = (() => {
       if ("qkMic" in d || "spMic" in d) {
         if (q.busy) { Speech.submit(); return; }
         const run = q; q.busy = true; q.note = ""; drawQuick();
-        Speech.listen({ onResult: a => { if (q !== run) return; q.busy = false; q.heard = a[0]; drawQuick(); }, onError: (m, code) => { if (q !== run) return; if (/allowed|capture/.test(code)) q.noMic = true; q.busy = false; q.note = m; drawQuick(); } });
+        Speech.listen({
+          onStatus: msg => { if (q !== run || !q.busy) return; q.note = msg; drawQuick(); },
+          onResult: a => { if (q !== run) return; q.busy = false; q.note = ""; q.heard = a[0]; drawQuick(); },
+          onError: (m, code) => { if (q !== run) return; if (/allowed|capture/.test(code)) q.noMic = true; q.busy = false; q.note = m; drawQuick(); }
+        });
       }
     }
   });

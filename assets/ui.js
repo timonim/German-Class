@@ -41,6 +41,8 @@ window.UI = (() => {
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
     <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.3A8.3 8.3 0 0 1 9.700 4 8.300 8.300 0 1 0 20 14.300Z"/></symbol>
     <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></symbol>
     <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
     <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
@@ -142,14 +144,14 @@ window.UI = (() => {
 
   /* ---------------------------------------------------------------- Station sign, as on Berlin platforms:
      white panel, strip in the line colour, the line number dropping out of the strip, the name in black. */
-  const sign = ({ unit = 0, no = lineName(unit), to = "", title, sub = "", lang = "", level = 1 }) => `<div class="sign" style="${skin(unit)}"><div class="sign-bar"><span class="sign-no">${no}</span>${to ? `<span class="sign-to"><i aria-hidden="true"></i>${to}</span>` : ""}</div><h${level}${lang ? ` lang="${lang}"` : ""}>${title}</h${level}>${sub ? `<p>${sub}</p>` : ""}</div>`;
+  const sign = ({ unit = 0, no = lineName(unit), to = "", title, sub = "", lang = "", level = 1 }) => `<div class="sign" style="${skin(unit)}"><div class="sign-bar"><span class="sign-no">${no}</span>${to ? `<span class="sign-to">${to}</span>` : ""}</div><h${level}${lang ? ` lang="${lang}"` : ""}>${title}</h${level}>${sub ? `<p>${sub}</p>` : ""}</div>`;
 
   /* ---------------------------------------------------------------- The train
      A strip rendered from a model of the JK series, in service since 2025; units ten to twelve get an S-Bahn. It exists with
      closed and with open doors: each door shows the open strip, covered by two leaves cut from the closed one.
      No BVG logo or seat fabric; both belong to someone else. DOORS and SIGNS are printed by tools/render/train.py. */
   const DOORS = [476, 804, 1132, 1532.1, 1874.8, 2217.5], SIGNS = [640, 1703.5];
-  const train = ({ unit = 0, dest = "" } = {}) => `<div class="train ${unit > 8 ? "s" : "u"}" aria-hidden="true" style="${skin(unit)}">${DOORS.map(x => `<i class="door" style="--x:${x}"><i class="leaf left"></i><i class="leaf right"></i></i>`).join("")}${SIGNS.map(x => `<span class="dest" style="--x:${x}"><b>${lineName(unit)}</b><span lang="de">${esc(dest)}</span></span>`).join("")}</div>`;
+  const train = ({ unit = 0, dest = "" } = {}) => `<div class="train ${unit > 8 ? "s" : "u"}" aria-hidden="true" style="${skin(unit)}">${DOORS.map(x => `<i class="door" style="--x:${x}"><i class="leaf left"></i><i class="leaf right"></i></i>`).join("")}${SIGNS.map(x => `<span class="dest" style="--x:${x}"><b>${lineName(unit)}</b><span lang="de" style="--fit:${Math.min(1, Math.max(.55, 17.5 / (dest.length || 1))).toFixed(2)}">${esc(dest)}</span></span>`).join("")}</div>`;
 
   /* ---------------------------------------------------------------- Activity log: which days, how many answers, how long */
   const LOG = "sprechen-activity-v1";

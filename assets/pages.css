@@ -17,37 +17,77 @@
 /* ---------------------------------------------------------------- welcome: the street
    The page is one tall set, cut open: a Berlin street, the ground below it, then the station. Scrolling is the camera going down.
    --w is the width of the picture. In parts of --w: --roof is how far the roofs stand above the kerb, --under how much ground is below it.
-   --peek is how much ground shows before scrolling. Where the window is low the kerb slips out of view, so the roofs never reach the button. */
-.street { --w: max(100vw, 110svh); --roof: .28; --under: .1621; --peek: min(40px, 100svh - var(--w) * var(--roof) - min(475px, 90svh)); position: relative; height: calc(100svh - var(--peek) + var(--w) * var(--under)); margin-top: calc(-60px - env(safe-area-inset-top)); overflow: clip; color: #17181a; background: linear-gradient(#b4d6e6, #e4ece6 70svh); }
+   --peek is how much ground shows before scrolling. The words (about --text high) stand in the upper part of the sky, --sky. Where the window is low the kerb slips out of view, so the roofs never reach the button. */
+.street { --w: max(100vw, 110svh); --roof: .28; --under: .1621; --text: max(325px, 17vw); --peek: min(120px, 100svh - var(--w) * var(--roof) - min(max(440px, 22vw), 88svh)); --sky: calc(100svh - var(--peek) - var(--w) * var(--roof) - 64px); position: relative; height: calc(100svh - var(--peek) + var(--w) * var(--under)); margin-top: calc(-60px - env(safe-area-inset-top)); overflow: clip; color: #17181a; background: linear-gradient(#b4d6e6, #e4ece6 70svh); }
 .street img { position: absolute; bottom: 0; left: 50%; width: var(--w); max-width: none; height: auto; transform: translateX(-50%); pointer-events: none; }
-.street-in { position: absolute; inset: 64px 0 auto; box-sizing: border-box; display: grid; place-content: center; justify-items: center; height: calc(100svh - var(--peek) - var(--w) * var(--roof) - 64px); min-height: 250px; padding-inline: 16px; text-align: center; }
-.street h1 { margin: 0; font-size: min(max(4.875rem, 4.2vw), 7vw, 10svh); line-height: 1.04; letter-spacing: -.005em; white-space: nowrap; } .street h1 > span { display: block; }
+.street-in { position: absolute; inset: 64px 0 auto; box-sizing: border-box; display: grid; place-content: center; justify-items: center; height: var(--sky); min-height: 250px; padding: 0 16px max(0px, (var(--sky) - var(--text)) * .5); text-align: center; }
+.street h1 { margin: 0; font-size: min(max(4.875rem, 4.2vw), 9vw, 10svh); line-height: 1.04; letter-spacing: 0; white-space: nowrap; } .street h1 > span { display: block; }
 .page .street-in p { max-width: 35em; margin: min(24px, 3svh) 0 min(34px, 4svh); color: #17181a; font-size: 1.3125rem; font-weight: 500; line-height: 1.4; text-wrap: balance; } .street .button { justify-content: center; gap: 22px; width: auto; } .down .ic { transform: rotate(90deg); }
 @media (prefers-reduced-motion: no-preference) { html:has(.street) { scroll-behavior: smooth; } }
+/* Clouds move a little to and fro beside the headline, behind the roofs. In the evening the small one makes room for the moon. */
+.sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; } .cloud { position: absolute; top: 17svh; left: 7vw; width: 15vw; aspect-ratio: 720 / 263; background: url(scenes/cloud.webp) 0 0 / 100% 100% no-repeat; } .cloud.small { top: 24svh; left: auto; right: 9vw; width: 9vw; aspect-ratio: 440 / 222; background-image: url(scenes/cloud-small.webp); }
+@media (prefers-reduced-motion: no-preference) { .cloud { animation: drift 48s ease-in-out infinite alternate; } .cloud.small { animation-duration: 36s; animation-direction: alternate-reverse; } } @keyframes drift { from { transform: translateX(-3vw); } to { transform: translateX(4vw); } }
+/* Two people greet each other in front of the station: the first German sentence on the page. The names on the signs are text too. */
+.street .street-props { position: absolute; left: 50%; display: block; width: var(--w); max-width: none; aspect-ratio: 3 / 2; margin: 0; transform: translateX(-50%); font-size: calc(var(--w) * .0148); }
+.street-props .bub.bub { --x: 46%; --y: 56.6%; --bub: var(--bub-order); position: absolute; inset: auto auto calc(100% - var(--y)) calc(var(--x) - 3.2em); }
+.station-name, .shop-name { position: absolute; display: grid; place-items: center; transform: translate(-50%, -50%); color: #17181a; line-height: 1; font-family: var(--sign-type); font-weight: 700; }
+.station-name { top: 55.45%; left: 30.9%; font-size: calc(var(--w) * .0158); text-shadow: 0 .04em 0 #ffe58a, 0 -.02em .02em #6b4a00; } .shop-name { top: 55.9%; left: 93.4%; width: 6.9%; aspect-ratio: 1300 / 321; background: url(scenes/sign.webp) 0 0 / 100% 100%; font-size: calc(var(--w) * .0098); filter: drop-shadow(0 1px 1px #4a351066); }
+.evening .street { color: #fff; background: linear-gradient(#0f1a3d, #2b3d75 70svh); } .evening .page .street-in p { color: #fff; } .evening .cloud { filter: brightness(.36) sepia(1) hue-rotate(185deg) saturate(2.2); }
+.evening .cloud.small { top: 15svh; right: 12vw; width: max(44px, 3.8vw); aspect-ratio: 300 / 522; background-image: url(scenes/moon.webp); filter: drop-shadow(0 0 18px #ffe9a03d); rotate: -14deg; animation: none; } .evening .shop-name { filter: brightness(.86) sepia(.25) drop-shadow(0 1px 1px #0008); }
+@media (max-width: 1000px) { .cloud, .cloud.small, .evening .cloud.small { top: auto; bottom: calc(var(--w) * (var(--under) + var(--roof) + .05)); } .cloud.small { bottom: calc(var(--w) * (var(--under) + var(--roof) + .1)); right: 24vw; } .evening .cloud.small { right: 28vw; } } @media (max-width: 600px) and (max-height: 720px) { .sky { display: none; } }
 /* The headline goes down slower than the street and sets behind the roofs. */
 @supports (animation-timeline: scroll(root)) and (animation-range: 0 100vh) { @media (prefers-reduced-motion: no-preference) { .street-in { animation: set linear both; animation-timeline: scroll(root); animation-range: 0 100vh; } } } @keyframes set { to { transform: translateY(55vh); } }
 @media (max-width: 600px) {
-  .street { --w: 100vw; --roof: .69; --under: .2842; --peek: min(56px, 100svh - var(--w) * var(--roof) - 330px); margin-top: calc(-56px - env(safe-area-inset-top)); }
+  .street { --w: 100vw; --roof: .69; --under: .2842; --text: 270px; --peek: min(var(--w) * var(--under), 100svh - var(--w) * var(--roof) - 330px); margin-top: calc(-56px - env(safe-area-inset-top)); }
+  .cloud, .evening .cloud.small { bottom: calc(var(--w) * (var(--under) + .7)); } .cloud { left: 5vw; width: 23vw; } .cloud.small { display: none; } .evening .cloud.small { display: block; right: 22vw; width: 7.5vw; min-width: 0; }
+  .street .street-props { aspect-ratio: 2 / 3; font-size: calc(var(--w) * .04); } .street-props .bub.bub { --x: 24%; --y: 63.4%; } .street-props .bub span { font-size: .8em; } .shop-name { display: none; } .station-name { top: 64.1%; left: 62.6%; font-size: calc(var(--w) * .0262); }
   .street h1 { font-size: 11.2vw; } .page .street-in p { margin: 16px 0 24px; font-size: var(--text-body); }
 }
 
 /* ---------------------------------------------------------------- welcome: the floors
-   Between the street and the platform the station has three floors. Each says one thing about the course; the posters on the wall are
-   real screens (tools/posters.cjs). The picture stands on the bottom edge, and the wall goes on above it in --wall-c, its own colour. */
-.floor { --w: max(100vw, 1100px); --wall-c: #c9dec9; position: relative; box-sizing: border-box; height: calc(var(--w) * .667 + 110px); overflow: clip; scroll-margin-top: -16px; color: #17181a; background: var(--wall-c); } #lessons { --wall-c: #f7dc9e; } #practice { --wall-c: #c5dfea; }
-.floor-set { position: absolute; bottom: 0; left: 50%; width: var(--w); max-width: none; height: auto; transform: translateX(-50%); -webkit-mask: linear-gradient(transparent, #000 18%); mask: linear-gradient(transparent, #000 18%); }
-.floor-in { position: absolute; z-index: 1; top: clamp(64px, 6.5vw, 130px); left: 5vw; width: min(46vw, 640px); }
-.page .floor h2 { margin: 0; font-size: clamp(2.75rem, 4.4vw, 5rem); line-height: 1.02; } .page .floor-in p { max-width: 30em; margin: 22px 0 0; color: #17181a; font-size: clamp(1.25rem, 1.5vw, 1.6rem); line-height: 1.45; }
-.posters { position: absolute; z-index: 1; top: clamp(56px, 6vw, 120px); right: 4vw; display: flex; gap: 1.6vw; }
-/* a poster behind glass in a green metal frame, screwed to the wall */
-.posters a { display: block; border-radius: 6px; } .posters img { display: block; box-sizing: border-box; width: clamp(150px, 15vw, 255px); height: auto; border: 7px solid #1d4a31; border-radius: 6px; background: #f1f1ef; box-shadow: inset 0 0 0 1px #0003, 0 1px 0 #ffffff80 inset, 0 3px 4px #0003, 0 12px 20px -8px #0006; }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) { .posters a { transition: transform .2s var(--ease-out); } .posters a:hover { transform: translateY(-4px); } }
-.flip .floor-in { right: 5vw; left: auto; } .flip .posters { right: auto; left: 4vw; }
-@media (max-width: 600px) {
-  .floor { --w: 205vw; --focus: 56%; height: auto; padding: 48px 20px calc(var(--w) * .47); } #lessons { --focus: 59%; } #practice { --focus: 50%; }
-  .floor-in, .flip .floor-in, .posters, .flip .posters { position: relative; inset: auto; width: auto; } .page .floor h2 { font-size: 2.5rem; } .page .floor-in p { margin-top: 14px; font-size: var(--text-body); }
-  .posters { gap: 14px; margin-top: 26px; } .posters a { flex: 1; } .posters img { width: 100%; border-width: 5px; }
-  .floor-set { left: calc(50vw - var(--w) * .01 * 50); transform: translateX(calc(50% - var(--focus))); }
+   Between the street and the platform the station has three floors. Each says one thing about the course and shows it
+   in the scene itself. The picture stands on the bottom edge, and the wall goes on above it in --wall-c, its own colour.
+   The wall is plain behind the words and tiled further down. The tiles lie on the picture; its wall mask (tools/wall-masks.cjs) keeps them off the people. */
+.floor { --w: max(100vw, 1100px); --wall-c: #c9dec9; position: relative; box-sizing: border-box; height: calc(var(--w) * .667 + 110px); overflow: clip; scroll-margin-top: -16px; color: #17181a; background: radial-gradient(70% 45% at 50% 0%, #ffffff40, transparent 70%), var(--wall-c); } #lessons { --wall-c: #f7dc9e; } #practice { --wall-c: #c5dfea; }
+#sounds { --wall-mask: url(scenes/floor-sounds-wall.webp); } #lessons { --wall-mask: url(scenes/floor-lessons-wall.webp); } #practice { --wall-mask: url(scenes/floor-practice-wall.webp); }
+.floor-set { position: absolute; bottom: 0; left: 50%; width: var(--w); max-width: none; height: auto; transform: translateX(-50%); -webkit-mask: linear-gradient(transparent 24%, #000 36%); mask: linear-gradient(transparent 24%, #000 36%); }
+.floor::after { content: ""; position: absolute; bottom: 0; left: 50%; width: var(--w); aspect-ratio: 2600 / 1734; transform: translateX(-50%); pointer-events: none; background: url(scenes/tiles.webp) 50% 0 / calc(var(--w) * 8 / 26) auto var(--wall-c); background-blend-mode: hard-light; -webkit-mask: var(--wall-mask) 0 0 / 100% 100%; mask: var(--wall-mask) 0 0 / 100% 100%; }
+.floor-in { position: absolute; z-index: 1; top: clamp(64px, 6.5vw, 130px); left: 5vw; width: min(46vw, max(640px, 38vw)); }
+.page .floor h2 { margin: 0; font-size: clamp(2.75rem, 4.4vw, 6rem); line-height: 1.02; } .page .floor-in p { max-width: 30em; margin: 22px 0 0; color: #17181a; font-size: clamp(1.25rem, 1.5vw, 2rem); line-height: 1.45; }
+.flip .floor-in { left: 50.5vw; }
+
+/* What the course does is shown with things from the station: a street sign, tiles, and speech bubbles for the clay people. They are blank
+   pictures (tools/render/props.cjs); the words on them are text. .props covers the floor picture, so --x and --y, where the tail of a
+   bubble points, are places in that picture. The visitor's line is the green one. */
+.props { --bub-ticket: url(scenes/bubble-ticket.webp); --bub-return: url(scenes/bubble-return.webp); --bub-order: url(scenes/bubble-order.webp); --bub-tea: url(scenes/bubble-tea.webp); --shade: drop-shadow(0 .3px .4px #4a35104d) drop-shadow(0 6px 7px #4a351033); position: absolute; z-index: 1; bottom: 0; left: 50%; width: var(--w); aspect-ratio: 2600 / 1734; transform: translateX(-50%); font-size: calc(var(--w) * .0178); pointer-events: none; }
+.props > *, .nameplate .knob { pointer-events: auto; }
+.bub { position: absolute; bottom: calc(100% - var(--y)); left: calc(var(--x) - 3.2em); box-sizing: border-box; min-width: 9em; padding: .72em 1.35em 1.94em 1.3em; border: 0; color: #17181a; background: none; font: inherit; line-height: 1.2; text-align: left; white-space: nowrap; cursor: pointer; }
+.bub::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--bub) 0 0 / 100% 100%; filter: var(--shade); }
+.bub.from-you { color: #fff; } .bub.tail-right { left: auto; right: calc(100% - var(--x) - 3.2em); } .bub.tail-right::before { transform: scaleX(-1); }
+.bub b { display: block; font: 600 1.12em/1.15 var(--sign-type); } .bub span { display: block; margin-top: .2em; font-size: .68em; color: #55595c; } .bub.from-you span { color: #e3efe7; } .bub .ic { width: 1.25em; height: 1.25em; margin-left: .25em; vertical-align: -.25em; }
+.bub:focus-visible, .knob:focus-visible { outline: 3px solid #17181a; outline-offset: 3px; } .bub:focus-visible { border-radius: 1em; }
+.knob { display: grid; flex: none; place-items: center; box-sizing: border-box; width: 3.1em; aspect-ratio: 240 / 246; padding: 0; border: 0; border-radius: 50%; color: #fff; background: url(scenes/button-blue.webp) 0 0 / 100% 100%; font-size: inherit; cursor: pointer; filter: var(--shade); } .knob .ic { width: 1.25em; height: 1.25em; }
+.page .play-scene { display: inline-flex; align-items: center; gap: 14px; margin-top: 28px; color: #17181a; font-size: clamp(1.25rem, 1.5vw, 2rem); font-weight: 600; text-underline-offset: 5px; } .play-scene .knob { color: #17181a; background-image: url(scenes/button.webp); width: 2.8em; }
+@media (prefers-reduced-motion: no-preference) { .bub, .knob { transition: scale .12s var(--ease-out); } .bub:active, .knob:active { scale: .97; } }
+.nameplate { position: absolute; top: -1.2%; left: 56.5%; display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; width: 38.5%; aspect-ratio: 1300 / 321; padding: 0 5.4% 0 5%; background: url(scenes/sign.webp) 0 0 / 100% 100%; filter: var(--shade); }
+.nameplate b { font: 700 2.9em/1 var(--sign-type); letter-spacing: 0; } .nameplate .knob { width: 3em; filter: none; }
+.glazed { position: absolute; top: 16.4%; left: 57.5%; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.4%; width: 36.5%; margin: 0; padding: 0; list-style: none; }
+.glazed li { display: grid; place-content: center; justify-items: center; aspect-ratio: 1; border-radius: .3em; background: url(scenes/letters.webp) calc(var(--n, 0) * 25%) 0 / 500% 100% #f7f3ea; background-blend-mode: hard-light; box-shadow: inset 0 1px 1px #fff, inset 0 -.12em .1em #b9ae9466; filter: var(--shade); } .glazed li:nth-child(2) { --n: 1; } .glazed li:nth-child(3) { --n: 2; } .glazed li:nth-child(4) { --n: 3; } .glazed li:nth-child(5) { --n: 4; }
+.glazed b { font: 700 1.9em/1 var(--sign-type); } .glazed span { margin-top: .3em; font-size: .72em; color: #55595c; }
+.page .spelt { position: absolute; top: 28.8%; left: 57.5%; margin: 0; color: #17181a; font-size: 1em; } .spelt b { margin-right: .4em; font-weight: 600; }
+
+/* Signs that belong to the picture stay in place at every width. */
+.signs { position: absolute; z-index: 1; bottom: 0; left: 50%; width: var(--w); aspect-ratio: 2600 / 1734; transform: translateX(-50%); font-size: calc(var(--w) * .0158); pointer-events: none; }
+.signs b { position: absolute; top: 41.6%; left: 49.6%; display: grid; place-items: center; width: 13.8%; aspect-ratio: 1300 / 321; color: #17181a; background: url(scenes/sign.webp) 0 0 / 100% 100%; font: 700 1em/1 var(--sign-type); filter: drop-shadow(0 .2px .4px #4a351066) drop-shadow(0 3px 3px #4a351040); }
+
+/* Narrow windows: the words, then the props, then the people. */
+@media (max-width: 1099px) {
+  .floor { --w: min(205vw, 1100px); --focus: 56%; height: auto; padding: 48px 20px calc(var(--w) * .47); } #lessons { --focus: 59%; } #practice { --focus: max(33%, 50vw); }
+  .floor-in, .flip .floor-in { position: relative; inset: auto; width: auto; } .page .floor h2 { font-size: 2.5rem; } .page .floor-in p { margin-top: 14px; font-size: var(--text-body); }
+  .props { position: relative; left: auto; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 8px; width: auto; max-width: 480px; aspect-ratio: auto; margin-top: 26px; transform: none; font-size: 1.1875rem; }
+  .bub, .bub.tail-right, .nameplate, .glazed, .page .spelt { position: relative; inset: auto; width: auto; } .bub.from-you, #practice .bub { justify-self: end; } #practice .bub.from-you { justify-self: start; }
+  .nameplate { justify-self: stretch; padding-inline: 8% 7%; } .nameplate b { font-size: 2.75rem; } .glazed { justify-self: stretch; margin-inline: 2%; gap: 8px; } .page .spelt { margin: 4px 2% 0; }
+  .floor-set, .signs, .floor::after { left: calc(50vw - var(--w) * .01 * 50); transform: translateX(calc(50% - var(--focus))); }
 }
 
 /* ---------------------------------------------------------------- welcome: the hall
@@ -55,22 +95,24 @@
    two green pillars frame the headline, the train stands in front. The picture is 2236 CSS pixels wide at scale 1 with the pillars 1186
    apart; from the platform edge it goes 900 up and 170 down, and the wall ends --top above it. --s is the scale of the station and --t of
    the train, plain numbers. The words share the wall above the train, which is smooth there so that nothing runs through the letters. --floor is how much platform shows in front of the train. */
-.hall { --s: 1.05; --t: 1.3; --top: 603; --floor: 88px; --left: max(28px, 50vw - 650px); --wall: calc(var(--top) * 1px * var(--s) - 202px * var(--t)); position: relative; display: grid; box-sizing: border-box; height: min(100vh, 900px * var(--s) + var(--floor)); height: min(100svh, 900px * var(--s) + var(--floor)); min-height: 600px; grid-template: minmax(66px, 1fr) minmax(var(--wall), auto) auto var(--floor) / minmax(0, 1fr); overflow: hidden; overflow: clip; color: #17181a; background: #cbb893; }
-.hall picture { display: contents; } .hall picture img { grid-area: 1 / 1 / 5; position: absolute; bottom: calc(var(--floor) - 170px * var(--s)); left: 50%; width: calc(2236px * var(--s)); max-width: none; height: auto; transform: translateX(-50%); transform-origin: 50% 82%; }
+/* --t, the size of the train, is a first guess: welcome.js fits it to the space under the button. --w sizes the picture so that its ceiling ends just under the top bar. */
+/* The hall fills the window. In a tall one the floor gets deeper too. */
+.hall { --s: 1.05; --t: 1.3; --floor: clamp(104px, 22vh - 86px, 240px); --left: max(28px, 6vw - 40px); --w: calc((clamp(600px, 100vh, 1600px) - var(--floor) - 68px) / 603); --w: calc((clamp(600px, 100svh, 1600px) - var(--floor) - 68px) / 603); position: relative; display: grid; box-sizing: border-box; height: min(100vh, 1600px); height: min(100svh, 1600px); min-height: 600px; grid-template: 66px minmax(auto, 1fr) auto var(--floor) / minmax(0, 1fr); overflow: hidden; overflow: clip; color: #17181a; background: #cbb893; }
+.hall picture { display: contents; } .hall picture img { grid-area: 1 / 1 / 5; position: absolute; bottom: calc(var(--floor) - 170 * var(--w)); left: 50%; width: max(100vw, 2236 * var(--w)); max-width: none; height: auto; transform: translateX(-50%); transform-origin: 50% 82%; }
 /* the lights come up while the train pulls in */
 .hall-dusk { grid-area: 1 / 1 / 5; z-index: 1; opacity: 0; background: radial-gradient(90% 80% at 50% 40%, #2a1c08b3, #120b02e0); mix-blend-mode: multiply; pointer-events: none; } .hall.arriving .hall-dusk { animation: lights-up 1.9s .1s ease-out backwards; } @keyframes lights-up { from { opacity: 1; } }
-.page .topnav { transition: background-color .25s, border-color .25s; } .page .topnav.over { --ink: #17181a; --muted: #17181a; --card: transparent; --line-strong: #17181a80; --line: transparent; color: #17181a; } .page .topnav.over::before { display: none; }
+.page .topnav { transition: background-color .25s, border-color .25s; } .page .topnav.over { --ink: #17181a; --muted: #17181a; --card: transparent; --line-strong: #17181a80; --line: transparent; color: #17181a; } .page .topnav.over::before { display: none; } .evening .page .topnav.over { --ink: #fff; --muted: #fff; --line-strong: #ffffff99; color: #fff; }
 .hall-in { grid-area: 2 / 1; place-self: center; position: relative; z-index: 1; display: grid; justify-items: center; padding: 8px 24px 14px; text-align: center; }
-.hall h2 { margin: 0; font-size: calc(72px * var(--s)); line-height: .96; letter-spacing: -.015em; }
+.hall h2 { margin: 0; font-size: calc(72px * var(--s)); line-height: .96; letter-spacing: 0; }
 .page .hall-in p { max-width: none; margin: 16px 0 0; color: #17181a; font-size: 1.3125rem; font-weight: 500; line-height: 1.4; text-wrap: balance; } .hall-in i { font-style: normal; font-weight: 600; }
 .hall-go { display: flex; gap: 12px; margin-top: 22px; } .hall-go .button { flex: none; width: auto; min-width: 0; white-space: nowrap; } .hall-go .button:not(.primary) { color: #fff; border-color: #17181a; background: #17181a; }
 .hall-train { grid-area: 3 / 1; position: relative; z-index: 2; width: calc(2400px * var(--t)); height: calc(232px * var(--t)); margin: calc(-30px * var(--t)) 0 0 calc(var(--left) - 176px * var(--t)); pointer-events: none; } .hall-train > * { --s: var(--t); } .hall-train .train { animation: none; }
 /* the front of the train, one and a half times as sharp as the strip in the lessons */
-.hall-train .train { --strip: url(scenes/train-u-big.webp); } .hall-train .train::before, .hall-train .train::after { background-size: calc(1760px * var(--s)) 100%; }
+:is(.hall-train, .last-train) :is(.train, .tail) { --strip: url(scenes/train-u-big.webp); --leaves: url(scenes/train-u-doors-big.webp); } .hall-train .crew-2:is(.train, .tail) { --strip: url(scenes/train-u-big-2.webp); } :is(.hall-train, .last-train) .train::before { background-size: calc(1760px * var(--s)) 100%; }
 /* the display over the window */
 .hall-train .dest { box-sizing: border-box; justify-content: space-between; padding: 0 .35em; font-size: calc(15px * var(--s)); } .hall-train .dest:nth-of-type(1) b { padding: 0; color: inherit; background: none; } .hall-train .dest span:not([lang]) { color: #fff; font-size: .7em; text-shadow: none; }
-/* the train's reflection goes out of focus towards the viewer, with the floor in the picture */
-.hall-lens { grid-area: 4 / 1; z-index: 2; pointer-events: none; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); -webkit-mask: linear-gradient(transparent 12%, #000 75%); mask: linear-gradient(transparent 12%, #000 75%); }
+/* The paved platform: safety strip, slabs, and the cut edge of the model with its green beam, as under the floors above. It lies in the shade where the train stands. */
+.hall-floor { grid-area: 4 / 1; z-index: 2; pointer-events: none; background: linear-gradient(#1a120880, #1a12081a 3%, #0000 9%), url(scenes/platform.webp) 50% 0 / auto 100% repeat-x; } :is(.hall-train, .last-train, #carriage) .train::after { content: none; }
 /* The line map on the wall across the track. The first stop is marked as in the bar at the top of the ride. */
 .line-map { --dot: 34px; display: flex; width: min(840px, 100vw - 32px); margin: 34px 0 0; padding: 0; list-style: none; font-size: 1.5rem; font-weight: 600; line-height: 1.2; } .line-map li { flex: 1; position: relative; padding-top: calc(var(--dot) + 14px); }
 .line-map li::before, .line-map li::after { content: ""; position: absolute; } .line-map li:not(:last-child)::before { top: calc(var(--dot) / 2 - 7px); left: 50%; width: 100%; height: 14px; background: #009bd5; transform-origin: 0; }
@@ -81,35 +123,34 @@
 .hall.arriving .hall-train { animation: pull-in 1.8s cubic-bezier(.12, .72, .16, 1) backwards; } @keyframes pull-in { from { transform: translateX(100vw); } }
 /* headlights */
 .hall-train::before { content: ""; position: absolute; z-index: 1; left: calc(140px * var(--t)); top: calc(162px * var(--t)); width: calc(90px * var(--t)); height: calc(70px * var(--t)); background: radial-gradient(closest-side, #fff8dccc, #ffe9a84d 45%, transparent); mix-blend-mode: screen; }
-/* Scrolling drives the train on. The headline sinks behind its roof and the hall comes a little closer. */
-@supports (animation-timeline: scroll(root)) and (animation-range: 0 100vh) { @media (prefers-reduced-motion: no-preference) {
-  .hall { view-timeline: --hall; }
-  .hall-train::before, .hall-train > .train { animation: drive-on linear both !important; animation-timeline: --hall !important; animation-range: exit !important; }
-  .hall-in { animation: sink linear both; animation-timeline: --hall; animation-range: exit; }
-  .hall picture img { animation: closer linear both; animation-timeline: --hall; animation-range: exit; }
-} }
-@keyframes drive-on { to { transform: translateX(-46vw); } } @keyframes sink { to { transform: translateY(13vh); } } @keyframes closer { to { transform: translateX(-50%) scale(1.12); } }
+/* Scrolling on sends the train off (welcome.js): the doors close, it drives away by itself and the next one pulls in.
+   The picture stops in the second carriage, so the train is cut at a seam there and the mirrored cab closes it. */
+:is(.hall-train, .last-train) .train::before { right: auto; width: calc(1598px * var(--s)); }
+:is(.hall-train, .last-train) .door:nth-of-type(n+5), :is(.hall-train, .last-train) .dest:nth-of-type(2) { display: none; }
+.hall:not(.doors-open) .hall-train .leaf { transition-duration: .5s; }
+:is(.hall-train, .last-train) .tail { position: absolute; top: 0; left: calc(1597px * var(--s)); width: calc(234px * var(--s)); height: 100%; transform: scaleX(-1); }
+:is(.hall-train, .last-train) .tail::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at calc(10px * var(--s)) calc(211px * var(--s)), #d3200f calc(5px * var(--s)), #0000 calc(6px * var(--s))), radial-gradient(circle at calc(21px * var(--s)) calc(211px * var(--s)), #d3200f calc(5px * var(--s)), #0000 calc(6px * var(--s))), var(--strip) calc(-170px * var(--s)) 0 / calc(1760px * var(--s)) 100% no-repeat; }
 @media (min-width: 1600px) { .hall { --s: 1.2; --t: 1.5; } }
-@media (min-width: 1800px) and (min-height: 1000px) { .hall { --s: 1.34; --t: 1.72; --floor: 100px; } }
-@media (min-width: 2200px) and (min-height: 1200px) { .hall { --s: 1.62; --t: 2.15; --floor: 130px; } .page .hall-in p { font-size: 1.625rem; } }
-@media (max-height: 800px) { .hall { --s: .87; --t: 1; --floor: 52px; } .page .hall-in p { margin-top: 10px; font-size: var(--text-large); } .hall-go { margin-top: 16px; } .line-map { margin-top: 24px; } .page .hall .line-map + .hall-go { margin-top: 26px; } }
+@media (min-width: 1800px) and (min-height: 1000px) { .hall { --s: 1.34; --t: 1.72; --floor: clamp(120px, 22vh - 86px, 240px); } }
+@media (min-width: 2200px) and (min-height: 1200px) { .hall { --s: 1.62; --t: 2.15; --floor: clamp(140px, 22vh - 86px, 240px); } .page .hall-in p { font-size: 1.625rem; } }
+@media (max-height: 800px) { .hall { --s: .87; --t: 1; --floor: 76px; } .page .hall-in p { margin-top: 10px; font-size: var(--text-large); } .hall-go { margin-top: 16px; } .line-map { margin-top: 24px; } .page .hall .line-map + .hall-go { margin-top: 26px; } }
 @media (max-width: 760px) { .hall { --s: .9; --t: 1.15; } }
 @media (max-height: 560px) { .hall { height: auto; } }
 .street[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) { .hall.arriving :is(.hall-train, .hall-dusk, .hall-in > *, .line-map li::before) { animation: none; } }
 /* Phones: a taller, narrower picture. */
 @media (max-width: 600px) {
-  .hall { --s: 1; --t: 1.2; --top: 678; --floor: 44px; --left: 16px; height: auto; min-height: 0; grid-template: 122px minmax(var(--wall), auto) auto var(--floor) / minmax(0, 1fr); background: var(--paper); }
-  .hall picture img { width: max(100vw, 640px * var(--s)); }
+  .hall { --s: 1; --t: 1.2; --w: 1px; --floor: clamp(72px, 100vh - 758px, 160px); --floor: clamp(72px, 100svh - 758px, 160px); --left: 16px; height: auto; min-height: 0; grid-template: 80px minmax(calc(678px - 202px * var(--t)), auto) auto var(--floor) / minmax(0, 1fr); background: var(--paper); }
+  .hall picture img { width: max(100vw, 640px); }
   .hall-in { align-self: end; width: 100%; box-sizing: border-box; padding: 0 16px 52px; } .hall h2 { font-size: 11.2vw; } .line-map { --dot: 28px; margin-top: 30px; font-size: var(--text-body); } .line-map li { padding-inline: 14px; } .line-map li::after { border-width: 6px; } .line-map li:not(:last-child)::before { top: 9px; height: 10px; } .page .hall-in p { margin-top: 12px; font-size: var(--text-body); }
   .hall-go { display: grid; gap: 10px; width: 100%; margin-top: 16px; } .hall-go .button { justify-content: center; min-height: 50px; }
-  .hall-train { margin-left: calc(4px - 176px * var(--t)); } .hall-train .train { --strip: url(scenes/train-u-big-phone.webp); } .hall-train .train::before, .hall-train .train::after { background-size: calc(640px * var(--s)) 100%; }
+  .hall-train { margin-left: calc(4px - 176px * var(--t)); } /* a light picture of the front first; the whole train follows (.long) before it can leave */ .hall:not(.long) .hall-train .train { --strip: url(scenes/train-u-big-phone.webp); } .hall:not(.long) .hall-train .train::before, .hall:not(.long) .hall-train .train::after { background-size: calc(640px * var(--s)) 100%; } .hall:not(.long) .tail { display: none; }
 }
 
 /* the last platform, at night */
 .last { position: relative; overflow: hidden; overflow: clip; padding-top: 120px; color: #fff; background: linear-gradient(#0c1420, #1c2b40 72%, #33404f); } .last h2 { font-size: clamp(3rem, 7vw, 6rem); line-height: 1; } .page .last .wrap .lead { color: #d3dae2; }
-.last-train { --s: 1.1; position: relative; margin-top: 40px; padding-bottom: 46px; background: linear-gradient(#0000 calc(100% - 46px), #8a857a 0, #57534b); } .last-train .train { margin-left: calc(50vw - 700px); }
-@supports (animation-timeline: view()) and (animation-range: entry 0% cover 45%) { @media (prefers-reduced-motion: no-preference) { .last-train .train { animation: roll-in linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; } } } @keyframes roll-in { from { transform: translateX(70vw); } }
+.last-train { --s: 1.1; position: relative; margin-top: 40px; padding-bottom: 96px; background: linear-gradient(#0a101ab3, #0a101a66 8%, #0a101a40) 0 100% / 100% 96px no-repeat, url(scenes/platform.webp) 50% 100% / auto 96px repeat-x; } .last-train .run { position: relative; margin-left: calc(50vw - 700px); } .last-train .train { animation: none; }
+@media (prefers-reduced-motion: no-preference) { .last-train.waiting .run { transform: translateX(100vw); } .last-train.arriving .run { animation: pull-in 2.2s cubic-bezier(.12, .72, .16, 1) backwards; } }
 
 /* ---------------------------------------------------------------- design system */
 .ds-hero { position: relative; overflow: hidden; } 
@@ -133,6 +174,6 @@
 @media (max-width: 760px) {
   .page .topnav .button { min-width: 0; padding-inline: 14px; font-size: min(var(--text-small), 4.5vw); white-space: normal; line-height: 1.1; } .lines-table { display: block; overflow-x: auto; }
   .wrap { width: calc(100% - 32px); }
-  .last { padding-top: 80px; } .last-train { --s: .8; } .last-train .train { margin-left: -110px; }
+  .last { padding-top: 80px; } .last-train { --s: .8; } .last-train .run { margin-left: -110px; }
   .spec { grid-template-columns: minmax(0, 1fr); gap: 2px; } .two { grid-template-columns: minmax(0, 1fr); } .demo { padding: 18px 16px; } .lines-table .hide-s { display: none; }
 }
